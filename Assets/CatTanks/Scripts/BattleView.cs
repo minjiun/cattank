@@ -33,6 +33,8 @@ namespace CatTanks
         readonly MonsterAnimationLibrary monsterAnimations;
         readonly VfxKit.NativeWeaponVfx nativeWeaponVfx;
         readonly VfxKit.WebCombatVfx webVfx;
+        readonly VfxKit.BattleArtVfx artVfx;
+        static readonly Color UnitHitTint = new Color(1f, .42f, .38f);
         static readonly System.Predicate<BattleEffect> RenderedByWeb = VfxKit.WebCombatVfx.Handles;
         public bool UsesNativeWeaponVfx => nativeWeaponVfx != null;
         public bool UsesWebWeaponVfx => webVfx != null;
@@ -41,6 +43,8 @@ namespace CatTanks
             camera = cam; root = new GameObject("Battle World");
             combatVfx=new CombatVfxPlayer(root.transform);
             if (useWebWeaponVfx) webVfx = VfxKit.WebCombatVfx.Create(root.transform);
+            // Ảnh vẽ tay trong Resources/BattleVFX phủ lên hình khối; thiếu tấm nào thì phần đó vẫn dùng hình khối.
+            if (webVfx != null) {artVfx = VfxKit.BattleArtVfx.Create(root.transform); webVfx.PaintedImpacts = artVfx != null && artVfx.HasImpacts; webVfx.PaintedBeams = artVfx != null && artVfx.HasBeams; webVfx.PaintedShield = artVfx != null && artVfx.HasShield; webVfx.Art = artVfx;}
             if (webVfx == null && useNativeWeaponVfx)
             {
                 nativeWeaponVfx = VfxKit.NativeWeaponVfx.Create(root.transform);
@@ -261,7 +265,12 @@ namespace CatTanks
             tank.localPosition = new Vector3(b.playerX, 175 + Mathf.Sin(b.time * 9) * .8f, 0);
             shield.gameObject.SetActive(webVfx == null && b.Buff("shield") > 0); shield.localPosition = new Vector3(b.playerX, 440, 0);
             decoyView.gameObject.SetActive(b.decoy != null);
-            if (b.decoy != null) decoyView.localPosition = b.decoy.position;
+            if (b.decoy != null)
+            {
+                // Mồi nhử nhún nhảy trêu quái thay vì đứng im.
+                decoyView.localPosition = b.decoy.position + Vector2.up * (Mathf.Abs(Mathf.Sin(b.time * 6)) * 12);
+                decoyView.localEulerAngles = new Vector3(0, 0, Mathf.Sin(b.time * 7) * 7);
+            }
             var target = b.enemies.Find(e => !e.dead && e.id == b.targetId); targetRing.gameObject.SetActive(target != null);
             targetMarker.gameObject.SetActive(target != null);
             if (target != null)
@@ -299,6 +308,12 @@ namespace CatTanks
                 }
                 else
                 {
+                    // Động tác bắn: lính mèo ngả người ra sau theo độ giật, thú đồng hành chồm tới.
+                    float kick = Mathf.Min(a.recoil, 10);
+                    if (a.role == "companion") t.localPosition += new Vector3(kick * 1.6f, kick * .4f, 0);
+                    else if (a.role == "infantry") {t.localPosition += new Vector3(-kick * .8f, 0, 0); t.localEulerAngles = new Vector3(0, 0, kick * 1.1f);}
+                    // Mèo, thú đồng hành bị đánh thì nháy đỏ.
+                    if (visual.bodyRenderer) visual.bodyRenderer.color = a.flash > 0 ? Color.Lerp(Color.white, UnitHitTint, a.flash / .18f) : Color.white;
                     var pivot=visual.pivot;
                     if (pivot)
                     {
@@ -326,7 +341,8 @@ namespace CatTanks
             alive.Clear();
             spriteFxCursor = 0; lineFxCursor = 0;
             weaponShake = Vector2.zero;
-            webVfx?.Begin(b);
+            bool simulated = webVfx == null || webVfx.Begin(b);
+            artVfx?.Begin(b, floors, simulated);
             nativeWeaponVfx?.Begin(b);
             bool emitRocketSmoke = webVfx == null && SampleRocketSmoke(b);
             foreach (var p in b.bullets)
@@ -334,7 +350,7 @@ namespace CatTanks
                 Sprite webArt = null;
                 if (webVfx != null)
                 {
-                    webVfx.Projectile(p);
+                    webVfx.Projectile(p, artVfx != null && artVfx.Projectile(p));
                     webArt = webVfx.ProjectileArt(p.weapon.kind);
                     if (!webArt) continue;
                 }
@@ -364,12 +380,14 @@ namespace CatTanks
             foreach (var orb in b.orbs)
             {
                 if(orb.collected)continue;
+                if (artVfx != null && artVfx.Orb(orb)) continue;
                 alive.Add(orb.id);
                 if (!projectiles.TryGetValue(orb.id, out var t)) {t = ProjectileSprite("Loot Orb", disk, orb.position, Vector2.one * 14, Catalog.Color("#ffcf75"), 40); projectiles[orb.id] = t;}
                 t.localPosition = orb.position + Vector2.up * Mathf.Sin(orb.age * 4) * 7;
             }
             retired.Clear();foreach(int id in projectiles.Keys)if(!alive.Contains(id))retired.Add(id);
             foreach(int id in retired){var item=projectiles[id];item.gameObject.SetActive(false);projectilePool.Push(item);projectiles.Remove(id);}
+            artVfx?.End();
             combatVfx.Render(b, webVfx == null ? null : RenderedByWeb);
             foreach (var e in b.effects)
             {
@@ -416,6 +434,7 @@ namespace CatTanks
             DisposeWeaponEffects();
             nativeWeaponVfx?.Dispose();
             webVfx?.Dispose();
+            artVfx?.Dispose();
             Object.Destroy(root); foreach (var sprite in sprites.Values) Object.Destroy(sprite);
             Object.Destroy(disk.texture); Object.Destroy(ring.texture); Object.Destroy(disk); Object.Destroy(ring); Object.Destroy(square); Object.Destroy(lineMaterial);
         }

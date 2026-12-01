@@ -76,6 +76,9 @@ namespace CatTanks
         public string message;
         public Action<Weapon> onFire;
         internal bool useWebEffects;
+        // Hiệu ứng chỉ để nhìn, phát trễ cho khớp hình (mèo cảm tử lao tới rồi mới nổ). Không ảnh hưởng sát thương.
+        readonly List<BattleEffect> delayed = new List<BattleEffect>();
+        readonly List<float> delayedAt = new List<float>();
         public Battle(Catalog catalog, Profile save, int stageIndex = 1, bool isClassic = false, bool isArena = false, int opponentIndex = 0)
         {
             db = catalog; profile = save; classic = isClassic; arena = isArena;
@@ -182,7 +185,7 @@ namespace CatTanks
             float health = d.hp * (classic ? 1 : d.boss ? w.bossHpMult : w.enemyHpMult);
             var e = new Actor {id = nextId++, asset = species, def = d, role = "enemy", position = new Vector2(x < 0 ? 1590 + UnityEngine.Random.value * 100 : x, 175 + d.size * .43f + (d.flying ? 200 : 0)), hp = health, maxHp = health, phase = UnityEngine.Random.value * 6.28f, attack = 1.6f + UnityEngine.Random.value * 2};
             enemies.Add(e); seen.Add(species);
-            if (e.position.x < 1000) WebEffect("spawn", new Vector2(e.position.x, 185));
+            if (e.position.x < 1000) WebEffect("spawn", new Vector2(e.position.x, 185), life: .5f);
             return e;
         }
         void AssignBanks()
@@ -223,7 +226,7 @@ namespace CatTanks
             foreach (var u in units)
             {
                 if (u.dead) {u.visible = false; continue;}
-                u.stun = Mathf.Max(0, u.stun - dt); u.recoil = Mathf.Max(0, u.recoil - dt * 55);
+                u.stun = Mathf.Max(0, u.stun - dt); u.recoil = Mathf.Max(0, u.recoil - dt * 55); u.flash = Mathf.Max(0, u.flash - dt);
                 if (u.role == "tower") {u.position = new Vector2(playerX + 35, 258 + u.index * 80); u.visible = true;}
                 else if (u.role == "aux") {u.position = new Vector2(playerX - 88 + u.index % 2 * 172, 232 + u.index / 2 * 214); u.visible = true;}
                 else if (u.role == "companion") u.position = Vector2.Lerp(u.position, new Vector2(playerX - 70 + u.index * 60, 200 + (db.Monster(u.asset).flying ? 160 : 0)), dt * 2.8f);
@@ -237,7 +240,7 @@ namespace CatTanks
                 var target = Target(u);
                 if (target != null) u.angle = Mathf.Atan2(target.position.y - u.position.y, target.position.x - u.position.x);
                 if (u.timer > 0) continue;
-                if (u.weapon.kind == "heal") {hp = Mathf.Min(maxHp, hp + u.weapon.damage); energy = Mathf.Min(600, energy + 15); WebEffect("repair", new Vector2(playerX, 350)); u.timer = u.weapon.rate; continue;}
+                if (u.weapon.kind == "heal") {hp = Mathf.Min(maxHp, hp + u.weapon.damage); energy = Mathf.Min(600, energy + 15); WebEffect("repair", new Vector2(playerX, 350), life: .8f); u.timer = u.weapon.rate; continue;}
                 if (u.weapon.kind == "shield") {buffs["shield"] = Mathf.Max(Buff("shield"), 2); u.timer = u.weapon.rate; continue;}
                 if (target != null) {Fire(u, target); u.timer = u.weapon.rate; u.recoil = u.role == "tower" ? TowerRecoil(u.weapon.kind) : 5;}
             }
@@ -247,10 +250,16 @@ namespace CatTanks
             }
             for (int i = 0; i < enemies.Count; i++) UpdateEnemy(enemies[i], dt);
             for (int i = 0; i < bullets.Count; i++) UpdateBullet(bullets[i], dt);
-            if (decoy != null && (decoy.hp <= 0 || time > decoy.age)) decoy = null;
+            if (decoy != null && (decoy.hp <= 0 || time > decoy.age)) {WebEffect("decoy", decoy.position, life: .5f); decoy = null;}
             foreach (var orb in orbs) {orb.age += dt; if (Mathf.Abs(orb.position.x - playerX) < 150) CollectOrb(orb);}
             orbs.RemoveAll(o => o.collected);
             enemies.RemoveAll(e => e.dead && e.age - e.deathTime > .6f); bullets.RemoveAll(b => b.dead);
+            for (int i = delayed.Count - 1; i >= 0; i--)
+            {
+                if (time < delayedAt[i]) continue;
+                var late = delayed[i]; late.id = nextEffectId++; if (effects.Count >= 350) effects.RemoveAt(0); effects.Add(late);
+                delayed.RemoveAt(i); delayedAt.RemoveAt(i);
+            }
             foreach (var fx in effects) fx.life -= dt;
             effects.RemoveAll(fx => fx.life <= 0);
             if (hp <= 0) state = BattleState.Lost;
@@ -263,7 +272,8 @@ namespace CatTanks
         }
         public float Buff(string id) => buffs.TryGetValue(id, out float n) ? n : 0;
         public float Cooldown(string id) => cooldowns.TryGetValue(id, out float n) ? n : 0;
-        float EnemyBuff(string id) => enemyBuffs.TryGetValue(id, out float n) ? n : 0;
+        internal float EnemyBuff(string id) => enemyBuffs.TryGetValue(id, out float n) ? n : 0;
+        internal float EnemyDecoyHp => enemyDecoyHp;
         public static int RatingDelta(int mine, int theirs, bool won)
         {
             float expected = 1 / (1 + Mathf.Pow(10, (theirs - mine) / 400f));
@@ -272,7 +282,7 @@ namespace CatTanks
         void HurtUnit(Actor unit, float damage)
         {
             if (unit.dead) return;
-            unit.hp = Mathf.Max(0, unit.hp - damage * 80 / (80 + unit.defense) * (Buff("shield") > 0 ? .06f : 1)); unit.dead = unit.hp <= 0;
+            unit.hp = Mathf.Max(0, unit.hp - damage * 80 / (80 + unit.defense) * (Buff("shield") > 0 ? .06f : 1)); unit.dead = unit.hp <= 0; unit.flash = .18f;
         }
         void UpdateEnemyAI(float dt)
         {
@@ -300,7 +310,32 @@ namespace CatTanks
                 if (id == "decoy") enemyDecoyHp = 800;
                 if (id == "orbital") EnemyHit(new Vector2(playerX + 50, 250), s.damage);
                 if (id == "kamikaze") foreach (var u in live) HurtUnit(u, s.damage * .3f);
+                if (useWebEffects) EnemySkillEffect(id, live, liveEnemies);
                 message = opponent.name + ": " + s.name; break;
+            }
+        }
+        // Hình cho kỹ năng của đối thủ trong Đấu trường. Chỉ để nhìn; sát thương đã tính ở trên.
+        void EnemySkillEffect(string id, Actor[] live, Actor[] foes)
+        {
+            var tank = new Vector2(playerX + 50, 250);
+            var front = new Vector2(1200, 300);
+            if (foes.Length > 0) {front = foes[0].position; foreach (var e in foes) if (e.position.x < front.x) front = e.position;}
+            switch (id)
+            {
+                case "heal": foreach (var e in foes) WebEffect("heal-spot", e.position, size: e.def.size, life: .7f); break;
+                case "freeze": Effect("impact", tank, tank, "#99efff", 90, .65f, visual: "ice"); break;
+                case "barrage":
+                    for (int i = 0; i < live.Length && i < 6; i++) EffectLater(i * .08f, "impact", live[i].position, live[i].position, "#ff9a5c", 45, .5f, "blast");
+                    break;
+                case "kamikaze":
+                    WebEffect("kamikaze", tank + new Vector2(420, 560), life: .25f, end: tank);
+                    EffectLater(.25f, "impact", tank, tank, "#ffcf75", 90, .65f, "blast");
+                    break;
+                case "orbital":
+                    Effect("beam", new Vector2(tank.x, 1000), tank, "#ff8a7a", 35, .5f, visual: "enemy");
+                    Effect("impact", tank, tank, "#ffcf75", 90, .65f, visual: "blast");
+                    break;
+                default: WebEffect("decoy", front + Vector2.left * 120, life: .5f); break;
             }
         }
         void UpdateWave(float dt)
@@ -390,13 +425,21 @@ namespace CatTanks
                 else
                 {
                     EnemyHit(e.position, damage * (e.charging ? 2 : 1) * (d.behavior == "enrage" ? 2 - ratio : 1));
-                    WebEffect("melee", new Vector2(playerX + 100, e.position.y), "#ffd79a");
+                    WebEffect(d.behavior == "charge" || d.behavior == "rhino" ? "ram" : "melee", new Vector2(playerX + 100, e.position.y), "#ffd79a", life: .3f);
                 }
-                if (d.behavior == "lava" && e.position.x < playerX + 350) HurtPlayer(120 * (classic ? 1 : waves[wave].enemyAtkMult));
+                if (d.behavior == "lava" && e.position.x < playerX + 350)
+                {
+                    HurtPlayer(120 * (classic ? 1 : waves[wave].enemyAtkMult));
+                    if (useWebEffects) Effect("impact", new Vector2(playerX + 90, 250), new Vector2(playerX + 90, 250), d.color, 30, .4f, visual: "fire");
+                }
             }
             if (d.behavior == "healer" && e.summon <= 0)
             {
-                foreach (var o in enemies) if (!o.dead && Vector2.Distance(o.position, e.position) < 460) o.hp = Mathf.Min(o.maxHp, o.hp + 180);
+                foreach (var o in enemies) if (!o.dead && Vector2.Distance(o.position, e.position) < 460)
+                {
+                    if (o != e && o.hp < o.maxHp) WebEffect("heal-spot", o.position, size: o.def.size, life: .7f);
+                    o.hp = Mathf.Min(o.maxHp, o.hp + 180);
+                }
                 e.summon = 3; Effect("ring", e.position, e.position, "#99ffc0", 150, .6f, visual: useWebEffects ? "web-aura" : null);
             }
             if ((d.behavior == "queen" || d.boss) && e.summon <= 0)
@@ -419,7 +462,11 @@ namespace CatTanks
             {
                 Vector2 dir = (target.position - u.position).normalized;
                 var line = enemies.Where(e => !e.dead && Vector2.Dot(e.position - u.position, dir) > 0 && Mathf.Abs((e.position.x - u.position.x) * dir.y - (e.position.y - u.position.y) * dir.x) < e.def.size * .38f).OrderBy(e => Vector2.Distance(e.position, u.position)).Take(w.pierce).ToArray();
-                foreach (var e in line) Damage(e, w.damage, w.kind, w);
+                foreach (var e in line)
+                {
+                    Damage(e, w.damage, w.kind, w);
+                    if (useWebEffects) Effect("impact", e.position, e.position, w.color, 15, .25f, visual: w.kind == "laser" ? "plasma" : "impact");
+                }
                 Effect("beam", u.position, u.position + dir * 1500, w.color, w.kind == "laser" ? 12 : 4, .18f); return;
             }
             if (w.kind == "tesla")
@@ -524,7 +571,20 @@ namespace CatTanks
             Effect("impact", contact, contact - direction, w.color, w.splash > 0 ? Mathf.Min(100, w.splash * .55f) : w.kind == "flame" ? 26 : 15,
                 duration, visual: ImpactVisual(w), weaponKind: styled ? w.kind : null);
         }
-        static string ImpactVisual(Weapon w)=>w.kind=="flame"?"fire":w.kind=="ice"?"ice":w.kind=="poison"?"poison":w.splash>0?"blast":"impact";
+        static string ImpactVisual(Weapon w)
+        {
+            switch (w.kind)
+            {
+                case "flame": return "fire";
+                case "ice": return "ice";
+                case "poison": return "poison";
+                case "plasma": case "drone": case "crystal": return "plasma";
+                case "gravity": return "gravity";
+                case "saw": case "claw": return "slash";
+                case "web": return "web";
+                default: return w.splash > 0 ? "blast" : "impact";
+            }
+        }
         public void Damage(Actor e, float amount, string kind, Weapon source = null)
         {
             if (e.dead) return; float defense = e.def.armor;
@@ -569,8 +629,12 @@ namespace CatTanks
                 if (u != null)
                 {
                     // Hits on a crew member damage the fortress (reduced by that cat's defense); crews are knocked back, never lost for the battle.
-                    u.flash = .1f;
-                    if (amount > 100) {u.position += Vector2.left * (u.role == "infantry" ? 78 : 130); u.stun = .6f;}
+                    u.flash = .18f; WebEffect("unit-hit", u.position, life: .25f);
+                    if (amount > 100)
+                    {
+                        if (u.role != "tower") WebEffect("dust", new Vector2(u.position.x, 180), size: 130, life: .4f);
+                        u.position += Vector2.left * (u.role == "infantry" ? 78 : 130); u.stun = .6f;
+                    }
                     HurtPlayer(amount * 80 / (80 + u.defense));
                     return;
                 }
@@ -603,10 +667,16 @@ namespace CatTanks
                 {
                     if (id == "orbital") {Damage(target, s.damage * SkillScale(s) * (target.def.boss ? s.bossMult : 1), "laser"); Effect("beam", new Vector2(target.position.x, 1000), target.position, "#87f7ff", 35, .5f);}
                     else foreach (var e in enemies.Where(e => !e.dead && Vector2.Distance(e.position, target.position) < s.splash + e.def.size * .2f).ToArray()) Damage(e, s.damage * SkillScale(s), "bomb");
-                    Effect("impact",target.position,target.position,"#ffcf75",90,.65f,visual:"blast");
+                    if (id == "kamikaze" && useWebEffects)
+                    {
+                        // Mèo cảm tử lao từ trên xuống trong 0,25 giây; vụ nổ hiện đúng lúc chạm.
+                        WebEffect("kamikaze", target.position + new Vector2(-420, 560), life: .25f, end: target.position);
+                        EffectLater(.25f, "impact", target.position, target.position, "#ffcf75", 90, .65f, "blast");
+                    }
+                    else Effect("impact",target.position,target.position,"#ffcf75",90,.65f,visual:"blast");
                 }
             }
-            if (id == "decoy") decoy = new Actor {position = new Vector2(playerX + 150, 220), hp = s.hpPct > 0 ? maxHp * s.hpPct : 800, maxHp = s.hpPct > 0 ? maxHp * s.hpPct : 800, age = time + s.duration};
+            if (id == "decoy") {decoy = new Actor {position = new Vector2(playerX + 150, 220), hp = s.hpPct > 0 ? maxHp * s.hpPct : 800, maxHp = s.hpPct > 0 ? maxHp * s.hpPct : 800, age = time + s.duration}; WebEffect("decoy", decoy.position, life: .5f);}
             // Nam châm hút mọi quả cầu đang rơi và nhân xu của chúng (coinMult), nên đáng bấm trước khi tới gần.
             if (id == "magnet") foreach (var orb in orbs) {if (!orb.collected) orb.coins = Mathf.RoundToInt(orb.coins * Mathf.Max(1, s.coinMult)); CollectOrb(orb);}
             if(id!="freeze" && (!useWebEffects || (id != "barrage" && id != "shield" && id != "drone")))Effect("ring", new Vector2(playerX, 350), Vector2.zero, id == "heal" ? "#99ffc0" : "#69efff", 240, .7f, visual:id=="heal"?"heal":id=="shield"?"shield":"buff"); message = s.name; return true;
@@ -641,7 +711,9 @@ namespace CatTanks
             float chance = e.def.boss ? db.B("monsters.capture.bossBaseChance") : db.B("monsters.capture.baseChance." + (moon ? "moonCage" : "beastCage") + "." + rarity);
             chance *= .45f + .55f * (threshold - ratio) / threshold;
             throwsUsed++; if (moon) {moonCages--; moonUsed++; profile.Add("moonCage", -1);} else {cages--; cageUsed++; profile.Add("beastCage", -1);} profile.Save();
-            if (UnityEngine.Random.value < Mathf.Min(.9f, chance))
+            bool success = UnityEngine.Random.value < Mathf.Min(.9f, chance);
+            WebEffect((moon ? "mooncage" : "cage") + (success ? "" : "-miss"), new Vector2(playerX + 60, 420), life: .75f, end: e.position);
+            if (success)
             {
                 caught.Add(e.asset); e.dead = true; e.deathTime = e.age; kills++; targetId = -1; message = "Đã bắt tạm " + e.def.name + " · Thắng trận để nhận!"; Effect("ring", e.position, Vector2.zero, "#ffce75", e.def.size, .8f, visual:"capture"); return true;
             }
@@ -652,13 +724,19 @@ namespace CatTanks
             if (effects.Count >= 350) effects.RemoveAt(0);
             effects.Add(new BattleEffect {id=nextEffectId++,kind = kind, position = pos, end = end, color = Catalog.Color(color), size = size, life = life, maxLife = life, text = text,visual=visual,weaponKind=weaponKind});
         }
-        void WebEffect(string visual, Vector2 position, string color = "#ffffff", float size = 0)
+        void WebEffect(string visual, Vector2 position, string color = "#ffffff", float size = 0, float life = .12f, Vector2? end = null)
         {
-            if (useWebEffects) Effect("web", position, position, color, size, .12f, visual: visual);
+            if (useWebEffects) Effect("web", position, end ?? position, color, size, life, visual: visual);
+        }
+        void EffectLater(float delay, string kind, Vector2 pos, Vector2 end, string color, float size, float life, string visual)
+        {
+            delayed.Add(new BattleEffect {kind = kind, position = pos, end = end, color = Catalog.Color(color), size = size, life = life, maxLife = life, visual = visual});
+            delayedAt.Add(time + delay);
         }
         void CollectOrb(LootOrb orb)
         {
             if (orb.collected) return; orb.collected = true; coins += orb.coins;
+            WebEffect("coin", orb.position, life: .45f);
             Effect("text", orb.position, Vector2.zero, "#ffcf75", 18, .8f, "+" + orb.coins + " xu");
         }
         public const int ArenaPaidWins = 5;
