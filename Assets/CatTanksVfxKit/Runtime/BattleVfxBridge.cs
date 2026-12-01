@@ -110,15 +110,25 @@ namespace CatTanks.VfxKit
                 if (!linked && effect.end == Vector2.zero)
                     direction = Vector2.right;
                 Vector2 position = recipe.id == "arc" && effect.kind == FxKind.Lightning ? effect.end : effect.position;
-                float scale = effect.kind == FxKind.Explosion ? Mathf.Clamp(effect.size / 38f, .65f, 2.1f) : effect.kind == FxKind.Impact ? Mathf.Clamp(effect.size / (recipe.size >= 100 ? 48f : 20f), .65f, 2.1f) : recipe.id == "cage" ? Mathf.Clamp(effect.size / 100f, .65f, 2.1f) : 1;
+                float scale = effect.kind == FxKind.Explosion
+                    ? Mathf.Clamp(effect.size / 38f, .65f, 2.1f)
+                    : effect.kind == FxKind.Impact
+                    ? Mathf.Clamp(effect.size / (recipe.size >= 100 ? 48f : 20f), .65f, 2.1f)
+                    : recipe.id == "cage"
+                    ? Mathf.Clamp(effect.size / 100f, .65f, 2.1f)
+                    : 1;
                 surface.Draw(recipe, position, direction, phase, scale, effect.id);
                 if (recipe.id == "chain")
                     surface.Draw("arc", effect.end, Vector2.right, phase, .62f, effect.id);
-                if (!ReducedMotion && viewport.Contains(linked ? effect.end : position) && (recipe.id == "rocketblast" || recipe.id == "blast" || recipe.id == "beam-orbital"))
+                if (!ReducedMotion
+                    && viewport.Contains(linked ? effect.end : position)
+                    && (recipe.id == "rocketblast" || recipe.id == "blast" || recipe.id == "beam-orbital"))
                 {
                     float age = effect.maxLife - effect.life;
                     float envelope = Mathf.Clamp01(1 - age / .16f);
-                    var shake = new Vector2(Mathf.Sin(age * 77 + effect.id), Mathf.Cos(age * 83 + effect.id)) * (envelope * (recipe.id == "blast" ? 2.2f : 3.4f));
+                    var shake = new Vector2(Mathf.Sin(age * 77 + effect.id), Mathf.Cos(age * 83 + effect.id)) * (envelope * (recipe.id == "blast"
+                        ? 2.2f
+                        : 3.4f));
                     if (shake.sqrMagnitude > CameraOffset.sqrMagnitude)
                         CameraOffset = shake;
                 }
@@ -145,7 +155,12 @@ namespace CatTanks.VfxKit
             if (IsFalling(shot) && shot.flight - shot.age <= .38f)
             {
                 float radius = Mathf.Max(28, shot.weapon.splash);
-                surface.Draw("fall-shadow", shot.end, Vector2.right, Mathf.Clamp01((shot.flight - shot.age) / .38f), Mathf.Clamp(radius / 40f, .7f, 3), shot.id);
+                surface.Draw("fall-shadow",
+                    shot.end,
+                    Vector2.right,
+                    Mathf.Clamp01((shot.flight - shot.age) / .38f),
+                    Mathf.Clamp(radius / 40f, .7f, 3),
+                    shot.id);
             }
 
             surface.Draw(recipe, shot.position, Direction(shot), Loop(shot.age, recipe.seconds), 1, shot.id);
@@ -170,7 +185,9 @@ namespace CatTanks.VfxKit
                     continue;
                 if (Quality == VfxQuality.Low && recipe.id != "shot-rocket")
                     continue;
-                trails.Add(new TrailParticle { recipe = recipe, position = shot.position - Direction(shot) * (recipe.size * .30f), birth = time, life = recipe.id == "shot-rocket" ? .34f : .19f, seed = shot.id });
+                trails.Add(new TrailParticle { recipe = recipe, position = shot.position - Direction(shot) * (recipe.size * .30f), birth = time, life = recipe.id == "shot-rocket"
+                    ? .34f
+                    : .19f, seed = shot.id });
             }
         }
 
@@ -198,14 +215,21 @@ namespace CatTanks.VfxKit
             if (battle.Buff(BuffId.Rally) > 0)
                 surface.Draw("rally-loop", new Vector2(battle.playerX - 93, 307), Vector2.up, Loop(battle.time, .7f), 1.2f, 0);
             if (battle.Buff(BuffId.Poison) > 0 || battle.Buff(BuffId.Frost) > 0 || battle.Buff(BuffId.Slow) > 0)
-                surface.Draw(battle.Buff(BuffId.Poison) > 0 ? "poison-loop" : "slow-loop", new Vector2(battle.playerX - 90, 275), Vector2.right, Loop(battle.time, .7f), 1.2f, 0);
+                surface.Draw(battle.Buff(BuffId.Poison) > 0
+                    ? "poison-loop"
+                    : "slow-loop", new Vector2(battle.playerX - 90, 275), Vector2.right, Loop(battle.time, .7f), 1.2f, 0);
             foreach (var actor in battle.enemies)
             {
                 if (actor.dead || !actor.visible)
                     continue;
                 float size = actor.def.size;
                 if (actor.warning || actor.charging)
-                    surface.Draw("danger-zone", actor.position + new Vector2(-size * .77f, -size * .22f), Vector2.left, Loop(actor.age, .5f), Mathf.Clamp(size / 80f, .8f, 2f), actor.id);
+                    surface.Draw("danger-zone",
+                        actor.position + new Vector2(-size * .77f, -size * .22f),
+                        Vector2.left,
+                        Loop(actor.age, .5f),
+                        Mathf.Clamp(size / 80f, .8f, 2f),
+                        actor.id);
                 if (actor.id == battle.targetId)
                     surface.Draw("target-lock", actor.position, Vector2.right, Loop(actor.age, .8f), size / 88f, actor.id);
                 Vector2 anchor = actor.position + Vector2.up * (size * .42f);

@@ -18,7 +18,8 @@ namespace CatTanks.Editor
     {
         public const string Destination = "Assets/CatTanks/Art/MonsterAnimations";
         public const string LibraryPath = "Assets/CatTanks/Resources/MonsterAnimations.asset";
-        public static string Source => Path.GetFullPath(Path.Combine(Application.dataPath, "../../../Art/CatTanks_Visual_Reference/01-Quai-va-animation"));
+        public static string Source => Path.GetFullPath(Path.Combine(Application.dataPath,
+            "../../../Art/CatTanks_Visual_Reference/01-Quai-va-animation"));
 
         sealed class Plan
         {
@@ -74,7 +75,11 @@ namespace CatTanks.Editor
 
         static void Update()
         {
-            if (pending == 0 || importing || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+            if (pending == 0
+                || importing
+                || EditorApplication.isCompiling
+                || EditorApplication.isUpdating
+                || EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
             if (DateTime.UtcNow.Ticks - Interlocked.Read(ref changedAt) < TimeSpan.FromSeconds(2).Ticks)
                 return;
@@ -98,7 +103,9 @@ namespace CatTanks.Editor
 
         static int Version(string path)
         {
-            return Regex.Matches(path, @"(?:^|[_/\\-])v(\d+)(?=[_/\\.\-]|$)", RegexOptions.IgnoreCase).Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).DefaultIfEmpty(0).Max();
+            return Regex.Matches(path,
+                @"(?:^|[_/\\-])v(\d+)(?=[_/\\.\-]|$)",
+                RegexOptions.IgnoreCase).Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).DefaultIfEmpty(0).Max();
         }
 
         static List<Plan> Plans()
@@ -111,10 +118,16 @@ namespace CatTanks.Editor
                 var match = Regex.Match(Path.GetFileName(folder), @"_(bug-\d+|beast-\d+)$");
                 if (!match.Success)
                     continue;
-                string atlas = Directory.GetFiles(folder, "*.png", SearchOption.AllDirectories).Where(p => Path.GetFileName(p).Contains("sheet-idle-run-attack-hit")).OrderByDescending(Version).ThenByDescending(File.GetLastWriteTimeUtc).ThenBy(p => p, StringComparer.Ordinal).FirstOrDefault();
+                string atlas = Directory.GetFiles(folder,
+                    "*.png",
+                    SearchOption.AllDirectories).Where(p => Path.GetFileName(p).Contains("sheet-idle-run-attack-hit")).OrderByDescending(Version).ThenByDescending(File.GetLastWriteTimeUtc).ThenBy(p => p,
+                    StringComparer.Ordinal).FirstOrDefault();
                 if (atlas == null)
                     throw new InvalidDataException("Missing animation atlas: " + folder);
-                string transition = Directory.GetFiles(Path.GetDirectoryName(atlas), "*.png").Where(p => Path.GetFileName(p).IndexOf("4x1", StringComparison.OrdinalIgnoreCase) >= 0 && Regex.IsMatch(Path.GetFileName(p), "vao|idle-sang-run", RegexOptions.IgnoreCase)).OrderBy(p => p, StringComparer.Ordinal).FirstOrDefault();
+                string transition = Directory.GetFiles(Path.GetDirectoryName(atlas),
+                    "*.png").Where(p => Path.GetFileName(p).IndexOf("4x1", StringComparison.OrdinalIgnoreCase) >= 0
+                    && Regex.IsMatch(Path.GetFileName(p), "vao|idle-sang-run", RegexOptions.IgnoreCase)).OrderBy(p => p,
+                        StringComparer.Ordinal).FirstOrDefault();
                 if (transition == null)
                     throw new InvalidDataException("Missing idle-to-run transition: " + atlas);
                 result.Add(new Plan { species = match.Groups[1].Value, atlas = atlas, transition = transition, version = Version(atlas) });
@@ -210,7 +223,9 @@ namespace CatTanks.Editor
                 EditorUtility.SetDirty(library);
                 AssetDatabase.SaveAssets();
                 Directory.CreateDirectory("Logs");
-                File.WriteAllText("Logs/monster-animation-import.json", JsonConvert.SerializeObject(new { verdict = "PASS", species = entries.Count, frames = entries.Sum(e => e.idle.Length + e.run.Length + e.attack.Length + e.hit.Length + e.enterRun.Length), entries = entries.Select(e => new { e.species, e.version, e.source, e.referenceWidth }) }, Formatting.Indented));
+                File.WriteAllText("Logs/monster-animation-import.json",
+                    JsonConvert.SerializeObject(new { verdict = "PASS", species = entries.Count, frames = entries.Sum(e => e.idle.Length + e.run.Length + e.attack.Length + e.hit.Length + e.enterRun.Length), entries = entries.Select(e => new { e.species, e.version, e.source, e.referenceWidth }) },
+                        Formatting.Indented));
                 Debug.Log("MONSTER_ANIMATION_IMPORT_OK: " + entries.Count + " species, latest version per species, stable foot pivots.");
             }
             finally
@@ -265,7 +280,12 @@ namespace CatTanks.Editor
                 for (int col = 0; col < columns; col++)
                 {
                     string name = species + "_" + poses[row] + "_" + col;
-                    rects.Add(new SpriteRect { name = name, spriteID = old.TryGetValue(name, out var id) ? id : UnityEditor.GUID.Generate(), rect = new Rect(col * cell, (poses.Length - 1 - row) * cell, cell, cell), alignment = SpriteAlignment.Custom, pivot = pivot });
+                    rects.Add(new SpriteRect { name = name, spriteID = old.TryGetValue(name, out var id)
+                        ? id
+                        : UnityEditor.GUID.Generate(), rect = new Rect(col * cell,
+                            (poses.Length - 1 - row) * cell,
+                            cell,
+                            cell), alignment = SpriteAlignment.Custom, pivot = pivot });
                 }
 
             provider.SetSpriteRects(rects.ToArray());

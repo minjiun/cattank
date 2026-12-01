@@ -256,7 +256,8 @@ namespace CatTanks.MockupKit.Editor
             var old = atlas.GetPackables();
             if (old.Length > 0)
                 atlas.Remove(old);
-            atlas.Add(manifest.sheets.Where(s => s.id.StartsWith("ui_") || s.id.StartsWith("icons_")).Select(s => AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/" + s.file)).Cast<UnityEngine.Object>().ToArray());
+            atlas.Add(manifest.sheets.Where(s => s.id.StartsWith("ui_")
+                || s.id.StartsWith("icons_")).Select(s => AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/" + s.file)).Cast<UnityEngine.Object>().ToArray());
             atlas.SetIncludeInBuild(true);
             EditorUtility.SetDirty(atlas);
             AssetDatabase.SaveAssets();

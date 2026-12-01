@@ -143,7 +143,9 @@ namespace CatTanks
         public int SquadCount => 2 + (accountLevel >= 8 ? 1 : 0) + (accountLevel >= 15 ? 1 : 0) + (accountLevel >= 25 ? 1 : 0);
 
         [JsonIgnore]
-        public int PetCount => pets.Count == 0 ? 0 : 1 + (pets.Count >= 5 || accountLevel >= 10 ? 1 : 0) + (pets.Count >= 10 || accountLevel >= 25 ? 1 : 0);
+        public int PetCount => pets.Count == 0
+            ? 0
+            : 1 + (pets.Count >= 5 || accountLevel >= 10 ? 1 : 0) + (pets.Count >= 10 || accountLevel >= 25 ? 1 : 0);
 
         // Mốc mở thêm ô nằm ở balance.nexus.slotUnlocks (số ải đã vượt).
         [JsonIgnore]
@@ -269,7 +271,11 @@ namespace CatTanks
         public int EffectiveLevel(OwnedCat cat)
         {
             var anchors = cats.OrderByDescending(c => c.level).Take(5).ToList();
-            return anchors.Count == 5 && !anchors.Contains(cat) && nexus.Contains(cat.id) ? Mathf.Min(Catalog.Load().I("ascension.levelCaps." + cat.tier), anchors.Min(c => c.level)) : cat.level;
+            return anchors.Count == 5
+                && !anchors.Contains(cat)
+                && nexus.Contains(cat.id)
+                ? Mathf.Min(Catalog.Load().I("ascension.levelCaps." + cat.tier), anchors.Min(c => c.level))
+                : cat.level;
         }
 
         public Dictionary<string, float> Stats(OwnedCat cat, Catalog db, string role = "")
@@ -306,7 +312,13 @@ namespace CatTanks
         }
 
         // Chỉ số mà một món trang bị cộng cho mèo. UI dùng chung hai hàm này để số hiển thị khớp với số tính trong trận.
-        public static string GearStatKey(Gear g) => g.id.StartsWith("gun") ? "atk" : g.id == "gear-helm" ? "maxHp" : g.id == "gear-chest" ? "def" : "speed";
+        public static string GearStatKey(Gear g) => g.id.StartsWith("gun")
+            ? "atk"
+            : g.id == "gear-helm"
+            ? "maxHp"
+            : g.id == "gear-chest"
+            ? "def"
+            : "speed";
         public static float GearStatValue(Gear g, Catalog db, int extraStars = 0)
         {
             float mult = db.B("gear.rarityMult." + g.rarity) * (1 + .12f * (g.stars + extraStars));
@@ -444,7 +456,10 @@ namespace CatTanks
             }
             else
             {
-                pets.Add(new Pet { id = id, iv = UnityEngine.Random.value, ivs = Enumerable.Range(0, 4).Select(_ => UnityEngine.Random.Range(0, 16)).ToArray(), trait = UnityEngine.Random.value < .85f ? "none" : new[] { "swift", "brutal", "sturdy", "gifted" }[UnityEngine.Random.Range(0, 4)] });
+                pets.Add(new Pet { id = id, iv = UnityEngine.Random.value, ivs = Enumerable.Range(0,
+                    4).Select(_ => UnityEngine.Random.Range(0, 16)).ToArray(), trait = UnityEngine.Random.value < .85f
+                    ? "none"
+                    : new[] { "swift", "brutal", "sturdy", "gifted" }[UnityEngine.Random.Range(0, 4)] });
                 if (string.IsNullOrEmpty(petSlots[0]))
                     petSlots[0] = id;
             }
@@ -458,7 +473,8 @@ namespace CatTanks
         {
             if (s.unlock == null || s.unlock["start"] != null)
                 return true;
-            return (s.unlock["stage"] != null && highestCleared >= (int)s.unlock["stage"]) || (s.unlock["accountLevel"] != null && accountLevel >= (int)s.unlock["accountLevel"]);
+            return (s.unlock["stage"] != null && highestCleared >= (int)s.unlock["stage"])
+                || (s.unlock["accountLevel"] != null && accountLevel >= (int)s.unlock["accountLevel"]);
         }
 
         public Dictionary<string, float> PetStats(Pet pet, Catalog db)
@@ -473,7 +489,15 @@ namespace CatTanks
                 ["speed"] = Mathf.Floor((float)entry["baseSpeed"] * (1 + pet.ivs[3] / 15f * .2f)),
                 ["rate"] = Mathf.Max(.15f, (float)entry["weapon"]["rate"] * (1 - pet.ivs[3] / 15f * .2f))
             };
-            string key = pet.trait == "swift" ? "speed" : pet.trait == "brutal" ? "atk" : pet.trait == "sturdy" ? "maxHp" : pet.trait == "gifted" ? "def" : null;
+            string key = pet.trait == "swift"
+                ? "speed"
+                : pet.trait == "brutal"
+                ? "atk"
+                : pet.trait == "sturdy"
+                ? "maxHp"
+                : pet.trait == "gifted"
+                ? "def"
+                : null;
             if (key != null)
                 stats[key] = Mathf.Floor(stats[key] * 1.08f);
             return stats;

@@ -67,7 +67,11 @@ namespace CatTanks.Editor
             for (int attempt = 0; attempt < 100 && EditorApplication.isPlaying; attempt++)
             {
                 game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-                ready = game && game.profile != null && game.CanvasRoot && game.CanvasRoot.mockupKit && Profile.TestSavePath == SessionState.GetString(TestPath, "");
+                ready = game
+                    && game.profile != null
+                    && game.CanvasRoot
+                    && game.CanvasRoot.mockupKit
+                    && Profile.TestSavePath == SessionState.GetString(TestPath, "");
                 if (ready)
                     break;
                 await Task.Delay(100);
@@ -103,7 +107,9 @@ namespace CatTanks.Editor
         {
             string path = Path.Combine(Application.persistentDataPath, "cattanks-profile.json");
             using (var sha = SHA256.Create())
-                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p) ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p))) : "absent"));
+                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p)
+                    ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p)))
+                    : "absent"));
         }
     }
 }

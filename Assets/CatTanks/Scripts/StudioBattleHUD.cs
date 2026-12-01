@@ -12,7 +12,26 @@ namespace CatTanks
             // Bố cục gọn (01/12/2026): bỏ các khung lớn, thông tin dồn lên góc trên, kỹ năng và lồng gom thành một cụm giữa đáy.
             // Bách khoa và Âm thanh nằm trong Cài đặt (Tạm dừng > Cài đặt).
             // Góc trái trên: tạm dừng, xu, số quái đã hạ. Không có khung nền.
-            if (IllustratedButton(20, 12, 70, 64, "II", BattleIcon("IconPause", "Pause"), content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
+            HudTopBar();
+            // Máu pháo đài, ngay dưới là năng lượng: icon, nhãn, thanh. Không có khung nền.
+            HudHealthBars();
+            // Cụm nút giữa đáy: kỹ năng rồi tới lồng thú và lồng trăng, cùng một hàng, canh giữa màn hình.
+            HudSkillBar();
+
+            HudTargetAndDamageText();
+        }
+
+        // Góc trái trên và dải tên ải.
+        void HudTopBar()
+        {
+            if (IllustratedButton(20,
+                12,
+                70,
+                64,
+                "II",
+                BattleIcon("IconPause", "Pause"),
+                content: StudioButtonLayout.Content.Symbol,
+                normalSpriteKey: "blue"))
                 paused = !paused;
             BattleFrame(lastButton, "PauseGold");
             Art(106, 16, 56, 56, RewardIcon(ResourceId.Coins));
@@ -21,7 +40,11 @@ namespace CatTanks
             // Dải tên ải, một dòng, ba ô: tên ải, thời gian, số quái đã xuất hiện.
             BattlePlate(364, 10, 878, 66, "TitleStrip");
             Art(382, 21, 44, 44, "Battle");
-            Text(436, 10, 384, battle.classic ? $"THỬ THÁCH • ĐỢT {battle.wave + 1}/6" : battle.arena ? "ĐẤU TRƯỜNG • MÔ PHỎNG" : $"ẢI {battle.stage.index} • {battle.stage.name}", subtitle, 66, align: TextAnchor.MiddleLeft, size: 23);
+            Text(436, 10, 384, battle.classic
+                ? $"THỬ THÁCH • ĐỢT {battle.wave + 1}/6"
+                : battle.arena
+                ? "ĐẤU TRƯỜNG • MÔ PHỎNG"
+                : $"ẢI {battle.stage.index} • {battle.stage.name}", subtitle, 66, align: TextAnchor.MiddleLeft, size: 23);
             string clock = $"{Mathf.FloorToInt(battle.time / 60):00}:{Mathf.FloorToInt(battle.time % 60):00}";
             if (BattleSprite("IconClock"))
             {
@@ -32,7 +55,11 @@ namespace CatTanks
                 Text(832, 10, 128, clock, subtitle, 66, align: TextAnchor.MiddleCenter);
             Art(972, 24, 38, 38, BattleIcon("IconPaw", "Interface/Cats/Tab-monsters"));
             Text(1018, 10, 212, $"{battle.spawned}/{battle.waves[battle.wave].count} đã xuất hiện", small, 66, align: TextAnchor.MiddleLeft);
-            // Máu pháo đài, ngay dưới là năng lượng: icon, nhãn, thanh. Không có khung nền.
+        }
+
+        // Máu pháo đài, năng lượng và tổng máu quái.
+        void HudHealthBars()
+        {
             Art(30, 100, 50, 50, BattleIcon("IconFortressCat", "cat-0"));
             Text(90, 102, 300, $"PHÁO ĐÀI   {N(battle.hp)} / {N(battle.maxHp)} HP", small, 26);
             GuideWidget("fort-hp");
@@ -45,7 +72,11 @@ namespace CatTanks
             Art(1268, 100, 48, 48, BattleIcon("IconHorde", "Skull"));
             Text(1326, 102, 250, battle.enemies.Count(e => !e.dead) + " QUÁI ĐANG TIẾN ĐẾN", small, 26);
             Bar(1316, 130, 254, 18, hp / Mathf.Max(1, max), C("#ff6973"));
-            // Cụm nút giữa đáy: kỹ năng rồi tới lồng thú và lồng trăng, cùng một hàng, canh giữa màn hình.
+        }
+
+        // Cụm nút giữa đáy: kỹ năng rồi tới lồng thú và lồng trăng.
+        void HudSkillBar()
+        {
             const float slotW = 120, slotH = 112, slotGap = 13, slotY = 748;
             int slots = battle.skills.Count + (battle.CaptureEnabled ? 2 : 0);
             float slotX = 800 - (slots * (slotW + slotGap) - slotGap) / 2;
@@ -73,7 +104,11 @@ namespace CatTanks
 
                 Art(x + 36, slotY + 8, 48, 48, "skill-" + skill.id);
                 // Hồi chiêu: lớp tối phủ kín nút rồi rút dần lên trên, màu nút hiện lại từ đáy theo thời gian hồi. Thiếu năng lượng thì phủ kín.
-                SkillShade(x, slotY, slotW, slotH, frame, cd > 0 ? (skill.cooldown > 0 ? Mathf.Clamp01(cd / skill.cooldown) : 1) : battle.energy < skill.cost ? 1 : 0);
+                SkillShade(x, slotY, slotW, slotH, frame, cd > 0
+                    ? (skill.cooldown > 0 ? Mathf.Clamp01(cd / skill.cooldown) : 1)
+                    : battle.energy < skill.cost
+                    ? 1
+                    : 0);
                 if (BattleSprite("NumberBadge"))
                 {
                     Art(x + 2, slotY + 2, 30, 30, "Interface/Battle/NumberBadge");
@@ -95,14 +130,25 @@ namespace CatTanks
             if (battle.CaptureEnabled)
             {
                 float cageX = slotX + battle.skills.Count * (slotW + slotGap);
-                if (IllustratedButton(cageX, slotY, slotW, slotH, $"Lồng thú ×{battle.cages}\n[C]", "item-beastCage", !paused && battle.cages > 0, content: StudioButtonLayout.Content.Tile))
+                if (IllustratedButton(cageX, slotY, slotW, slotH, $"Lồng thú ×{battle.cages}\n[C]", "item-beastCage", !paused
+                    && battle.cages > 0, content: StudioButtonLayout.Content.Tile))
                     battle.Catch(false);
                 BattleFrame(lastButton, "SkillBlue");
-                if (IllustratedButton(cageX + slotW + slotGap, slotY, slotW, slotH, $"Lồng trăng ×{battle.moonCages}\n[Shift+C]", "item-moonCage", !paused && battle.moonCages > 0, content: StudioButtonLayout.Content.Tile))
+                if (IllustratedButton(cageX + slotW + slotGap,
+                    slotY,
+                    slotW,
+                    slotH, $"Lồng trăng ×{battle.moonCages}\n[Shift+C]",
+                    "item-moonCage",
+                    !paused
+                    && battle.moonCages > 0, content: StudioButtonLayout.Content.Tile))
                     battle.Catch(true);
                 BattleFrame(lastButton, "SkillBlue");
             }
+        }
 
+        // Bảng mục tiêu đang khoá và số sát thương bay lên.
+        void HudTargetAndDamageText()
+        {
             var target = battle.enemies.Find(e => e.id == battle.targetId && !e.dead);
             if (target != null)
             {
@@ -208,7 +254,13 @@ namespace CatTanks
             PopupFrame(480, 230, 640, 450, "Tạm dừng", false);
             Art(512, 290, 170, 170, "cat-0");
             Text(700, 300, 390, "Nghỉ một chút nhé!", subtitle, 40);
-            Text(700, 344, 390, (battle.classic ? "Thử thách trăng" : battle.arena ? "Đấu trường" : $"Ải {battle.stage.index:00}") + $" · {Mathf.FloorToInt(battle.time / 60):00}:{Mathf.FloorToInt(battle.time % 60):00}\nPháo đài {N(battle.hp)} / {N(battle.maxHp)} HP", small, 60);
+            Text(700, 344, 390, (battle.classic
+                ? "Thử thách trăng"
+                : battle.arena
+                ? "Đấu trường"
+                : $"Ải {battle.stage.index:00}") + $" · {Mathf.FloorToInt(battle.time / 60):00}:{Mathf.FloorToInt(battle.time % 60):00}\nPháo đài {N(battle.hp)} / {N(battle.maxHp)} HP",
+                    small,
+                    60);
             if (IllustratedButton(520, 480, 560, 80, "TIẾP TỤC", "Play", primary: true))
                 paused = false;
             Enlarge(26);

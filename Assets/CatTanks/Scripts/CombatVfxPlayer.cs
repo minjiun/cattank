@@ -41,7 +41,10 @@ namespace CatTanks
             aliveIds.Clear();
             retiredIds.Clear();
             foreach (var effect in battle.effects)
-                if (effect.kind != FxKind.Text && effect.kind != FxKind.Web && !Battle.HasWeaponEffects(effect.weaponKind) && (skip == null || !skip(effect)))
+                if (effect.kind != FxKind.Text
+                    && effect.kind != FxKind.Web
+                    && !Battle.HasWeaponEffects(effect.weaponKind)
+                    && (skip == null || !skip(effect)))
                     aliveIds.Add(effect.id);
             foreach (int id in active.Keys)
                 if (!aliveIds.Contains(id))
@@ -50,7 +53,10 @@ namespace CatTanks
                 Release(id);
             foreach (var effect in battle.effects)
             {
-                if (effect.kind == FxKind.Text || effect.kind == FxKind.Web || Battle.HasWeaponEffects(effect.weaponKind) || (skip != null && skip(effect)))
+                if (effect.kind == FxKind.Text
+                    || effect.kind == FxKind.Web
+                    || Battle.HasWeaponEffects(effect.weaponKind)
+                    || (skip != null && skip(effect)))
                     continue;
                 var entry = library.For(effect);
                 if (entry == null || !entry.prefab)

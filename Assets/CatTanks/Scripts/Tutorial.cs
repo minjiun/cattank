@@ -336,7 +336,9 @@ namespace CatTanks
                 case Guide.Welcome:
                     if (!home)
                         break;
-                    return Say(guidePage == 0 ? "Chào chỉ huy! Tớ là trợ lý của pháo đài. Lũ quái đang kéo tới dưới ánh trăng xanh đấy!" : "Pháo đài và các bạn mèo sẽ tự chiến đấu. Việc của chỉ huy là dẫn đội vượt từng ải và giúp cả đội mạnh lên.");
+                    return Say(guidePage == 0
+                        ? "Chào chỉ huy! Tớ là trợ lý của pháo đài. Lũ quái đang kéo tới dưới ánh trăng xanh đấy!"
+                        : "Pháo đài và các bạn mèo sẽ tự chiến đấu. Việc của chỉ huy là dẫn đội vượt từng ải và giúp cả đội mạnh lên.");
                 case Guide.Deploy:
                     if (!home)
                         break;
@@ -378,7 +380,9 @@ namespace CatTanks
                 case Guide.ResultHome:
                     if (!inBattle || !resolved || modal != ModalId.None)
                         break;
-                    return Point("result-home", battle.state == BattleState.Won ? "Thắng rồi! Phần thưởng đã về túi. Giờ về màn chính để nâng cấp mèo nhé." : "Đừng lo! Về màn chính nâng cấp mèo cho mạnh hơn rồi thử lại.");
+                    return Point("result-home", battle.state == BattleState.Won
+                        ? "Thắng rồi! Phần thưởng đã về túi. Giờ về màn chính để nâng cấp mèo nhé."
+                        : "Đừng lo! Về màn chính nâng cấp mèo cho mạnh hơn rồi thử lại.");
                 case Guide.ToBarracks:
                     if (!home)
                         break;

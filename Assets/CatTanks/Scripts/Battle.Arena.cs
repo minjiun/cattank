@@ -22,7 +22,10 @@ namespace CatTanks
         {
             if (unit.dead)
                 return;
-            unit.hp = Mathf.Max(0, unit.hp - damage * BattleTuning.DefenseScale / (BattleTuning.DefenseScale + unit.defense) * (Buff(BuffId.Shield) > 0 ? BattleTuning.ShieldDamageTaken : 1));
+            unit.hp = Mathf.Max(0,
+                unit.hp - damage * BattleTuning.DefenseScale / (BattleTuning.DefenseScale + unit.defense) * (Buff(BuffId.Shield) > 0
+                ? BattleTuning.ShieldDamageTaken
+                : 1));
             unit.dead = unit.hp <= 0;
             unit.flash = .18f;
         }
@@ -76,7 +79,11 @@ namespace CatTanks
             )
             {
                 var s = skills.Find(v => v.id == id);
-                if (s == null || !conditions[id] || enemyCooldowns.TryGetValue(id, out float cd) && cd > 0 || enemyEnergy < s.cost + (id == SkillId.Drone ? 40 : 0))
+                if (s == null
+                    || !conditions[id]
+                    || enemyCooldowns.TryGetValue(id, out float cd)
+                    && cd > 0
+                    || enemyEnergy < s.cost + (id == SkillId.Drone ? 40 : 0))
                     continue;
                 enemyEnergy -= s.cost;
                 enemyCooldowns[id] = s.cooldown;

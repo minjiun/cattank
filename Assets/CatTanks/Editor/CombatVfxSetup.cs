@@ -130,7 +130,9 @@ namespace CatTanks.Editor
                     for (int i = 0; i < count; i++)
                     {
                         var p = particles[i];
-                        Vector3 pos = ps.main.simulationSpace == ParticleSystemSimulationSpace.World ? p.position : ps.transform.TransformPoint(p.position);
+                        Vector3 pos = ps.main.simulationSpace == ParticleSystemSimulationSpace.World
+                            ? p.position
+                            : ps.transform.TransformPoint(p.position);
                         float radius = p.GetCurrentSize(ps) * Mathf.Max(ps.transform.lossyScale.x, ps.transform.lossyScale.y) * .5f;
                         bounds.Encapsulate(pos + Vector3.one * radius);
                         bounds.Encapsulate(pos - Vector3.one * radius);
@@ -166,7 +168,9 @@ namespace CatTanks.Editor
                     issues.Add("Unexpected effect script: " + entry.key);
             }
 
-            File.WriteAllText("Logs/combat-vfx-validation.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0 ? "PASS" : "FAIL", effects = library.entries.Count, issues }, Formatting.Indented));
+            File.WriteAllText("Logs/combat-vfx-validation.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0
+                ? "PASS"
+                : "FAIL", effects = library.entries.Count, issues }, Formatting.Indented));
             if (issues.Count > 0)
                 throw new Exception(string.Join("\n", issues));
             Debug.Log("COMBAT_VFX_VALIDATED " + library.entries.Count);

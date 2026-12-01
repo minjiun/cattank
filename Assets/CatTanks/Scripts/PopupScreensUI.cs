@@ -18,7 +18,13 @@ namespace CatTanks
             var rewards = profile.Idle(Profile.Now);
             PopupFrame(300, 150, 1000, 610, "Rương AFK", true);
             Art(340, 214, 300, 250, "item-afkChest");
-            Text(320, 470, 340, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}", title, 60, align: TextAnchor.UpperCenter, size: 44);
+            Text(320,
+                470,
+                340, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
+                title,
+                60,
+                align: TextAnchor.UpperCenter,
+                size: 44);
             Text(320, 530, 340, "TÍCH LŨY TỐI ĐA 12 GIỜ", small, 28, align: TextAnchor.UpperCenter);
             Bar(340, 566, 300, 20, elapsed / 43200, gold);
             Text(320, 600, 340, "Vượt thêm ải để tăng thu nhập.", small, 30, align: TextAnchor.UpperCenter);
@@ -38,7 +44,9 @@ namespace CatTanks
                 Text(x + 86, y + 54, 166, Currency(gains[i].Key), small, 28);
             }
 
-            if (IllustratedButton(680, 636, 580, 90, elapsed < 60 ? "ĐANG TÍCH LŨY • ĐỢI 1 PHÚT" : "NHẬN TOÀN BỘ", "item-afkChest", elapsed >= 60, true))
+            if (IllustratedButton(680, 636, 580, 90, elapsed < 60
+                ? "ĐANG TÍCH LŨY • ĐỢI 1 PHÚT"
+                : "NHẬN TOÀN BỘ", "item-afkChest", elapsed >= 60, true))
             {
                 ClaimIdle();
                 modal = ModalId.None;
@@ -56,7 +64,9 @@ namespace CatTanks
         List<BookEntry> BookEntries()
         {
             if (bookTab == 3)
-                return db.monsters.Select(d => new BookEntry { asset = d.asset, name = d.name, info = $"HP {N(d.hp)} · ATK {N(d.damage)}" + (d.armor > 0 ? $" · Giáp {d.armor:0%}" : "") + $"\n\n{d.description}" }).ToList();
+                return db.monsters.Select(d => new BookEntry { asset = d.asset, name = d.name, info = $"HP {N(d.hp)} · ATK {N(d.damage)}" + (d.armor > 0
+                    ? $" · Giáp {d.armor:0%}"
+                    : "") + $"\n\n{d.description}" }).ToList();
             if (bookTab == 4)
                 return db.cats.Select(d => new BookEntry { asset = d.id, name = d.name, info = $"{d.rarity} · {RoleName(d.role)}\n{(d.specialty == "operator" ? "Chuyên vận hành pháo" : "Chuyên bộ binh")}" }).ToList();
             string prefix = bookTab == 0 ? "turret" : bookTab == 1 ? "gun" : "pack";
@@ -95,7 +105,14 @@ namespace CatTanks
             scroll = BeginScroll(new Rect(140, 248, 868, 543), scroll, new Rect(0, 0, 850, Mathf.Ceil(entries.Count / 5f) * 190));
             for (int i = 0; i < entries.Count; i++)
             {
-                if (IllustratedButton(i % 5 * 172, i / 5 * 190, 164, 180, entries[i].name, entries[i].asset, content: StudioButtonLayout.Content.Tile, selected: bookPick == i))
+                if (IllustratedButton(i % 5 * 172,
+                    i / 5 * 190,
+                    164,
+                    180,
+                    entries[i].name,
+                    entries[i].asset,
+                    content: StudioButtonLayout.Content.Tile,
+                    selected: bookPick == i))
                     bookPick = i;
                 Enlarge(17);
             }

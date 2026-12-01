@@ -196,7 +196,8 @@ namespace CatTanks.Editor
                         if (scroll && scroll.content)
                             foreach (Transform child in scroll.content.Cast<Transform>().ToArray())
                                 UnityEngine.Object.DestroyImmediate(child.gameObject);
-                        components.Add(new StudioUIRoot.ComponentPrefab { kind = entry.kind, prefab = PrefabUtility.SaveAsPrefabAsset(clone, Root + "/Components/" + clone.name + ".prefab") });
+                        components.Add(new StudioUIRoot.ComponentPrefab { kind = entry.kind, prefab = PrefabUtility.SaveAsPrefabAsset(clone,
+                            Root + "/Components/" + clone.name + ".prefab") });
                     }
                     finally
                     {
@@ -254,7 +255,12 @@ namespace CatTanks.Editor
                     var rect = (RectTransform)image.transform;
                     if (binding && (key == "panel" || key == "card"))
                     {
-                        key = rect.sizeDelta.x >= 1100 && rect.sizeDelta.y >= 700 ? "panel_main" : rect.sizeDelta.y < 115 ? "panel_resource" : "panel_card";
+                        key = rect.sizeDelta.x >= 1100
+                            && rect.sizeDelta.y >= 700
+                            ? "panel_main"
+                            : rect.sizeDelta.y < 115
+                            ? "panel_resource"
+                            : "panel_card";
                         if (view && view.layer == "popup" && rect.sizeDelta.x >= 600 && rect.sizeDelta.y >= 300)
                             key = "panel_modal";
                         if (binding.id == "image::-500:-500")
@@ -432,7 +438,9 @@ namespace CatTanks.Editor
             foreach (var view in views)
                 if (!PrefabUtility.IsPartOfPrefabInstance(view))
                     issues.Add("Not a nested prefab: " + view.key);
-            if (root.GetComponentsInChildren<PreviewIsolation>(true).Length > 0 || root.GetComponentsInChildren<MockupKitPreview>(true).Length > 0 || root.GetComponentsInChildren<MockupKitAction>(true).Length > 0)
+            if (root.GetComponentsInChildren<PreviewIsolation>(true).Length > 0
+                || root.GetComponentsInChildren<MockupKitPreview>(true).Length > 0
+                || root.GetComponentsInChildren<MockupKitAction>(true).Length > 0)
                 issues.Add("Preview code leaked into live UI");
             foreach (var image in root.GetComponentsInChildren<Image>(true))
             {
@@ -443,8 +451,10 @@ namespace CatTanks.Editor
             }
 
             int meshChecks = 0;
-            var meshCheck = typeof(StudioUIPrefabBuilder).GetMethod("StableCorners", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            foreach (var image in root.GetComponentsInChildren<Image>(true).Where(i => i.type == Image.Type.Sliced && i.sprite).GroupBy(i => i.sprite).Select(g => g.First()))
+            var meshCheck = typeof(StudioUIPrefabBuilder).GetMethod("StableCorners",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            foreach (var image in root.GetComponentsInChildren<Image>(true).Where(i => i.type == Image.Type.Sliced
+                && i.sprite).GroupBy(i => i.sprite).Select(g => g.First()))
             {
                 if (!(bool)meshCheck.Invoke(null, new object[] { image }))
                     issues.Add("Corners change when resized: " + image.sprite.name);
@@ -452,7 +462,10 @@ namespace CatTanks.Editor
                     meshChecks++;
             }
 
-            File.WriteAllText("Logs/mockup-game-prefabs.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0 ? "PASS" : "FAIL", views = views.Length, popups = popups.Select(v => v.key), stableCornerMeshChecks = meshChecks, issues }, Formatting.Indented));
+            File.WriteAllText("Logs/mockup-game-prefabs.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0
+                ? "PASS"
+                : "FAIL", views = views.Length, popups = popups.Select(v => v.key), stableCornerMeshChecks = meshChecks, issues },
+                    Formatting.Indented));
             if (issues.Count > 0)
                 throw new Exception(string.Join("\n", issues));
         }

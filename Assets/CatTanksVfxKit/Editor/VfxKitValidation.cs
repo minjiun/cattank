@@ -97,7 +97,13 @@ namespace CatTanks.VfxKit.Editor
                 target.stun = float.PositiveInfinity;
                 var rocket = db.Weapon("turret-2");
                 battle.MakeBullet(new Vector2(460, 230), 0, rocket, target);
-                battle.Effect(FxKind.Flash, new Vector2(440, 230), new Vector2(380, 230), "#fff2c2", 42, .2f, visual: BattleVfxTags.Muzzle(rocket.kind));
+                battle.Effect(FxKind.Flash,
+                    new Vector2(440, 230),
+                    new Vector2(380, 230),
+                    "#fff2c2",
+                    42,
+                    .2f,
+                    visual: BattleVfxTags.Muzzle(rocket.kind));
                 var bridgeSpace = new GameObject("Bridge space").transform;
                 bridgeSpace.SetParent(testSpace, false);
                 using (var bridge = new BattleVfxBridge(bridgeSpace))

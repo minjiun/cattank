@@ -71,12 +71,19 @@ namespace CatTanks.Editor
                 var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
                 game.titleScreen = false;
                 Check(game && game.profile != null, "Live game boots with a profile");
-                Check(Profile.TestSavePath != null && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), "Profile redirection happened before game Awake");
+                Check(Profile.TestSavePath != null
+                    && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase),
+                        "Profile redirection happened before game Awake");
                 Check(!PreviewIsolation.IsActive, "Live UI does not activate preview isolation");
                 await Show(game);
                 Check(game.CanvasRoot.mockupKit && game.CanvasRoot.theme, "Mockup Kit is the active game Canvas/theme");
-                Check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup" && v.key != "map" && v.key != "afk" && v.key != "title") == 6, "Six independent popup prefab instances are loaded");
-                Check(game.CanvasRoot.GetComponentsInChildren<Image>(true).Where(i => i.sprite).All(i => !AssetDatabase.GetAssetPath(i.sprite).Contains("Layer Lab")), "Live Canvas uses Mockup Kit assets");
+                Check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
+                    && v.key != "map"
+                    && v.key != "afk"
+                    && v.key != "title") == 6, "Six independent popup prefab instances are loaded");
+                Check(game.CanvasRoot.GetComponentsInChildren<Image>(true).Where(i => i.sprite).All(i => !AssetDatabase.GetAssetPath(i.sprite).Contains("Layer Lab")),
+                    "Live Canvas uses Mockup Kit assets");
                 string smoke = "Logs/ui-smoke-validation.json";
                 if (File.Exists(smoke))
                     File.Delete(smoke);
@@ -84,7 +91,8 @@ namespace CatTanks.Editor
                 for (int i = 0; i < 200 && !File.Exists(smoke); i++)
                     await Task.Delay(100);
                 await Task.Delay(300);
-                Check(File.Exists(smoke) && (string)JObject.Parse(File.ReadAllText(smoke))["verdict"] == "PASS", "Existing 36 UI smoke checks pass on the new Canvas");
+                Check(File.Exists(smoke)
+                    && (string)JObject.Parse(File.ReadAllText(smoke))["verdict"] == "PASS", "Existing 36 UI smoke checks pass on the new Canvas");
                 game.profile = Profile.New(game.db);
                 game.profile.accountLevel = 40;
                 game.profile.highestCleared = game.db.stages.Count;
@@ -110,11 +118,13 @@ namespace CatTanks.Editor
                 game.modal = ModalId.Map;
                 await Show(game);
                 var stageCards = game.CanvasRoot.GetComponentsInChildren<StudioButtonLayout>().Where(l => l.content == StudioButtonLayout.Content.Stage).ToArray();
-                Check(stageCards.Length == 5 && stageCards.All(l => l.icon.sprite && !l.icon.raycastTarget), "Chapter map shows five stage nodes with artwork");
+                Check(stageCards.Length == 5
+                    && stageCards.All(l => l.icon.sprite && !l.icon.raycastTarget), "Chapter map shows five stage nodes with artwork");
                 game.profile.highestCleared = 0;
                 await Show(game);
                 var stageTwo = stageCards.Single(l => l.label && l.label.text == "02");
-                Check(stageTwo.badge.sprite == Resources.Load<Sprite>("Art/Interface/IconRefresh/Lock"), "Locked stage shows the refreshed lock badge");
+                Check(stageTwo.badge.sprite == Resources.Load<Sprite>("Art/Interface/IconRefresh/Lock"),
+                    "Locked stage shows the refreshed lock badge");
                 ClickBinding(game, "button::360:440", false);
                 Check(game.profile.selected == 1, "Locked stage node cannot change the selection");
                 game.profile.highestCleared = game.db.stages.Count;
@@ -140,7 +150,8 @@ namespace CatTanks.Editor
                 await Show(game);
                 Click(game, "NÂNG CẤP");
                 await Show(game);
-                Check(game.profile.cats[0].level == level + 1 && game.profile.Get(ResourceId.Coins) < gold, "Cat upgrade button changes level and charges actual cost");
+                Check(game.profile.cats[0].level == level + 1
+                    && game.profile.Get(ResourceId.Coins) < gold, "Cat upgrade button changes level and charges actual cost");
                 await Page(game, PageId.Barracks, TabId.Squad);
                 ClickBinding(game, "button::810:226");
                 await Show(game);
@@ -159,26 +170,33 @@ namespace CatTanks.Editor
                 int cores = game.profile.Get(ResourceId.SkillCore);
                 Click(game, "NÂNG CẤP ·");
                 await Show(game);
-                Check(game.profile.skillLevels["heal"] == 2 && game.profile.Get(ResourceId.SkillCore) == cores - 1, "Skill upgrade uses the canonical skill and real core cost");
+                Check(game.profile.skillLevels["heal"] == 2
+                    && game.profile.Get(ResourceId.SkillCore) == cores - 1, "Skill upgrade uses the canonical skill and real core cost");
                 await Page(game, PageId.Town, TabId.Summon);
                 int tickets = game.profile.Get(ResourceId.SummonScroll), owned = game.profile.cats.Sum(c => 1 + c.copies);
                 Click(game, "GỌI 1 LẦN");
                 await Show(game);
-                Check(game.profile.Get(ResourceId.SummonScroll) == tickets - 1 && game.profile.cats.Sum(c => 1 + c.copies) == owned + 1, "Summon button spends one ticket and grants a cat/copy");
+                Check(game.profile.Get(ResourceId.SummonScroll) == tickets - 1
+                    && game.profile.cats.Sum(c => 1 + c.copies) == owned + 1, "Summon button spends one ticket and grants a cat/copy");
                 await Page(game, PageId.Town, TabId.Shop);
                 int cages = game.profile.Get(ResourceId.BeastCage);
                 gold = game.profile.Get(ResourceId.Coins);
                 ClickBinding(game, "button::386:358");
                 await Show(game);
-                Check(game.profile.Get(ResourceId.BeastCage) == cages + 1 && game.profile.Get(ResourceId.Coins) == gold - 1500, "Shop button spends coins and grants exactly one cage");
+                Check(game.profile.Get(ResourceId.BeastCage) == cages + 1
+                    && game.profile.Get(ResourceId.Coins) == gold - 1500, "Shop button spends coins and grants exactly one cage");
                 game.profile.daily["idle"] = 1;
                 await Page(game, PageId.Quests);
                 gold = game.profile.Get(ResourceId.Coins);
                 ClickBinding(game, "button::1220:268");
                 await Show(game);
                 // Thưởng nhiệm vụ tính theo ải cao nhất đã qua (CatTanksGame.StageScaled), không còn cố định 40 xu.
-                int questCoins = Mathf.Max(40, Mathf.RoundToInt(game.db.stages[Mathf.Clamp(game.profile.highestCleared, 1, game.db.stages.Count) - 1].firstClearRewards["coins"] * .3f / 10f) * 10);
-                Check(game.profile.claimed.Contains("idle") && game.profile.Get(ResourceId.Coins) == gold + questCoins, "Quest claim grants the real reward once");
+                int questCoins = Mathf.Max(40,
+                    Mathf.RoundToInt(game.db.stages[Mathf.Clamp(game.profile.highestCleared,
+                        1,
+                        game.db.stages.Count) - 1].firstClearRewards["coins"] * .3f / 10f) * 10);
+                Check(game.profile.claimed.Contains("idle")
+                    && game.profile.Get(ResourceId.Coins) == gold + questCoins, "Quest claim grants the real reward once");
                 ClickBinding(game, "button::1220:268", false);
                 await Show(game);
                 Check(game.profile.Get(ResourceId.Coins) == gold + questCoins, "Claimed quest cannot grant a second reward");
@@ -187,7 +205,8 @@ namespace CatTanks.Editor
                 gold = game.profile.Get(ResourceId.Coins);
                 Click(game, "NHẬN TOÀN BỘ");
                 await Show(game);
-                Check(game.profile.Get(ResourceId.Coins) > gold && Profile.Now - game.profile.lastIdle < 5, "AFK claim updates wallet and collection time");
+                Check(game.profile.Get(ResourceId.Coins) > gold
+                    && Profile.Now - game.profile.lastIdle < 5, "AFK claim updates wallet and collection time");
                 await Page(game, PageId.Barracks, TabId.Presets);
                 Click(game, "LƯU ĐỘI HIỆN TẠI");
                 await Show(game);
@@ -201,26 +220,31 @@ namespace CatTanks.Editor
                 var input = game.CanvasRoot.GetComponentsInChildren<InputField>().First();
                 input.SetTextWithoutNotify("Mockup UI test");
                 input.onEndEdit.Invoke("Mockup UI test");
-                Check(game.profile.name == "Mockup UI test" && Profile.Load(game.db).name == "Mockup UI test", "Name input persists to the isolated test profile");
+                Check(game.profile.name == "Mockup UI test"
+                    && Profile.Load(game.db).name == "Mockup UI test", "Name input persists to the isolated test profile");
                 await Page(game, PageId.March);
                 string stageArt = $"stage-{game.db.stages[game.profile.selected - 1].Art:00}";
-                Check(game.CanvasRoot.GetComponentsInChildren<Image>().Any(i => i.sprite && i.sprite.name == stageArt), "March shows the selected stage artwork");
+                Check(game.CanvasRoot.GetComponentsInChildren<Image>().Any(i => i.sprite
+                    && i.sprite.name == stageArt), "March shows the selected stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
                 Check(game.modal == ModalId.Prebattle, "Deploy action opens the prebattle prefab");
-                Check(game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174" && b.GetComponent<Image>().sprite?.name == stageArt), "Prebattle uses the same stage artwork");
+                Check(game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174"
+                    && b.GetComponent<Image>().sprite?.name == stageArt), "Prebattle uses the same stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
                 Check(game.inBattle && game.battle.state == BattleState.Playing, "Deploy button starts actual combat");
                 var scenery = game.view.root.transform.Find("Mockup Kit Battle Background");
                 var planes = scenery ? scenery.GetComponentsInChildren<SpriteRenderer>() : Array.Empty<SpriteRenderer>();
-                Check(planes.Length == 4 && planes.All(p => p.sprite && p.sprite.texture.name == stageArt), "Combat uses all four scenery layers from the selected stage");
+                Check(planes.Length == 4
+                    && planes.All(p => p.sprite && p.sprite.texture.name == stageArt), "Combat uses all four scenery layers from the selected stage");
                 // Nút kỹ năng đầu tiên: cụm nút canh giữa đáy (xem BattleHUD), ô rộng 120, cách 13, thêm 2 ô lồng.
                 float firstSkillX = 800 - ((game.battle.skills.Count + 2) * 133f - 13) / 2;
                 game.battle.energy = 600;
                 ClickBinding(game, "button::" + firstSkillX.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ":748");
                 await Show(game);
-                Check(game.battle.Cooldown(game.battle.skills[0].id) > 0 && game.battle.energy < 600, "HUD skill button consumes energy and starts cooldown");
+                Check(game.battle.Cooldown(game.battle.skills[0].id) > 0
+                    && game.battle.energy < 600, "HUD skill button consumes energy and starts cooldown");
                 game.paused = true;
                 await Show(game);
                 float clock = game.battle.time;
@@ -240,11 +264,13 @@ namespace CatTanks.Editor
                 Check(true, "Performance regression preserves targeting and reuses moving damage text");
                 Check(Errors.Count == 0, "No runtime errors in live UI transactions or gallery");
                 Check(Fingerprint() == SessionState.GetString(Before, ""), "Current user profile and backup unchanged during tests");
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, passed = Checks.Count, renderedViews = 21, checks = Checks, errors = Errors }));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, passed = Checks.Count, renderedViews = 21, checks = Checks, errors = Errors }));
             }
             catch (Exception e)
             {
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks = Checks, errors = Errors }));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks = Checks, errors = Errors }));
                 Debug.LogException(e);
             }
             finally
@@ -363,12 +389,14 @@ namespace CatTanks.Editor
                 Canvas.ForceUpdateCanvases();
                 var corners = new Vector3[4];
                 viewport.GetWorldCorners(corners);
-                Check(Mathf.Abs(camera.WorldToScreenPoint(corners[2]).x - camera.WorldToScreenPoint(corners[0]).x - 1600) < 2, key + " fills the 1600-pixel capture width");
+                Check(Mathf.Abs(camera.WorldToScreenPoint(corners[2]).x - camera.WorldToScreenPoint(corners[0]).x - 1600) < 2,
+                    key + " fills the 1600-pixel capture width");
                 camera.Render();
                 RenderTexture.active = target;
                 texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
                 texture.Apply();
-                Check(texture.GetPixels32().Where((p, i) => i % 41 == 0).Select(p => (p.r << 16) | (p.g << 8) | p.b).Distinct().Count() > 100, key + " renders actual game UI");
+                Check(texture.GetPixels32().Where((p, i) => i % 41 == 0).Select(p => (p.r << 16) | (p.g << 8) | p.b).Distinct().Count() > 100,
+                    key + " renders actual game UI");
                 File.WriteAllBytes("Captures/MockupGameUI/" + key + ".png", texture.EncodeToPNG());
             }
             finally
@@ -438,7 +466,9 @@ namespace CatTanks.Editor
         {
             string path = Path.Combine(Application.persistentDataPath, "cattanks-profile.json");
             using (var sha = SHA256.Create())
-                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p) ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p))) : "absent"));
+                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p)
+                    ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p)))
+                    : "absent"));
         }
 
         public static void RunGameRegression()
@@ -458,9 +488,15 @@ namespace CatTanks.Editor
                     File.Copy(current, Profile.TestSavePath, true);
                     var original = JsonConvert.DeserializeObject<Profile>(File.ReadAllText(current));
                     var loaded = Profile.Load(Catalog.Load());
-                    Check(original.version == loaded.version && original.accountLevel == loaded.accountLevel && original.highestCleared == loaded.highestCleared && original.selected == loaded.selected, "Existing profile copy preserves progress and selected stage");
-                    Check(JsonConvert.SerializeObject(original.wallet.OrderBy(p => p.Key)) == JsonConvert.SerializeObject(loaded.wallet.OrderBy(p => p.Key)), "Existing profile copy preserves all wallet balances");
-                    Check(JsonConvert.SerializeObject(original.cats) == JsonConvert.SerializeObject(loaded.cats) && JsonConvert.SerializeObject(original.floors) == JsonConvert.SerializeObject(loaded.floors) && original.squad.SequenceEqual(loaded.squad), "Existing profile copy preserves cats, equipment references and loadout");
+                    Check(original.version == loaded.version
+                        && original.accountLevel == loaded.accountLevel
+                        && original.highestCleared == loaded.highestCleared
+                        && original.selected == loaded.selected, "Existing profile copy preserves progress and selected stage");
+                    Check(JsonConvert.SerializeObject(original.wallet.OrderBy(p => p.Key)) == JsonConvert.SerializeObject(loaded.wallet.OrderBy(p => p.Key)),
+                        "Existing profile copy preserves all wallet balances");
+                    Check(JsonConvert.SerializeObject(original.cats) == JsonConvert.SerializeObject(loaded.cats)
+                        && JsonConvert.SerializeObject(original.floors) == JsonConvert.SerializeObject(loaded.floors)
+                        && original.squad.SequenceEqual(loaded.squad), "Existing profile copy preserves cats, equipment references and loadout");
                 }
 
                 ProjectSetup.ValidatePort();
@@ -471,7 +507,9 @@ namespace CatTanks.Editor
             }
 
             Check(Fingerprint() == before, "Actual user profile and backup unchanged after compatibility and gameplay regression");
-            File.WriteAllText("Logs/mockup-game-regression.json", JsonConvert.SerializeObject(new { verdict = "PASS", checks = Checks, gameplayReport = "Logs/port-validation.json", userProfileUnchanged = true }, Formatting.Indented));
+            File.WriteAllText("Logs/mockup-game-regression.json",
+                JsonConvert.SerializeObject(new { verdict = "PASS", checks = Checks, gameplayReport = "Logs/port-validation.json", userProfileUnchanged = true },
+                    Formatting.Indented));
             Debug.Log("MOCKUP_GAME_REGRESSION_PASS: profile compatibility and 124 gameplay checks.");
         }
 

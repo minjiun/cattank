@@ -40,7 +40,10 @@ namespace CatTanks
             return sprites;
         }
 
-        static Sprite Frame(Sprite[] frames, float progress, int first, int count) => frames[first + Mathf.Clamp(Mathf.FloorToInt(progress * count), 0, count - 1)];
+        static Sprite Frame(Sprite[] frames,
+            float progress,
+            int first,
+            int count) => frames[first + Mathf.Clamp(Mathf.FloorToInt(progress * count), 0, count - 1)];
         Sprite Streak()
         {
             if (streak)
@@ -84,8 +87,17 @@ namespace CatTanks
             }
 
             string kind = shot.weapon.kind;
-            bool round = kind == WeaponKind.Plasma || kind == WeaponKind.Poison || kind == WeaponKind.Ice || kind == WeaponKind.Mortar || kind == WeaponKind.Bomb || kind == WeaponKind.Gravity;
-            return ProjectileSprite("Projectile", round ? disk : square, shot.position, round ? Vector2.one * 22 : new Vector2(26, 7), Catalog.Color(shot.weapon.color), 35);
+            bool round = kind == WeaponKind.Plasma
+                || kind == WeaponKind.Poison
+                || kind == WeaponKind.Ice
+                || kind == WeaponKind.Mortar
+                || kind == WeaponKind.Bomb
+                || kind == WeaponKind.Gravity;
+            return ProjectileSprite("Projectile", round
+                ? disk
+                : square, shot.position, round
+                ? Vector2.one * 22
+                : new Vector2(26, 7), Catalog.Color(shot.weapon.color), 35);
         }
 
         bool SampleRocketSmoke(Battle battle)
@@ -202,7 +214,13 @@ namespace CatTanks
             {
                 int frame = (effect.id + Mathf.FloorToInt(progress * 2)) % 8;
                 var color = new Color(1, 1, 1, 1 - .75f * progress);
-                FxSprite("Gatling muzzle", WeaponSheet("gatling-muzzle", 4, 2)[frame], effect.position + direction * 10, new Vector2(43, 34), color, angle, 36);
+                FxSprite("Gatling muzzle",
+                    WeaponSheet("gatling-muzzle", 4, 2)[frame],
+                    effect.position + direction * 10,
+                    new Vector2(43, 34),
+                    color,
+                    angle,
+                    36);
                 return;
             }
 

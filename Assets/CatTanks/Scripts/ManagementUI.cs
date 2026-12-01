@@ -35,7 +35,9 @@ namespace CatTanks
                 floor = 3;
             if (moon && counter("Mythic") + 1 >= 80)
                 floor = 4;
-            var allowed = rarities.Where((r, rank) => rank >= floor && (int)weights[r] > 0 && entries.Any(e => (string)e["catchRarity"] == r)).ToArray();
+            var allowed = rarities.Where((r, rank) => rank >= floor
+                && (int)weights[r] > 0
+                && entries.Any(e => (string)e["catchRarity"] == r)).ToArray();
             float roll = UnityEngine.Random.value * allowed.Sum(r => (int)weights[r]);
             string rarity = allowed.Last();
             foreach (string r in allowed)

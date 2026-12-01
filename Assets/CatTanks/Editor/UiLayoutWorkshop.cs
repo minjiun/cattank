@@ -176,7 +176,9 @@ namespace CatTanks.Editor
             using (var scroll = new EditorGUILayout.ScrollViewScope(listScroll, GUILayout.Height(156)))
             {
                 listScroll = scroll.scrollPosition;
-                foreach (var widget in widgets.Where(w => w.View == view && (w.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || w.Binding.id.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)))
+                foreach (var widget in widgets.Where(w => w.View == view
+                    && (w.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0
+                        || w.Binding.id.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)))
                     if (GUILayout.Toggle(selected == widget.Key, widget.Label, EditorStyles.miniButton))
                         selected = widget.Key;
             }
@@ -264,7 +266,9 @@ namespace CatTanks.Editor
             if (input.type == EventType.MouseDown && input.button == 0 && board.Contains(input.mousePosition))
             {
                 resizing = selectedWidget != null && handle.Contains(input.mousePosition);
-                var hit = resizing ? selectedWidget : widgets.LastOrDefault(w => w.View == view && DisplayRect(w.Visible, board, scale).Contains(input.mousePosition));
+                var hit = resizing
+                    ? selectedWidget
+                    : widgets.LastOrDefault(w => w.View == view && DisplayRect(w.Visible, board, scale).Contains(input.mousePosition));
                 if (hit != null)
                 {
                     selected = hit.Key;
@@ -403,7 +407,10 @@ namespace CatTanks.Editor
             rect.GetWorldCorners(corners);
             var topLeft = parent.InverseTransformPoint(corners[1]);
             var bottomRight = parent.InverseTransformPoint(corners[3]);
-            return Rect.MinMaxRect(topLeft.x - parent.rect.xMin, parent.rect.yMax - topLeft.y, bottomRight.x - parent.rect.xMin, parent.rect.yMax - bottomRight.y);
+            return Rect.MinMaxRect(topLeft.x - parent.rect.xMin,
+                parent.rect.yMax - topLeft.y,
+                bottomRight.x - parent.rect.xMin,
+                parent.rect.yMax - bottomRight.y);
         }
 
         void Capture(StudioUIRoot ui, Camera main)
@@ -542,12 +549,22 @@ namespace CatTanks.Editor
             try
             {
                 var draft = JsonUtility.FromJson<Draft>(File.ReadAllText(path));
-                if (draft == null || draft.version != Schema || draft.project != "CatTanks" || draft.coordinates != "parent-top-left" || draft.width != Width || draft.height != Height || draft.edits == null)
+                if (draft == null
+                    || draft.version != Schema
+                    || draft.project != "CatTanks"
+                    || draft.coordinates != "parent-top-left"
+                    || draft.width != Width
+                    || draft.height != Height
+                    || draft.edits == null)
                     throw new InvalidDataException("File bố cục CatTanks không tương thích.");
                 var imported = new Dictionary<string, Edit>();
                 foreach (var edit in draft.edits)
                 {
-                    if (edit == null || string.IsNullOrWhiteSpace(edit.view) || string.IsNullOrWhiteSpace(edit.widgetId) || !Valid(edit.before) || !Valid(edit.after))
+                    if (edit == null
+                        || string.IsNullOrWhiteSpace(edit.view)
+                        || string.IsNullOrWhiteSpace(edit.widgetId)
+                        || !Valid(edit.before)
+                        || !Valid(edit.after))
                         throw new InvalidDataException("File có một mục thiếu ID hoặc tọa độ không hợp lệ.");
                     imported.Add(edit.view + "/" + edit.widgetId, edit);
                 }

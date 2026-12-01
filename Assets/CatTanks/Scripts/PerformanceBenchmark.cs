@@ -119,7 +119,9 @@ namespace CatTanks
 
             collecting = false;
             Directory.CreateDirectory(Path.GetDirectoryName(output));
-            File.WriteAllText(output, JsonConvert.SerializeObject(new { label, unity = Application.unityVersion, editor = Application.isEditor, batch = Application.isBatchMode, screen = new { Screen.width, Screen.height }, configuredTarget, configuredVsync, hardware = new { SystemInfo.processorType, SystemInfo.processorCount, SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceType, SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize }, frameTimingsAvailable = FrameTimingManager.IsFeatureEnabled(), results }, Formatting.Indented));
+            File.WriteAllText(output,
+                JsonConvert.SerializeObject(new { label, unity = Application.unityVersion, editor = Application.isEditor, batch = Application.isBatchMode, screen = new { Screen.width, Screen.height }, configuredTarget, configuredVsync, hardware = new { SystemInfo.processorType, SystemInfo.processorCount, SystemInfo.graphicsDeviceName, SystemInfo.graphicsDeviceType, SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize }, frameTimingsAvailable = FrameTimingManager.IsFeatureEnabled(), results },
+                    Formatting.Indented));
             Debug.Log("PERFORMANCE_BENCHMARK_COMPLETE: " + output);
             if (!Application.isBatchMode)
             {
@@ -211,7 +213,17 @@ namespace CatTanks
                     }
                 }
 
-                samples.Add(new Sample { at = now - started, frame = (now - previous) * 1000, update = GamePerformance.Read(GamePerformance.Area.Update), simulation = GamePerformance.Read(GamePerformance.Area.Simulation), world = GamePerformance.Read(GamePerformance.Area.World), ui = GamePerformance.Read(GamePerformance.Area.UI), cpu = cpu, gpu = gpu, allocated = allocations.Valid ? allocations.LastValue : 0, draws = draws.Valid ? draws.LastValue : 0, batches = batches.Valid ? batches.LastValue : 0, canvas = canvasBuild.Valid ? canvasBuild.LastValue / 1e6 : 0, willRender = canvasRender.Valid ? canvasRender.LastValue / 1e6 : 0, gc = gcDelta });
+                samples.Add(new Sample { at = now - started, frame = (now - previous) * 1000, update = GamePerformance.Read(GamePerformance.Area.Update), simulation = GamePerformance.Read(GamePerformance.Area.Simulation), world = GamePerformance.Read(GamePerformance.Area.World), ui = GamePerformance.Read(GamePerformance.Area.UI), cpu = cpu, gpu = gpu, allocated = allocations.Valid
+                    ? allocations.LastValue
+                    : 0, draws = draws.Valid
+                    ? draws.LastValue
+                    : 0, batches = batches.Valid
+                    ? batches.LastValue
+                    : 0, canvas = canvasBuild.Valid
+                    ? canvasBuild.LastValue / 1e6
+                    : 0, willRender = canvasRender.Valid
+                    ? canvasRender.LastValue / 1e6
+                    : 0, gc = gcDelta });
                 previous = now;
             }
 

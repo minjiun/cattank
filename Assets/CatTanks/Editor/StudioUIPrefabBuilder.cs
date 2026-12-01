@@ -138,7 +138,9 @@ namespace CatTanks.Editor
                         await Show(game);
                     }
 
-                    typeof(CatTanksGame).GetMethod("Pick", Private).Invoke(game, new object[] { "Chọn đồng đội", game.db.cats.Select(c => c.name).Concat(new[] { "Để trống vị trí" }), new Action<int>(i =>
+                    typeof(CatTanksGame).GetMethod("Pick",
+                        Private).Invoke(game,
+                        new object[] { "Chọn đồng đội", game.db.cats.Select(c => c.name).Concat(new[] { "Để trống vị trí" }), new Action<int>(i =>
                     {
                     }), null });
                     await Show(game);
@@ -213,7 +215,11 @@ namespace CatTanks.Editor
                 foreach (var binding in clone.GetComponentsInChildren<StudioWidgetBinding>(true))
                     binding.authored = true;
                 string folder = view.layer == "popup" ? "Popups" : view.layer == "notification" ? "Components" : "Screens";
-                string name = (view.layer == "popup" ? "Popup_" : view.layer == "notification" ? "Notification_" : "Screen_") + view.key.Replace('-', '_');
+                string name = (view.layer == "popup"
+                    ? "Popup_"
+                    : view.layer == "notification"
+                    ? "Notification_"
+                    : "Screen_") + view.key.Replace('-', '_');
                 clone.name = name;
                 string path = Root + "/" + folder + "/" + name + ".prefab";
                 PrefabUtility.SaveAsPrefabAsset(clone, path);
@@ -221,7 +227,12 @@ namespace CatTanks.Editor
                 paths.Add((view.key, view.layer, path));
             }
 
-            var root = new GameObject("CatTanks Studio UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StudioUIRoot));
+            var root = new GameObject("CatTanks Studio UI",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(CanvasScaler),
+                typeof(GraphicRaycaster),
+                typeof(StudioUIRoot));
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
@@ -236,7 +247,11 @@ namespace CatTanks.Editor
             foreach (var item in paths)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(item.path);
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, item.layer == "popup" ? config.popups : item.layer == "notification" ? config.notifications : config.screens);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, item.layer == "popup"
+                    ? config.popups
+                    : item.layer == "notification"
+                    ? config.notifications
+                    : config.screens);
                 instance.SetActive(item.key == "home");
             }
 
@@ -332,7 +347,8 @@ namespace CatTanks.Editor
             if (popups != 6)
                 issues.Add("Expected 6 individual popup prefabs, got " + popups);
             int meshChecks = 0;
-            foreach (var sample in root.GetComponentsInChildren<Image>(true).Where(i => i.type == Image.Type.Sliced && i.sprite).GroupBy(i => i.sprite).Select(g => g.First()))
+            foreach (var sample in root.GetComponentsInChildren<Image>(true).Where(i => i.type == Image.Type.Sliced
+                && i.sprite).GroupBy(i => i.sprite).Select(g => g.First()))
             {
                 if (!StableCorners(sample))
                     issues.Add("9-slice corners change on resize: " + sample.sprite.name);
@@ -340,7 +356,9 @@ namespace CatTanks.Editor
                     meshChecks++;
             }
 
-            File.WriteAllText("Logs/ui-prefab-validation.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0 ? "PASS" : "FAIL", views = views.Length, popups, slicedImages = sliced, stableCornerMeshChecks = meshChecks, issues }, Formatting.Indented));
+            File.WriteAllText("Logs/ui-prefab-validation.json", JsonConvert.SerializeObject(new { verdict = issues.Count == 0
+                ? "PASS"
+                : "FAIL", views = views.Length, popups, slicedImages = sliced, stableCornerMeshChecks = meshChecks, issues }, Formatting.Indented));
             if (issues.Count > 0)
                 throw new Exception(string.Join("\n", issues));
             Debug.Log("UI_PREFABS_VALIDATED: " + views.Length + " views, " + popups + " popups, " + sliced + " sliced images");
@@ -354,7 +372,11 @@ namespace CatTanks.Editor
             image.sprite = source.sprite;
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = source.pixelsPerUnitMultiplier;
-            var method = typeof(Image).GetMethod("OnPopulateMesh", BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(VertexHelper) }, null);
+            var method = typeof(Image).GetMethod("OnPopulateMesh",
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(VertexHelper) },
+                null);
             var mesh = new Mesh();
             float[] previous = null;
             bool stable = true;

@@ -143,7 +143,9 @@ namespace CatTanks
             resolved = false;
             receipt = null;
             inBattle = true;
-            battle = new Battle(db, profile, arena ? Mathf.Min(db.stages.Count, Mathf.Max(1, profile.highestCleared)) : profile.selected, classic, arena, selectedOpponent);
+            battle = new Battle(db, profile, arena
+                ? Mathf.Min(db.stages.Count, Mathf.Max(1, profile.highestCleared))
+                : profile.selected, classic, arena, selectedOpponent);
             battle.onFire = PlayShot;
             view.Dispose();
             view = new BattleView(Camera.main, classic ? 1 : battle.stage.Art, useNativeWeaponVfx, useWebWeaponVfx);
@@ -159,7 +161,10 @@ namespace CatTanks
 
         void TickGame()
         {
-            if (UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() is UnityEngine.UI.InputField input && input.isFocused)
+            if (UnityEngine.EventSystems.EventSystem.current
+                && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject
+                && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() is UnityEngine.UI.InputField input
+                && input.isFocused)
                 return;
             if (Input.GetKeyDown(KeyCode.F))
                 Screen.fullScreen = !Screen.fullScreen;
@@ -185,12 +190,19 @@ namespace CatTanks
                 return;
             }
 
-            bool spaceForPause = Input.GetKeyDown(KeyCode.Space) && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject);
+            bool spaceForPause = Input.GetKeyDown(KeyCode.Space)
+                && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject);
             if (!guided && (Input.GetKeyDown(KeyCode.P) || spaceForPause) && !resolved && modal == ModalId.None)
                 paused = !paused;
             if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !TutorialHoldsBattle)
             {
-                battle.move = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0);
+                battle.move = (Input.GetKey(KeyCode.D)
+                    || Input.GetKey(KeyCode.RightArrow)
+                    ? 1
+                    : 0) - (Input.GetKey(KeyCode.A)
+                    || Input.GetKey(KeyCode.LeftArrow)
+                    ? 1
+                    : 0);
                 for (int i = 0; i < battle.skills.Count && i < 6; i++)
                     if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
                         battle.UseSkill(battle.skills[i].id);
@@ -200,10 +212,15 @@ namespace CatTanks
                 {
                     Vector2 mouse = Input.mousePosition;
                     Vector2 ui = ToUI(new Vector2(mouse.x, Screen.height - mouse.y));
-                    if (ui.y > 90 && ui.y < 735 && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
+                    if (ui.y > 90
+                        && ui.y < 735
+                        && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
                     {
                         Vector2 world = Camera.main.ScreenToWorldPoint(mouse);
-                        var e = battle.enemies.Where(v => !v.dead && Vector2.Distance(v.position, world) < v.def.size * .55f).OrderBy(v => Vector2.Distance(v.position, world)).FirstOrDefault();
+                        var e = battle.enemies.Where(v => !v.dead
+                            && Vector2.Distance(v.position,
+                                world) < v.def.size * .55f).OrderBy(v => Vector2.Distance(v.position,
+                                world)).FirstOrDefault();
                         if (e != null)
                             battle.targetId = e.id;
                     }
@@ -293,7 +310,8 @@ namespace CatTanks
         {
             Rect safe = Screen.safeArea;
             float scale = Mathf.Min(safe.width / 1600f, safe.height / 900f);
-            return (screen - new Vector2(safe.x + (safe.width - 1600 * scale) / 2, Screen.height - safe.yMax + (safe.height - 900 * scale) / 2)) / scale;
+            return (screen - new Vector2(safe.x + (safe.width - 1600 * scale) / 2,
+                Screen.height - safe.yMax + (safe.height - 900 * scale) / 2)) / scale;
         }
 
         static string N(float n) => n.ToString("N0");
@@ -335,7 +353,8 @@ namespace CatTanks
             }
         }
 
-        string Rewards(Dictionary<string, int> values) => string.Join("    ", values.Where(v => v.Value > 0).Select(v => "+" + N(v.Value) + " " + Currency(v.Key)));
+        string Rewards(Dictionary<string, int> values) => string.Join("    ",
+            values.Where(v => v.Value > 0).Select(v => "+" + N(v.Value) + " " + Currency(v.Key)));
         void Result()
         {
             bool won = battle.state == BattleState.Won;
@@ -369,7 +388,12 @@ namespace CatTanks
                 ReturnFromBattle();
             Enlarge(24);
             GuideButton("result-home");
-            if (Button(770, 588, 520, 98, won && !battle.classic && !battle.arena && profile.selected < db.stages.Count ? "ẢI TIẾP THEO" : "THỬ LẠI", true, true))
+            if (Button(770, 588, 520, 98, won
+                && !battle.classic
+                && !battle.arena
+                && profile.selected < db.stages.Count
+                ? "ẢI TIẾP THEO"
+                : "THỬ LẠI", true, true))
             {
                 bool classic = battle.classic, arena = battle.arena;
                 if (battle.state == BattleState.Won && !classic && !arena && profile.selected < db.stages.Count)
@@ -415,7 +439,9 @@ namespace CatTanks
                 PlayerPrefs.Save();
             }
 
-            if (!inBattle && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue") && FeatureGate(FeatureId.Classic))
+            if (!inBattle
+                && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue")
+                && FeatureGate(FeatureId.Classic))
                 StartBattle(true);
             // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
             if (inBattle && IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))

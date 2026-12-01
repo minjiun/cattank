@@ -270,7 +270,14 @@ namespace CatTanks.VfxKit
             // particles.png: 4 x 4 small motes. shield.png: one dome, stretched over the fortress.
             var motes = Load("particles", "Battle art particles", 43, 4, 4);
             var dome = Load("shield", "Battle art shield", 30, 1, 1);
-            return shots == null && hits == null && marks == null && rays == null && motes == null && dome == null ? null : new BattleArtVfx(shots, hits, marks, rays, motes, dome);
+            return shots == null
+                && hits == null
+                && marks == null
+                && rays == null
+                && motes == null
+                && dome == null
+                ? null
+                : new BattleArtVfx(shots, hits, marks, rays, motes, dome);
         }
 
         public void Begin(Battle current, int fortressFloors, bool simulated = true)
@@ -313,7 +320,10 @@ namespace CatTanks.VfxKit
             }
 
             bool spinning = body.spin != 0;
-            sheet.Add(body.cell, shot.position, Vector2.one * (body.width * 1.25f), White, spinning ? shot.age * body.spin : angle, flipY: !spinning && Mathf.Cos(angle) < 0);
+            sheet.Add(body.cell, shot.position, Vector2.one * (body.width * 1.25f), White, spinning
+                ? shot.age * body.spin
+                : angle, flipY: !spinning
+                && Mathf.Cos(angle) < 0);
             return true;
         }
 
@@ -423,7 +433,12 @@ namespace CatTanks.VfxKit
                 return;
             // Switching between the three drawings makes the bolt crackle.
             int variant = (effect.id + (int)(time * 18)) % 3;
-            beams.Add(3 + variant, (effect.position + effect.end) * .5f, new Vector2(length, 136), Fade(1 - t * t), Mathf.Atan2(span.y, span.x), flipY: (effect.id & 1) == 1);
+            beams.Add(3 + variant,
+                (effect.position + effect.end) * .5f,
+                new Vector2(length, 136),
+                Fade(1 - t * t),
+                Mathf.Atan2(span.y, span.x),
+                flipY: (effect.id & 1) == 1);
         }
 
         void Muzzle(BattleEffect effect, float t)
@@ -469,7 +484,15 @@ namespace CatTanks.VfxKit
             }
 
             // The muzzle sits at (32, 128) of the cell, so the quad is pushed forward by 3/8 of its width.
-            Flip(kind, effect.position + direction * (size * .375f), size, t, effect.id, Mathf.Atan2(direction.y, direction.x), tint, grow: false, flipY: direction.x < 0);
+            Flip(kind,
+                effect.position + direction * (size * .375f),
+                size,
+                t,
+                effect.id,
+                Mathf.Atan2(direction.y, direction.x),
+                tint,
+                grow: false,
+                flipY: direction.x < 0);
         }
 
         void Impact(BattleEffect effect, float t)
@@ -563,7 +586,9 @@ namespace CatTanks.VfxKit
                     Vector2 dive = effect.end - from;
                     // The art dives at -45 degrees; mirrored for a dive towards the left so the cat stays upright.
                     bool leftward = dive.x < 0;
-                    markers.Add(Kamikaze, Vector2.Lerp(from, effect.end, t * t), Vector2.one * 138, White, Mathf.Atan2(dive.y, dive.x) + (leftward ? -Mathf.PI * .25f : Mathf.PI * .25f), flipY: leftward);
+                    markers.Add(Kamikaze, Vector2.Lerp(from, effect.end, t * t), Vector2.one * 138, White, Mathf.Atan2(dive.y, dive.x) + (leftward
+                        ? -Mathf.PI * .25f
+                        : Mathf.PI * .25f), flipY: leftward);
                     break;
             }
         }
@@ -627,11 +652,26 @@ namespace CatTanks.VfxKit
                     {
                         float orbit = time * 5 + i * 2.094f;
                         float depth = Mathf.Sin(orbit);
-                        markers.Add(StunStar, head + new Vector2(Mathf.Cos(orbit) * size * .2f, depth * size * .06f + 12), Vector2.one * (30 * (.85f - depth * .15f)), White, orbit * .5f);
+                        markers.Add(StunStar,
+                            head + new Vector2(Mathf.Cos(orbit) * size * .2f, depth * size * .06f + 12),
+                            Vector2.one * (30 * (.85f - depth * .15f)),
+                            White,
+                            orbit * .5f);
                     }
 
                 bool guarded = battle.EnemyBuff(BuffId.Shield) > 0, rallied = battle.EnemyBuff(BuffId.Rally) > 0;
-                int count = (enemy.slow > 0 || battle.Buff(BuffId.Freeze) > 0 ? 1 : 0) + (enemy.poison > 0 ? 1 : 0) + (enemy.burn > 0 ? 1 : 0) + (guarded ? 1 : 0) + (rallied ? 1 : 0);
+                int count = (enemy.slow > 0
+                    || battle.Buff(BuffId.Freeze) > 0
+                    ? 1
+                    : 0) + (enemy.poison > 0
+                    ? 1
+                    : 0) + (enemy.burn > 0
+                    ? 1
+                    : 0) + (guarded
+                    ? 1
+                    : 0) + (rallied
+                    ? 1
+                    : 0);
                 if (count > 0)
                 {
                     // Sits above the health bar, and above the target marker when this enemy is locked.
@@ -666,7 +706,10 @@ namespace CatTanks.VfxKit
                 }
 
                 if (enemy.warning)
-                    markers.Add(Warning, point + new Vector2(-size * .5f, size * .32f), Vector2.one * (62 * (1 + Mathf.Sin(time * 14) * .14f)), White);
+                    markers.Add(Warning,
+                        point + new Vector2(-size * .5f, size * .32f),
+                        Vector2.one * (62 * (1 + Mathf.Sin(time * 14) * .14f)),
+                        White);
                 if (enemy.charging || dash)
                     for (int i = 0; i < 2; i++)
                     {
@@ -675,13 +718,24 @@ namespace CatTanks.VfxKit
                     }
 
                 if ((def.behavior == MonsterBehavior.Enrage || def.boss) && enemy.hp < enemy.maxHp * .5f)
-                    markers.Add(Rage, head + new Vector2(size * .2f, size * .1f), Vector2.one * (46 * (1 + Mathf.Sin(time * 10 + enemy.id) * .18f)), White);
+                    markers.Add(Rage,
+                        head + new Vector2(size * .2f, size * .1f),
+                        Vector2.one * (46 * (1 + Mathf.Sin(time * 10 + enemy.id) * .18f)),
+                        White);
                 if (enemy.flash > 0 && (enemy.burrowed || dash || def.armor >= .3f))
                     markers.Add(Armor, point + new Vector2(-size * .3f, size * .08f), Vector2.one * 46, Fade(enemy.flash / .1f));
             }
         }
 
-        void Icon(int cell, float x, float y, int slot, int seed, Color32? tint = null) => markers.Add(cell, new Vector2(x, y + Mathf.Sin(time * 4 + seed + slot) * 3), Vector2.one * 42, tint ?? White);
+        void Icon(int cell,
+            float x,
+            float y,
+            int slot,
+            int seed,
+            Color32? tint = null) => markers.Add(cell,
+            new Vector2(x, y + Mathf.Sin(time * 4 + seed + slot) * 3),
+            Vector2.one * 42,
+            tint ?? White);
         void Fortress()
         {
             float x = battle.playerX;
@@ -730,7 +784,11 @@ namespace CatTanks.VfxKit
                 for (int i = 0; i < 3; i++)
                 {
                     float orbit = time * 5 + i * 2.094f;
-                    markers.Add(StunStar, unit.position + new Vector2(Mathf.Cos(orbit) * 26, 56 + Mathf.Sin(orbit) * 8), Vector2.one * (22 * (.85f - Mathf.Sin(orbit) * .15f)), White, orbit * .5f);
+                    markers.Add(StunStar,
+                        unit.position + new Vector2(Mathf.Cos(orbit) * 26, 56 + Mathf.Sin(orbit) * 8),
+                        Vector2.one * (22 * (.85f - Mathf.Sin(orbit) * .15f)),
+                        White,
+                        orbit * .5f);
                 }
             }
 
@@ -785,7 +843,16 @@ namespace CatTanks.VfxKit
         }
 
         // Four frames: flash, peak, break-up, wisps. The last frame fades out.
-        void Flip(int effect, Vector2 center, float size, float t, int seed, float angle = 0, Color32? tint = null, bool grow = true, bool flipX = false, bool flipY = false)
+        void Flip(int effect,
+            Vector2 center,
+            float size,
+            float t,
+            int seed,
+            float angle = 0,
+            Color32? tint = null,
+            bool grow = true,
+            bool flipX = false,
+            bool flipY = false)
         {
             if (impacts == null)
                 return;

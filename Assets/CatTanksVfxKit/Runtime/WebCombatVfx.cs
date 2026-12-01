@@ -93,7 +93,14 @@ namespace CatTanks.VfxKit
             return shader && shader.isSupported && rocket && arrow && drone ? new WebCombatVfx(parent, shader, rocket, arrow, drone) : null;
         }
 
-        static Sprite CreateSprite(Texture2D texture) => Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f, texture.width, 0, SpriteMeshType.FullRect, Vector4.zero, false);
+        static Sprite CreateSprite(Texture2D texture) => Sprite.Create(texture,
+            new Rect(0, 0, texture.width, texture.height),
+            Vector2.one * .5f,
+            texture.width,
+            0,
+            SpriteMeshType.FullRect,
+            Vector4.zero,
+            false);
         public Sprite ProjectileArt(string kind) => kind == "rocket" ? rocket : kind == "arrow" ? arrow : null;
         public static float ProjectileWidth(string kind) => kind == "rocket" ? 62 : 78;
         public bool Begin(Battle current)
@@ -157,7 +164,12 @@ namespace CatTanks.VfxKit
             if (painted)
             {
                 // The painted body replaces the shape; a glow underneath keeps it readable on the night sky.
-                bool energy = kind == WeaponKind.Plasma || kind == WeaponKind.Gravity || kind == WeaponKind.Poison || kind == WeaponKind.Ice || kind == WeaponKind.Drone || kind == WeaponKind.Flame;
+                bool energy = kind == WeaponKind.Plasma
+                    || kind == WeaponKind.Gravity
+                    || kind == WeaponKind.Poison
+                    || kind == WeaponKind.Ice
+                    || kind == WeaponKind.Drone
+                    || kind == WeaponKind.Flame;
                 flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == WeaponKind.Plasma ? 102 : energy ? 72 : 46), tint);
             }
             else
@@ -234,7 +246,13 @@ namespace CatTanks.VfxKit
             {
                 case FxKind.Flash:
                     var direction = p - effect.end;
-                    Layered(Shape.Glow, p, new Vector2(100 + Next() * 60, 65 + Next() * 45), effect.color, start, .12f, angle: Mathf.Atan2(direction.y, direction.x));
+                    Layered(Shape.Glow,
+                        p,
+                        new Vector2(100 + Next() * 60, 65 + Next() * 45),
+                        effect.color,
+                        start,
+                        .12f,
+                        angle: Mathf.Atan2(direction.y, direction.x));
                     Burst(p, effect.color, effect.weaponKind == WeaponKind.Rapid ? 4 : 9, 150, 28, .3f, start);
                     break;
                 case FxKind.Impact:
@@ -337,8 +355,18 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < 4; i++)
             {
                 var offset = new Vector2((Next() - .5f) * radius * .75f, (Next() - .5f) * radius * .5f);
-                Layered(Shape.Glow, point + offset, Vector2.one * radius * (1.1f + Next() * .6f), i % 2 == 0 ? tint : Fire, start, .45f + Next() * .3f, 1.2f, 45 + i * 15, fire: true);
-                Layered(Shape.Smoke, point + offset + Vector2.up * radius * .2f, new Vector2(radius * 1.2f, radius), WithAlpha(Soot, .6f), start, .95f + Next() * .45f, .65f, 65, Next() * 6);
+                Layered(Shape.Glow, point + offset, Vector2.one * radius * (1.1f + Next() * .6f), i % 2 == 0
+                    ? tint
+                    : Fire, start, .45f + Next() * .3f, 1.2f, 45 + i * 15, fire: true);
+                Layered(Shape.Smoke,
+                    point + offset + Vector2.up * radius * .2f,
+                    new Vector2(radius * 1.2f, radius),
+                    WithAlpha(Soot, .6f),
+                    start,
+                    .95f + Next() * .45f,
+                    .65f,
+                    65,
+                    Next() * 6);
             }
 
             Burst(point, Ember, 36, radius * 2.1f, 42, .85f, start);
@@ -419,14 +447,39 @@ namespace CatTanks.VfxKit
             }
         }
 
-        void Ring(Vector2 point, float radius, Color tint, float life, float start) => Layered(Shape.Ring, point, Vector2.one * radius * 2, tint, start, life, 2);
+        void Ring(Vector2 point,
+            float radius,
+            Color tint,
+            float life,
+            float start) => Layered(Shape.Ring,
+            point,
+            Vector2.one * radius * 2,
+            tint,
+            start,
+            life,
+            2);
         void Segment(Vector2 from, Vector2 to, float width, Color tint, float start, float life)
         {
             var delta = to - from;
-            Layered(Shape.Solid, (from + to) * .5f, new Vector2(delta.magnitude + .5f, width), tint, start, life, angle: Mathf.Atan2(delta.y, delta.x));
+            Layered(Shape.Solid,
+                (from + to) * .5f,
+                new Vector2(delta.magnitude + .5f, width),
+                tint,
+                start,
+                life,
+                angle: Mathf.Atan2(delta.y, delta.x));
         }
 
-        void Layered(Shape shape, Vector2 point, Vector2 size, Color tint, float start, float life, float expand = 0, float rise = 0, float angle = 0, bool fire = false)
+        void Layered(Shape shape,
+            Vector2 point,
+            Vector2 size,
+            Color tint,
+            float start,
+            float life,
+            float expand = 0,
+            float rise = 0,
+            float angle = 0,
+            bool fire = false)
         {
             if (layers.Count == TransientLimit)
                 return;
@@ -447,7 +500,9 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < count && particles.Count < ParticleLimit; i++)
             {
                 float angle = Next() * Mathf.PI * 2, speed = force * (.15f + Next());
-                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f, birth = start, life = life * (.6f + Next() * .7f), maxLife = life, size = size * (.8f + Next() * .4f), color = Color.white, cell = cell + 1, frames = frames, spin = frames > 1 ? 0 : (Next() - .5f) * 14 });
+                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f, birth = start, life = life * (.6f + Next() * .7f), maxLife = life, size = size * (.8f + Next() * .4f), color = Color.white, cell = cell + 1, frames = frames, spin = frames > 1
+                    ? 0
+                    : (Next() - .5f) * 14 });
             }
         }
 

@@ -32,10 +32,17 @@ namespace CatTanks.Editor
             {
                 foreach (var entry in library.entries)
                 {
-                    check(entry.idle.Length == 6 && entry.run.Length == 6 && entry.attack.Length == 6 && entry.hit.Length == 6 && entry.enterRun.Length == 2, entry.species + " has four complete clips and transition");
+                    check(entry.idle.Length == 6
+                        && entry.run.Length == 6
+                        && entry.attack.Length == 6
+                        && entry.hit.Length == 6
+                        && entry.enterRun.Length == 2, entry.species + " has four complete clips and transition");
                     var sprites = entry.idle.Concat(entry.run).Concat(entry.attack).Concat(entry.hit).Concat(entry.enterRun).ToArray();
-                    check(sprites.All(s => s && s.rect.width == entry.cellWidth && s.rect.height == entry.cellWidth), entry.species + " keeps full animation cells");
-                    check(sprites.All(s => Vector2.Distance(s.pivot, sprites[0].pivot) < .01f), entry.species + " keeps a shared foot anchor across poses");
+                    check(sprites.All(s => s
+                        && s.rect.width == entry.cellWidth
+                        && s.rect.height == entry.cellWidth), entry.species + " keeps full animation cells");
+                    check(sprites.All(s => Vector2.Distance(s.pivot, sprites[0].pivot) < .01f),
+                        entry.species + " keeps a shared foot anchor across poses");
                     var go = new GameObject(entry.species, typeof(SpriteRenderer), typeof(MonsterSpriteAnimator));
                     SceneManager.MoveGameObjectToScene(go, preview);
                     var animator = go.GetComponent<MonsterSpriteAnimator>();
@@ -84,7 +91,8 @@ namespace CatTanks.Editor
                 check(library.Find("bug-0").version == 4, "Ant uses V4");
                 check(library.entries.Where(e => e.species != "bug-0").All(e => e.version >= 3), "Other species use V3 or newer");
                 Directory.CreateDirectory("Logs");
-                File.WriteAllText("Logs/monster-animation-validation.json", JsonConvert.SerializeObject(new { verdict = "PASS", passed = checks.Count, checks }, Formatting.Indented));
+                File.WriteAllText("Logs/monster-animation-validation.json",
+                    JsonConvert.SerializeObject(new { verdict = "PASS", passed = checks.Count, checks }, Formatting.Indented));
                 Debug.Log("MONSTER_ANIMATION_VALIDATION_PASS: " + checks.Count);
             }
             finally

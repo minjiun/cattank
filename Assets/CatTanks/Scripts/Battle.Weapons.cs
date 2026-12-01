@@ -26,7 +26,10 @@ namespace CatTanks
             if (w.kind == WeaponKind.Laser || w.kind == WeaponKind.Sniper)
             {
                 Vector2 dir = (target.position - u.position).normalized;
-                var line = enemies.Where(e => !e.dead && Vector2.Dot(e.position - u.position, dir) > 0 && Mathf.Abs((e.position.x - u.position.x) * dir.y - (e.position.y - u.position.y) * dir.x) < e.def.size * .38f).OrderBy(e => Vector2.Distance(e.position, u.position)).Take(w.pierce).ToArray();
+                var line = enemies.Where(e => !e.dead
+                    && Vector2.Dot(e.position - u.position, dir) > 0
+                    && Mathf.Abs((e.position.x - u.position.x) * dir.y - (e.position.y - u.position.y) * dir.x) < e.def.size * .38f).OrderBy(e => Vector2.Distance(e.position,
+                        u.position)).Take(w.pierce).ToArray();
                 foreach (var e in line)
                 {
                     Damage(e, w.damage, w.kind, w);
@@ -50,7 +53,9 @@ namespace CatTanks
                     current.stun = w.stun > 0 ? w.stun : .4f;
                     hit.Add(current.id);
                     origin = current.position;
-                    current = enemies.Where(e => !e.dead && !hit.Contains(e.id) && Vector2.Distance(e.position, origin) < 350).OrderBy(e => Vector2.Distance(e.position, origin)).FirstOrDefault();
+                    current = enemies.Where(e => !e.dead
+                        && !hit.Contains(e.id)
+                        && Vector2.Distance(e.position, origin) < 350).OrderBy(e => Vector2.Distance(e.position, origin)).FirstOrDefault();
                 }
 
                 return;
@@ -82,7 +87,10 @@ namespace CatTanks
         static float TowerRecoil(string kind) => kind == WeaponKind.Shell ? 16 : kind == WeaponKind.Rocket ? 11 : kind == WeaponKind.Rapid ? 5 : 10;
         public void MakeBullet(Vector2 pos, float angle, Weapon w, Actor target, bool enemy = false)
         {
-            bullets.Add(new Projectile { id = nextId++, position = pos, previous = pos, start = pos, end = target?.position ?? pos, angle = angle, weapon = w, target = target, enemy = enemy, pierce = Mathf.Max(1, w.pierce), flight = target == null ? 1 : Mathf.Max(.5f, Vector2.Distance(pos, target.position) / w.speed) });
+            bullets.Add(new Projectile { id = nextId++, position = pos, previous = pos, start = pos, end = target?.position ?? pos, angle = angle, weapon = w, target = target, enemy = enemy, pierce = Mathf.Max(1,
+                w.pierce), flight = target == null
+                ? 1
+                : Mathf.Max(.5f, Vector2.Distance(pos, target.position) / w.speed) });
         }
 
         void UpdateBullet(Projectile b, float dt)
@@ -139,7 +147,12 @@ namespace CatTanks
                 }
             }
 
-            if (b.age > 6 || Vector2.Distance(b.position, b.start) > w.range || b.position.x < -100 || b.position.x > 1850 || b.position.y < 120 || b.position.y > 1200)
+            if (b.age > 6
+                || Vector2.Distance(b.position, b.start) > w.range
+                || b.position.x < -100
+                || b.position.x > 1850
+                || b.position.y < 120
+                || b.position.y > 1200)
                 b.dead = true;
         }
 
@@ -194,7 +207,13 @@ namespace CatTanks
                 b.dead = true;
             float duration = w.kind == WeaponKind.Rocket ? .58f : w.kind == WeaponKind.Shell ? .48f : w.kind == WeaponKind.Rapid ? .16f : .32f;
             var direction = styled ? new Vector2(Mathf.Cos(b.angle), Mathf.Sin(b.angle)) : Vector2.zero;
-            Effect(FxKind.Impact, contact, contact - direction, w.color, w.splash > 0 ? Mathf.Min(100, w.splash * .55f) : w.kind == WeaponKind.Flame ? 26 : 15, duration, visual: ImpactVisual(w), weaponKind: styled ? w.kind : null);
+            Effect(FxKind.Impact, contact, contact - direction, w.color, w.splash > 0
+                ? Mathf.Min(100, w.splash * .55f)
+                : w.kind == WeaponKind.Flame
+                ? 26
+                : 15, duration, visual: ImpactVisual(w), weaponKind: styled
+                ? w.kind
+                : null);
         }
 
         static string ImpactVisual(Weapon w)
@@ -230,9 +249,18 @@ namespace CatTanks
             float defense = e.def.armor;
             if (e.def.flying)
                 amount *= AntiAirMult(kind);
-            if (kind == WeaponKind.Sniper || kind == WeaponKind.Drill || kind == WeaponKind.Laser || kind == WeaponKind.Poison || kind == WeaponKind.Arrow)
+            if (kind == WeaponKind.Sniper
+                || kind == WeaponKind.Drill
+                || kind == WeaponKind.Laser
+                || kind == WeaponKind.Poison
+                || kind == WeaponKind.Arrow)
                 defense *= .2f;
-            if (e.def.behavior == MonsterBehavior.Crystal && (kind == WeaponKind.Laser || kind == WeaponKind.Plasma || kind == WeaponKind.Tesla || kind == WeaponKind.Ice || kind == WeaponKind.Gravity))
+            if (e.def.behavior == MonsterBehavior.Crystal
+                && (kind == WeaponKind.Laser
+                    || kind == WeaponKind.Plasma
+                    || kind == WeaponKind.Tesla
+                    || kind == WeaponKind.Ice
+                    || kind == WeaponKind.Gravity))
                 defense = .58f;
             if (e.def.behavior == MonsterBehavior.Frost && kind == WeaponKind.Ice)
                 defense = .8f;
@@ -264,7 +292,13 @@ namespace CatTanks
             }
 
             if (amount >= 12)
-                Effect(FxKind.Text, e.position + Vector2.up * e.def.size * .3f, Vector2.zero, "#ffe7a2", 18, .65f, Mathf.RoundToInt(dealt).ToString());
+                Effect(FxKind.Text,
+                    e.position + Vector2.up * e.def.size * .3f,
+                    Vector2.zero,
+                    "#ffe7a2",
+                    18,
+                    .65f,
+                    Mathf.RoundToInt(dealt).ToString());
             if (e.hp > 0)
                 return;
             e.dead = true;

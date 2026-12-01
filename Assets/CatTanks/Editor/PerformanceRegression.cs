@@ -33,10 +33,15 @@ namespace CatTanks.Editor
                     enemy.hp = random.Next(1, 1000);
                 }
 
-                var candidates = battle.enemies.Where(e => !e.dead && e.position.x > -100 && e.position.x < 1720 && Vector2.Distance(e.position, unit.position) < unit.weapon.range);
+                var candidates = battle.enemies.Where(e => !e.dead
+                    && e.position.x > -100
+                    && e.position.x < 1720
+                    && Vector2.Distance(e.position, unit.position) < unit.weapon.range);
                 var expected = candidates.FirstOrDefault(e => e.id == battle.targetId);
                 if (expected == null)
-                    expected = unit.weapon.kind == WeaponKind.Sniper ? candidates.OrderByDescending(e => (e.def.boss ? 900 : 0) + (e.def.armor > 0 ? 200 : 0)).ThenBy(e => e.hp).FirstOrDefault() : candidates.OrderBy(e => Vector2.Distance(e.position, unit.position)).FirstOrDefault();
+                    expected = unit.weapon.kind == WeaponKind.Sniper
+                        ? candidates.OrderByDescending(e => (e.def.boss ? 900 : 0) + (e.def.armor > 0 ? 200 : 0)).ThenBy(e => e.hp).FirstOrDefault()
+                        : candidates.OrderBy(e => Vector2.Distance(e.position, unit.position)).FirstOrDefault();
                 if (battle.Target(unit) != expected)
                     throw new Exception("Target selection changed in case " + i);
                 targetCases++;
@@ -50,7 +55,8 @@ namespace CatTanks.Editor
             {
                 battle.effects.Clear();
                 for (int slot = 0; slot < 64; slot++)
-                    battle.effects.Add(new BattleEffect { kind = FxKind.Text, position = new Vector2(600 + slot * 8 + frame * .1f, 300 + frame * .3f), life = .4f, maxLife = 1, text = (frame + slot).ToString(), color = Color.white });
+                    battle.effects.Add(new BattleEffect { kind = FxKind.Text, position = new Vector2(600 + slot * 8 + frame * .1f,
+                        300 + frame * .3f), life = .4f, maxLife = 1, text = (frame + slot).ToString(), color = Color.white });
                 game.RefreshCanvas();
                 if (frame == 20)
                     warmed = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
@@ -80,7 +86,9 @@ namespace CatTanks.Editor
             var overlay = UnityEngine.Object.FindObjectOfType<FrameRateOverlay>();
             if (!overlay || !overlay.Label || overlay.Label.raycastTarget || overlay.GetComponent<UnityEngine.UI.GraphicRaycaster>())
                 throw new Exception("FPS overlay missing or intercepting combat input.");
-            File.WriteAllText("Logs/performance-regression.json", JsonConvert.SerializeObject(new { verdict = "PASS", targetCases, damageEvents = 400 * 64, widgetsAfterWarmup = warmed, widgetsAfterMovement = final, pooledTexts = pooled, projectileEvents = 800, projectileViewsAfterWarmup = projectileWarmup, projectileViewsAfterCombat = game.view.CreatedProjectileViews, fpsOverlayVisible = true }, Formatting.Indented));
+            File.WriteAllText("Logs/performance-regression.json",
+                JsonConvert.SerializeObject(new { verdict = "PASS", targetCases, damageEvents = 400 * 64, widgetsAfterWarmup = warmed, widgetsAfterMovement = final, pooledTexts = pooled, projectileEvents = 800, projectileViewsAfterWarmup = projectileWarmup, projectileViewsAfterCombat = game.view.CreatedProjectileViews, fpsOverlayVisible = true },
+                    Formatting.Indented));
             Debug.Log("PERFORMANCE_REGRESSION_PASS: target equivalence and bounded damage text pool.");
         }
     }

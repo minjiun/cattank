@@ -60,6 +60,14 @@ namespace CatTanks
                 speed = 0;
             float stop = playerX + (d.range > 0 ? d.range : 150) + d.size * .25f;
             e.position = new Vector2(e.position.x - (e.position.x > stop ? speed * dt : 0), y);
+            AttackFortress(e, d, ratio, stop);
+
+            SupportAllies(e, d, ratio);
+        }
+
+        // Tới tầm thì đánh: bắn đạn nếu có tầm xa hoặc biết bay, còn lại lao vào cận chiến.
+        void AttackFortress(Actor e, MonsterDef d, float ratio, float stop)
+        {
             if (e.attack <= 0 && e.position.x < stop + 25 && e.stun <= 0)
             {
                 e.attack = d.flying ? 2.4f : 1.8f;
@@ -69,15 +77,33 @@ namespace CatTanks
                     int count = d.behavior == MonsterBehavior.Moth || d.behavior == MonsterBehavior.Griffin || d.boss ? 3 : 1;
                     for (int i = 0; i < count; i++)
                     {
-                        float a = Mathf.Atan2(300 + UnityEngine.Random.value * 280 - e.position.y, playerX - e.position.x) + (i - (count - 1) / 2f) * .14f;
-                        string kind = d.behavior == MonsterBehavior.Frost ? WeaponKind.Ice : d.behavior == MonsterBehavior.Venom || d.behavior == MonsterBehavior.Queen || d.behavior == MonsterBehavior.Moth ? WeaponKind.Poison : d.behavior == MonsterBehavior.Web ? WeaponKind.Web : d.boss ? WeaponKind.Flame : WeaponKind.Enemy;
-                        MakeBullet(e.position, a, new Weapon { kind = kind, color = d.color, damage = damage, speed = 280, range = 1900 }, null, true);
+                        float a = Mathf.Atan2(300 + UnityEngine.Random.value * 280 - e.position.y,
+                            playerX - e.position.x) + (i - (count - 1) / 2f) * .14f;
+                        string kind = d.behavior == MonsterBehavior.Frost
+                            ? WeaponKind.Ice
+                            : d.behavior == MonsterBehavior.Venom
+                            || d.behavior == MonsterBehavior.Queen
+                            || d.behavior == MonsterBehavior.Moth
+                            ? WeaponKind.Poison
+                            : d.behavior == MonsterBehavior.Web
+                            ? WeaponKind.Web
+                            : d.boss
+                            ? WeaponKind.Flame
+                            : WeaponKind.Enemy;
+                        MakeBullet(e.position,
+                            a,
+                            new Weapon { kind = kind, color = d.color, damage = damage, speed = 280, range = 1900 },
+                            null,
+                            true);
                     }
                 }
                 else
                 {
                     EnemyHit(e.position, damage * (e.charging ? 2 : 1) * (d.behavior == MonsterBehavior.Enrage ? 2 - ratio : 1));
-                    WebEffect(d.behavior == MonsterBehavior.Charge || d.behavior == MonsterBehavior.Rhino ? "ram" : "melee", new Vector2(playerX + 100, e.position.y), "#ffd79a", life: .3f);
+                    WebEffect(d.behavior == MonsterBehavior.Charge
+                        || d.behavior == MonsterBehavior.Rhino
+                        ? "ram"
+                        : "melee", new Vector2(playerX + 100, e.position.y), "#ffd79a", life: .3f);
                 }
 
                 if (d.behavior == MonsterBehavior.Lava && e.position.x < playerX + 350)
@@ -87,7 +113,11 @@ namespace CatTanks
                         Effect(FxKind.Impact, new Vector2(playerX + 90, 250), new Vector2(playerX + 90, 250), d.color, 30, .4f, visual: "fire");
                 }
             }
+        }
 
+        // Quái hồi máu cho đồng bọn; ong chúa và trùm gọi thêm quái.
+        void SupportAllies(Actor e, MonsterDef d, float ratio)
+        {
             if (d.behavior == MonsterBehavior.Healer && e.summon <= 0)
             {
                 foreach (var o in enemies)
@@ -131,7 +161,13 @@ namespace CatTanks
 
             if (!classic)
             {
-                var u = units.Where(a => !a.dead && a.visible && a.role != UnitRole.Aux && Vector2.Distance(a.position, new Vector2(Mathf.Min(position.x, playerX + 80), Mathf.Min(position.y, 650))) < 140).OrderBy(a => a.role == UnitRole.Tower ? 1 : 0).ThenBy(a => Vector2.Distance(a.position, position)).FirstOrDefault();
+                var u = units.Where(a => !a.dead
+                    && a.visible
+                    && a.role != UnitRole.Aux
+                    && Vector2.Distance(a.position,
+                        new Vector2(Mathf.Min(position.x, playerX + 80), Mathf.Min(position.y, 650))) < 140).OrderBy(a => a.role == UnitRole.Tower
+                    ? 1
+                    : 0).ThenBy(a => Vector2.Distance(a.position, position)).FirstOrDefault();
                 if (u != null)
                 {
                     // Hits on a crew member damage the fortress (reduced by that cat's defense); crews are knocked back, never lost for the battle.

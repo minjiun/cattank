@@ -52,14 +52,18 @@ namespace CatTanks.MockupKit.Editor
             var manifest = JsonUtility.FromJson<KitManifest>(File.ReadAllText(Root + "/Data/asset-manifest.json"));
             var expected = manifest.sheets.SelectMany(s => s.keys).Concat(manifest.originals.Select(o => o.key)).ToArray();
             Check(expected.Length == expected.Distinct().Count(), "Manifest sprite keys are unique");
-            Check(library.entries.Count == expected.Length && library.entries.All(e => e.sprite) && library.entries.Select(e => e.key).Distinct().Count() == expected.Length && expected.All(k => library.Get(k)), "Imported library exactly covers manifest");
+            Check(library.entries.Count == expected.Length
+                && library.entries.All(e => e.sprite)
+                && library.entries.Select(e => e.key).Distinct().Count() == expected.Length
+                && expected.All(k => library.Get(k)), "Imported library exactly covers manifest");
             var layouts = Layouts();
             var screens = layouts.screens.ToDictionary(s => s.key);
             var skills = new HashSet<string>(CatTanks.Catalog.Load().skills.Select(s => s.id));
             var kinds = new HashSet<string>(new[] { "image", "label", "button", "bar", "viewport", "input", "group" });
             foreach (var screen in layouts.screens)
             {
-                Check(!screen.popup || (screens.ContainsKey(screen.parentKey) && !screens[screen.parentKey].popup), screen.key + " has valid popup background");
+                Check(!screen.popup
+                    || (screens.ContainsKey(screen.parentKey) && !screens[screen.parentKey].popup), screen.key + " has valid popup background");
                 var ids = new HashSet<string>();
                 foreach (var node in screen.nodes)
                 {
@@ -67,7 +71,10 @@ namespace CatTanks.MockupKit.Editor
                         throw new InvalidDataException(screen.key + ": duplicate or empty node id");
                     if (!string.IsNullOrEmpty(node.parent) && (!ids.Contains(node.parent) || node.parent == node.id))
                         throw new InvalidDataException(screen.key + ": missing or unordered parent " + node.parent);
-                    if (!kinds.Contains(node.kind) || !(node.w > 0 && node.h > 0) || float.IsInfinity(node.w + node.h + node.x + node.y) || float.IsNaN(node.x + node.y))
+                    if (!kinds.Contains(node.kind)
+                        || !(node.w > 0 && node.h > 0)
+                        || float.IsInfinity(node.w + node.h + node.x + node.y)
+                        || float.IsNaN(node.x + node.y))
                         throw new InvalidDataException(screen.key + ": invalid node " + node.id);
                     if (!string.IsNullOrEmpty(node.sprite) && !library.Get(node.sprite))
                         throw new InvalidDataException(screen.key + ": missing sprite " + node.sprite);
@@ -115,7 +122,8 @@ namespace CatTanks.MockupKit.Editor
                 string path = SceneManager.GetSceneAt(SceneManager.sceneCount - 1).path;
                 EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 Check(UnityEngine.Object.FindObjectsOfType<CatTanks.PreviewIsolation>(true).Length == 1, "Generated preview has isolation marker");
-                Check(Layouts().screens.All(s => AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Generated/Prefabs/Mockup_" + s.key + ".prefab")), "All 21 preview prefabs generated");
+                Check(Layouts().screens.All(s => AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Generated/Prefabs/Mockup_" + s.key + ".prefab")),
+                    "All 21 preview prefabs generated");
                 SessionState.SetBool(Pending, true);
                 SessionState.SetString(Result, "");
                 EditorApplication.isPlaying = true;
@@ -182,8 +190,12 @@ namespace CatTanks.MockupKit.Editor
                     await Task.Delay(50);
                     Canvas.ForceUpdateCanvases();
                     Check(preview.CurrentScreen == screen.key, screen.key + " builds in Play Mode");
-                    Check(preview.GetComponentsInChildren<Image>().All(i => i.sprite || i.name == "ModalScrim"), screen.key + " has no missing image references");
-                    Check(preview.GetComponentsInChildren<Image>().Where(i => i.sprite && i.sprite.border.sqrMagnitude > 0 && !i.preserveAspect && i.name != "Fill").All(i => i.type == Image.Type.Sliced), screen.key + " uses sliced panel and button geometry");
+                    Check(preview.GetComponentsInChildren<Image>().All(i => i.sprite
+                        || i.name == "ModalScrim"), screen.key + " has no missing image references");
+                    Check(preview.GetComponentsInChildren<Image>().Where(i => i.sprite
+                        && i.sprite.border.sqrMagnitude > 0
+                        && !i.preserveAspect
+                        && i.name != "Fill").All(i => i.type == Image.Type.Sliced), screen.key + " uses sliced panel and button geometry");
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
                     canvas.worldCamera = camera;
                     canvas.planeDistance = 1;
@@ -209,11 +221,13 @@ namespace CatTanks.MockupKit.Editor
                 preview.onGameAction = null;
                 Check(Errors.Count == 0, "No runtime errors during rendering and navigation");
                 Check(ProfileFingerprint() == SessionState.GetString(Before, ""), "Profile and backup unchanged during Play Mode");
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, renderedScreens = Layouts().screens.Length, passed = Checks.Count, checks = Checks, errors = Errors }));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, renderedScreens = Layouts().screens.Length, passed = Checks.Count, checks = Checks, errors = Errors }));
             }
             catch (Exception e)
             {
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks = Checks, errors = Errors }));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks = Checks, errors = Errors }));
                 Debug.LogException(e);
             }
             finally
@@ -273,7 +287,9 @@ namespace CatTanks.MockupKit.Editor
         {
             string path = CatTanks.Profile.SavePath;
             using (var sha = SHA256.Create())
-                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p) ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p))) : "absent"));
+                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p)
+                    ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p)))
+                    : "absent"));
         }
 
         public static void RunLiveGameRegression()

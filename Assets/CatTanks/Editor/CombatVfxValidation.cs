@@ -53,7 +53,8 @@ namespace CatTanks.Editor
                     check(count > 0, entry.key + " emits visible particles");
                     float time = systems.Sum(p => p.time);
                     player.Render(battle);
-                    check(count == systems.Sum(p => p.particleCount) && Mathf.Approximately(time, systems.Sum(p => p.time)), entry.key + " freezes with battle time");
+                    check(count == systems.Sum(p => p.particleCount)
+                        && Mathf.Approximately(time, systems.Sum(p => p.time)), entry.key + " freezes with battle time");
                     e.life = .5f;
                     player.Render(battle);
                     check(systems.Sum(p => p.time) > time, entry.key + " advances with battle time");
@@ -69,7 +70,8 @@ namespace CatTanks.Editor
                     player.Render(battle);
                     check(player.ActiveCount <= lib.maxActive, "Burst " + round + " respects global cap");
                     foreach (var entry in lib.entries)
-                        check(root.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Combat VFX • " + entry.key) <= entry.maxInstances, "Burst " + round + " caps " + entry.key);
+                        check(root.GetComponentsInChildren<Transform>(true).Count(t => t.name == "Combat VFX • " + entry.key) <= entry.maxInstances,
+                            "Burst " + round + " caps " + entry.key);
                     if (round == 0)
                         warmed = player.CreatedCount;
                     else
@@ -81,7 +83,9 @@ namespace CatTanks.Editor
                 check(player.ActiveCount == 0, "Expired events release all active particles");
                 ValidateWeaponEffects(db, check);
                 Directory.CreateDirectory("Logs");
-                File.WriteAllText("Logs/combat-vfx-runtime-validation.json", JsonConvert.SerializeObject(new { verdict = "PASS", passed = checks.Count, counts, pooledInstances = player.CreatedCount, checks }, Formatting.Indented));
+                File.WriteAllText("Logs/combat-vfx-runtime-validation.json",
+                    JsonConvert.SerializeObject(new { verdict = "PASS", passed = checks.Count, counts, pooledInstances = player.CreatedCount, checks },
+                        Formatting.Indented));
                 Capture(db, lib);
                 Debug.Log("COMBAT_VFX_TESTS_PASSED " + checks.Count);
             }
@@ -166,7 +170,11 @@ namespace CatTanks.Editor
                     var oldSmoke = smoke.sprite;
                     var oldSmokeColor = smoke.color;
                     view.Render(battle);
-                    check(Visible("Rocket") == rocket && rocket.transform.localPosition == oldPosition && Visible("Rocket trail") == smoke && smoke.sprite == oldSmoke && smoke.color == oldSmokeColor, "Paused render preserves the projectile and smoke");
+                    check(Visible("Rocket") == rocket
+                        && rocket.transform.localPosition == oldPosition
+                        && Visible("Rocket trail") == smoke
+                        && smoke.sprite == oldSmoke
+                        && smoke.color == oldSmokeColor, "Paused render preserves the projectile and smoke");
                     for (int step = 0; step < 120; step++)
                     {
                         battle.Step(1f / 60f);
@@ -186,7 +194,8 @@ namespace CatTanks.Editor
                     }
                     else
                     {
-                        check(view.CreatedProjectileViews == projectileCount && currentSprites <= spriteCount, "Repeated combined shots reuse projectile and sprite views");
+                        check(view.CreatedProjectileViews == projectileCount
+                            && currentSprites <= spriteCount, "Repeated combined shots reuse projectile and sprite views");
                     }
                 }
             }
@@ -235,7 +244,8 @@ namespace CatTanks.Editor
                     var player = new CombatVfxPlayer(gallery.transform);
                     b.effects.Clear();
                     for (int i = 0; i < lib.entries.Count; i++)
-                        b.effects.Add(new BattleEffect { id = 20000 + i, kind = FxKind.Impact, visual = lib.entries[i].key, position = new Vector2(200 + i % 4 * 400, 750 - i / 4 * 300), size = 65, maxLife = 1, life = .65f });
+                        b.effects.Add(new BattleEffect { id = 20000 + i, kind = FxKind.Impact, visual = lib.entries[i].key, position = new Vector2(200 + i % 4 * 400,
+                            750 - i / 4 * 300), size = 65, maxLife = 1, life = .65f });
                     player.Render(b);
                     SetLayer(gallery);
                     Save(camera, rt, "combat-effects-gallery");

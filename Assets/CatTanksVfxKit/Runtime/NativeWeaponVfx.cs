@@ -293,7 +293,9 @@ namespace CatTanks.VfxKit
 
             if (impact && !rapid && age < .16f)
             {
-                var kick = new Vector2(Mathf.Sin(effect.id + age * 78), Mathf.Cos(effect.id - age * 92)) * ((rocket ? 4.2f : 5.2f) * (1 - age / .16f));
+                var kick = new Vector2(Mathf.Sin(effect.id + age * 78), Mathf.Cos(effect.id - age * 92)) * ((rocket
+                    ? 4.2f
+                    : 5.2f) * (1 - age / .16f));
                 if (kick.sqrMagnitude > cameraKick.sqrMagnitude)
                     cameraKick = kick;
             }
@@ -413,7 +415,11 @@ namespace CatTanks.VfxKit
             var tint = system.colorOverLifetime;
             tint.enabled = true;
             var gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(smoke ? new Color(.63f, .7f, .85f) : new Color(1, .45f, .21f), 1) }, new[] { new GradientAlphaKey(smoke ? .57f : 1, 0), new GradientAlphaKey(.67f, .38f), new GradientAlphaKey(0, 1) });
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(smoke
+                ? new Color(.63f, .7f, .85f)
+                : new Color(1, .45f, .21f), 1) }, new[] { new GradientAlphaKey(smoke
+                ? .57f
+                : 1, 0), new GradientAlphaKey(.67f, .38f), new GradientAlphaKey(0, 1) });
             tint.color = gradient;
             var sheets = system.textureSheetAnimation;
             sheets.enabled = true;

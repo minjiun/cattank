@@ -121,7 +121,18 @@ namespace CatTanks
             return go.transform;
         }
 
-        Transform Rect(string name, Vector2 pos, Vector2 size, string color, int order, Transform parent = null) => Sprite(name, square, pos, size, Catalog.Color(color), order, parent);
+        Transform Rect(string name,
+            Vector2 pos,
+            Vector2 size,
+            string color,
+            int order,
+            Transform parent = null) => Sprite(name,
+            square,
+            pos,
+            size,
+            Catalog.Color(color),
+            order,
+            parent);
         Transform Image(string name, Vector2 pos, float width, int order, Transform parent = null, bool flip = false)
         {
             var s = Art(name);
@@ -151,7 +162,18 @@ namespace CatTanks
             return item;
         }
 
-        void FxSprite(string name, Sprite art, Vector2 pos, float size, Color color, int order) => FxSprite(name, art, pos, Vector2.one * size, color, 0, order);
+        void FxSprite(string name,
+            Sprite art,
+            Vector2 pos,
+            float size,
+            Color color,
+            int order) => FxSprite(name,
+            art,
+            pos,
+            Vector2.one * size,
+            color,
+            0,
+            order);
         void FxSprite(string name, Sprite art, Vector2 pos, Vector2 scale, Color color, float angle, int order)
         {
             if (spriteFxCursor == spriteFxPool.Count)
@@ -259,9 +281,13 @@ namespace CatTanks
             Circle(new Vector2(790, 580), new Vector2(460, 460), new Color(.2f, 1, .9f, .08f));
             Circle(new Vector2(790, 580), new Vector2(354, 354), Catalog.Color("#57e9df"));
             for (int i = 0; i < 18; i++)
-                Circle(new Vector2(790 + (float)(rng.NextDouble() - .5) * 240, 580 + (float)(rng.NextDouble() - .5) * 240), new Vector2(28 + i % 4 * 12, 20 + i % 3 * 9), new Color(.2f, .7f, .75f, .13f));
+                Circle(new Vector2(790 + (float)(rng.NextDouble() - .5) * 240, 580 + (float)(rng.NextDouble() - .5) * 240),
+                    new Vector2(28 + i % 4 * 12, 20 + i % 3 * 9),
+                    new Color(.2f, .7f, .75f, .13f));
             for (int i = 0; i < 90; i++)
-                Circle(new Vector2((float)rng.NextDouble() * 2000 - 200, 400 + (float)rng.NextDouble() * 500), Vector2.one * (1 + i % 3), new Color(1, .95f, .7f, .3f + i % 4 * .15f));
+                Circle(new Vector2((float)rng.NextDouble() * 2000 - 200, 400 + (float)rng.NextDouble() * 500),
+                    Vector2.one * (1 + i % 3),
+                    new Color(1, .95f, .7f, .3f + i % 4 * .15f));
             skyMesh = new Mesh
             {
                 name = "Combined Moon Sky"
@@ -321,7 +347,13 @@ namespace CatTanks
             Rect("Moon Road", new Vector2(800, 150), new Vector2(2400, 50), "#5086a1", -80);
             Rect("Road Edge", new Vector2(800, 72), new Vector2(2400, 105), "#32627f", -79);
             for (int i = 0; i < 100; i++)
-                Sprite("Road Stone", disk, new Vector2((float)rng.NextDouble() * 2200 - 300, (float)rng.NextDouble() * 160), new Vector2(5 + i % 6 * 8, 2 + i % 3), Catalog.Color(i % 2 == 0 ? "#224d6c" : "#6698aa"), -78);
+                Sprite("Road Stone",
+                    disk,
+                    new Vector2((float)rng.NextDouble() * 2200 - 300, (float)rng.NextDouble() * 160),
+                    new Vector2(5 + i % 6 * 8, 2 + i % 3),
+                    Catalog.Color(i % 2 == 0
+                    ? "#224d6c"
+                    : "#6698aa"), -78);
             foreach (float x in new[]
             {
                 42,
@@ -333,7 +365,9 @@ namespace CatTanks
             )
                 for (int i = 0; i < 3; i++)
                 {
-                    var t = Rect("Moon Crystal", new Vector2(x + i * 13, 193 + i * 6), new Vector2(12, 40 + i * 10), i % 2 == 0 ? "#70e5e4" : "#42b8d2", -20);
+                    var t = Rect("Moon Crystal", new Vector2(x + i * 13, 193 + i * 6), new Vector2(12, 40 + i * 10), i % 2 == 0
+                        ? "#70e5e4"
+                        : "#42b8d2", -20);
                     t.localEulerAngles = new Vector3(0, 0, (i - 1) * 15);
                 }
         }
@@ -370,12 +404,20 @@ namespace CatTanks
             group.SetParent(root.transform, false);
             if (a.def != null)
             {
-                Sprite("Shadow", disk, new Vector2(0, -a.def.size * .4f), new Vector2(a.def.size * .9f, a.def.size * .12f), new Color(0, .1f, .2f, .3f), 5, group);
+                Sprite("Shadow",
+                    disk,
+                    new Vector2(0, -a.def.size * .4f),
+                    new Vector2(a.def.size * .9f, a.def.size * .12f),
+                    new Color(0, .1f, .2f, .3f),
+                    5,
+                    group);
                 Image(a.asset, Vector2.zero, a.def.size, 16, group, true).name = "Body";
                 if (monsterAnimations && monsterAnimations.Find(a.asset) != null)
                     group.Find("Body").gameObject.AddComponent<MonsterSpriteAnimator>().library = monsterAnimations;
                 Rect("Health Back", new Vector2(0, a.def.size * .52f), new Vector2(a.def.size * .64f, 7), "#10263b", 50, group);
-                Rect("Health Fill", new Vector2(0, a.def.size * .52f), new Vector2(a.def.size * .64f, 4), a.def.boss ? "#ff6a76" : "#e8b46a", 51, group);
+                Rect("Health Fill", new Vector2(0, a.def.size * .52f), new Vector2(a.def.size * .64f, 4), a.def.boss
+                    ? "#ff6a76"
+                    : "#e8b46a", 51, group);
             }
             else
             {
@@ -397,7 +439,11 @@ namespace CatTanks
                 {
                     var pivot = new GameObject("Weapon Pivot").transform;
                     pivot.SetParent(group, false);
-                    Image(a.weapon.asset, new Vector2(a.role == UnitRole.Tower ? 20 : 13, 0), a.role == UnitRole.Tower ? 117 : a.role == UnitRole.Aux ? AuxBirdWidth : 57, 24, pivot, a.weapon.flip).name = "Weapon";
+                    Image(a.weapon.asset, new Vector2(a.role == UnitRole.Tower ? 20 : 13, 0), a.role == UnitRole.Tower
+                        ? 117
+                        : a.role == UnitRole.Aux
+                        ? AuxBirdWidth
+                        : 57, 24, pivot, a.weapon.flip).name = "Weapon";
                 }
 
                 Rect("Health Back", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(60, 7), "#10263b", 50, group);
@@ -436,6 +482,45 @@ namespace CatTanks
             int floors = b.classic ? 5 : b.profile.FloorCount;
             if (shownFloors != floors)
                 Fortress(floors);
+            PlaceFortressAndMarkers(b);
+
+            DrawActors(b);
+
+            RetireActors();
+
+            alive.Clear();
+            spriteFxCursor = 0;
+            lineFxCursor = 0;
+            weaponShake = Vector2.zero;
+            bool simulated = webVfx == null || webVfx.Begin(b);
+            artVfx?.Begin(b, floors, simulated);
+            nativeWeaponVfx?.Begin(b);
+            bool emitRocketSmoke = webVfx == null && SampleRocketSmoke(b);
+            DrawProjectiles(b, emitRocketSmoke);
+
+            if (webVfx == null)
+                DrawRocketSmoke(b.time);
+            else
+            {
+                webVfx.End();
+                weaponShake = webVfx.CameraKick;
+            }
+
+            DrawOrbs(b);
+
+            RetireProjectiles();
+
+            artVfx?.End();
+            combatVfx.Render(b, webVfx == null ? null : RenderedByWeb);
+            DrawEffects(b);
+            if (nativeWeaponVfx != null && nativeWeaponVfx.CameraKick.sqrMagnitude > weaponShake.sqrMagnitude)
+                weaponShake = nativeWeaponVfx.CameraKick;
+            Resize();
+        }
+
+        // Pháo đài, khiên, mồi nhử và vòng khoá mục tiêu.
+        void PlaceFortressAndMarkers(Battle b)
+        {
             tank.localPosition = new Vector3(b.playerX, 175 + Mathf.Sin(b.time * 9) * .8f, 0);
             shield.gameObject.SetActive(webVfx == null && b.Buff(BuffId.Shield) > 0);
             shield.localPosition = new Vector3(b.playerX, 440, 0);
@@ -456,7 +541,11 @@ namespace CatTanks
                 targetRing.localScale = Vector3.one * (target.def.size * 1.1f);
                 targetMarker.localPosition = target.position + Vector2.up * (target.def.size * .52f + 28);
             }
+        }
 
+        // Quái và đơn vị: tạo hình lần đầu, sau đó cập nhật vị trí, hoạt ảnh và thanh máu.
+        void DrawActors(Battle b)
+        {
             alive.Clear();
             for (int actorIndex = 0; actorIndex < b.enemies.Count + b.units.Count; actorIndex++)
             {
@@ -477,7 +566,13 @@ namespace CatTanks
                     }
                     else if (a.asset == "beast-0")
                     {
-                        string pose = a.flash > 0 ? "hit" : a.position.x > b.playerX + 150 + a.def.size * .25f ? "run" : a.attack > 1.4f ? "attack" : "idle";
+                        string pose = a.flash > 0
+                            ? "hit"
+                            : a.position.x > b.playerX + 150 + a.def.size * .25f
+                            ? "run"
+                            : a.attack > 1.4f
+                            ? "attack"
+                            : "idle";
                         sr.sprite = Art("wolf-frames/" + pose + "-" + Mathf.FloorToInt(a.age * 10) % 6);
                         float width = a.def.size * 272 / 235;
                         body.localScale = new Vector3(width, width, 1);
@@ -485,7 +580,14 @@ namespace CatTanks
                     }
                     else
                         body.localEulerAngles = new Vector3(0, 0, Mathf.Sin(a.age * 6 + a.phase) * (a.def.flying ? 4 : 2));
-                    Color c = a.slow > 0 || b.Buff(BuffId.Freeze) > 0 ? Catalog.Color("#8ad7ff") : a.poison > 0 ? Catalog.Color("#bbf78b") : a.burn > 0 ? Catalog.Color("#ffb479") : Color.white;
+                    Color c = a.slow > 0
+                        || b.Buff(BuffId.Freeze) > 0
+                        ? Catalog.Color("#8ad7ff")
+                        : a.poison > 0
+                        ? Catalog.Color("#bbf78b")
+                        : a.burn > 0
+                        ? Catalog.Color("#ffb479")
+                        : Color.white;
                     if (webVfx != null && a.flash > 0)
                         c = Color.white;
                     else if (webVfx == null && a.weaponHitFlash > 0)
@@ -544,7 +646,11 @@ namespace CatTanks
                 fill.gameObject.SetActive(!a.dead && (!b.classic || a.def != null));
                 visual.healthBack.gameObject.SetActive(fill.gameObject.activeSelf);
             }
+        }
 
+        // Quái và đơn vị đã rời trận thì huỷ hình.
+        void RetireActors()
+        {
             retired.Clear();
             foreach (int id in actors.Keys)
                 if (!alive.Contains(id))
@@ -555,15 +661,11 @@ namespace CatTanks
                 actors.Remove(id);
                 actorVisuals.Remove(id);
             }
+        }
 
-            alive.Clear();
-            spriteFxCursor = 0;
-            lineFxCursor = 0;
-            weaponShake = Vector2.zero;
-            bool simulated = webVfx == null || webVfx.Begin(b);
-            artVfx?.Begin(b, floors, simulated);
-            nativeWeaponVfx?.Begin(b);
-            bool emitRocketSmoke = webVfx == null && SampleRocketSmoke(b);
+        // Đạn đang bay.
+        void DrawProjectiles(Battle b, bool emitRocketSmoke)
+        {
             foreach (var p in b.bullets)
             {
                 Sprite webArt = null;
@@ -583,7 +685,12 @@ namespace CatTanks
                     if (webArt)
                     {
                         float width = VfxKit.WebCombatVfx.ProjectileWidth(p.weapon.kind);
-                        t = ProjectileSprite("Web " + p.weapon.kind, webArt, p.position, new Vector2(width, width * webArt.rect.height / webArt.rect.width), Color.white, 36);
+                        t = ProjectileSprite("Web " + p.weapon.kind,
+                            webArt,
+                            p.position,
+                            new Vector2(width, width * webArt.rect.height / webArt.rect.width),
+                            Color.white,
+                            36);
                     }
                     else
                         t = CreateProjectileView(p);
@@ -595,15 +702,11 @@ namespace CatTanks
                 if (webVfx == null && !p.enemy && Battle.HasWeaponEffects(p.weapon.kind))
                     DrawProjectileTrail(p, emitRocketSmoke);
             }
+        }
 
-            if (webVfx == null)
-                DrawRocketSmoke(b.time);
-            else
-            {
-                webVfx.End();
-                weaponShake = webVfx.CameraKick;
-            }
-
+        // Quả cầu xu rơi ra khi quái chết.
+        void DrawOrbs(Battle b)
+        {
             foreach (var orb in b.orbs)
             {
                 if (orb.collected)
@@ -619,7 +722,11 @@ namespace CatTanks
 
                 t.localPosition = orb.position + Vector2.up * Mathf.Sin(orb.age * 4) * 7;
             }
+        }
 
+        // Viên đạn không còn trong trận trả hình về pool.
+        void RetireProjectiles()
+        {
             retired.Clear();
             foreach (int id in projectiles.Keys)
                 if (!alive.Contains(id))
@@ -631,9 +738,11 @@ namespace CatTanks
                 projectilePool.Push(item);
                 projectiles.Remove(id);
             }
+        }
 
-            artVfx?.End();
-            combatVfx.Render(b, webVfx == null ? null : RenderedByWeb);
+        // Hiệu ứng một lần (nổ, tia, vòng sáng) lấy từ pool; phần pool thừa thì ẩn đi.
+        void DrawEffects(Battle b)
+        {
             foreach (var e in b.effects)
             {
                 if (e.kind == FxKind.Text || e.kind == FxKind.Web || webVfx != null && RenderedByWeb(e))
@@ -683,9 +792,6 @@ namespace CatTanks
                 spriteFxPool[i].SetActive(false);
             for (int i = lineFxCursor; i < lineFxPool.Count; i++)
                 lineFxPool[i].SetActive(false);
-            if (nativeWeaponVfx != null && nativeWeaponVfx.CameraKick.sqrMagnitude > weaponShake.sqrMagnitude)
-                weaponShake = nativeWeaponVfx.CameraKick;
-            Resize();
         }
 
         public void Resize()

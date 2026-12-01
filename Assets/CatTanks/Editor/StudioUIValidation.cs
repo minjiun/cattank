@@ -159,16 +159,23 @@ namespace CatTanks.Editor
                 check(game.UiReady, "Game theme and native Canvas loaded");
                 if (!game.inBattle)
                     await PlayModeReadiness.ValidateTitle(game, checks);
-                check(!(bool)typeof(CatTanksGame).GetField("authoringUi", Private).GetValue(game) && game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Any(b => b.authored), "Runtime uses the authored Canvas and widget templates");
-                check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup" && v.key != "map" && v.key != "afk" && v.key != "title") == 6, "Six separate popup prefab instances are present");
+                check(!(bool)typeof(CatTanksGame).GetField("authoringUi", Private).GetValue(game)
+                    && game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Any(b => b.authored),
+                        "Runtime uses the authored Canvas and widget templates");
+                check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
+                    && v.key != "map"
+                    && v.key != "afk"
+                    && v.key != "title") == 6, "Six separate popup prefab instances are present");
                 game.page = PageId.Barracks;
                 game.tab = TabId.Cats;
                 await Show(game);
                 // Danh sách mèo dùng view tạo lúc chạy (toạ độ theo code) thay cho prefab tab MÈO cũ.
-                check(game.CanvasRoot.GetComponentsInChildren<Text>().Any(t => t.text == "Những người giữ pháo đài"), "Barracks opens on the cat roster");
+                check(game.CanvasRoot.GetComponentsInChildren<Text>().Any(t => t.text == "Những người giữ pháo đài"),
+                    "Barracks opens on the cat roster");
                 game.tab = TabId.Cat;
                 await Show(game);
-                check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "NÂNG CẤP"), "Cat detail page renders the level-up button");
+                check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "NÂNG CẤP"),
+                    "Cat detail page renders the level-up button");
                 game.tab = TabId.Cats;
                 await Show(game);
                 check(game.CanvasRoot.GetComponent<Canvas>() != null, "Native Canvas present");
@@ -279,7 +286,8 @@ namespace CatTanks.Editor
 
                 game.modal = ModalId.Prebattle;
                 await Show(game);
-                check(ActiveButtons().Any(b => b.interactable && b.GetComponentInChildren<Text>().text == "XUẤT KÍCH"), "Deploy confirmation available");
+                check(ActiveButtons().Any(b => b.interactable
+                    && b.GetComponentInChildren<Text>().text == "XUẤT KÍCH"), "Deploy confirmation available");
                 game.modal = ModalId.None;
                 game.page = PageId.March;
                 await Show(game);
@@ -300,12 +308,14 @@ namespace CatTanks.Editor
                 Click("Rút lui");
                 await Show(game);
                 check(!game.inBattle, "Retreat returns to hub");
-                File.WriteAllText("Logs/ui-smoke-validation.json", JsonConvert.SerializeObject(new { verdict = "PASS", count = checks.Count, checks }, Formatting.Indented));
+                File.WriteAllText("Logs/ui-smoke-validation.json",
+                    JsonConvert.SerializeObject(new { verdict = "PASS", count = checks.Count, checks }, Formatting.Indented));
                 Debug.Log("CATTANKS_UI_SMOKE_PASS: " + checks.Count + " checks");
             }
             catch (Exception e)
             {
-                File.WriteAllText("Logs/ui-smoke-validation.json", JsonConvert.SerializeObject(new { verdict = "FAIL", checks, error = e.ToString() }, Formatting.Indented));
+                File.WriteAllText("Logs/ui-smoke-validation.json",
+                    JsonConvert.SerializeObject(new { verdict = "FAIL", checks, error = e.ToString() }, Formatting.Indented));
                 Debug.LogError("CATTANKS_UI_SMOKE_FAIL: " + e);
             }
             finally

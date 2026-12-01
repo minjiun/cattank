@@ -20,7 +20,11 @@ namespace CatTanks
             return target.def.boss ? ratio < threshold : ratio <= threshold;
         }
 
-        bool CanDaze(Actor e) => CaptureEnabled && dazeTime > 0 && e.id == targetId && throwsUsed < BattleTuning.MaxCagesPerBattle && (e.def.boss ? moonCages > 0 : cages + moonCages > 0);
+        bool CanDaze(Actor e) => CaptureEnabled
+            && dazeTime > 0
+            && e.id == targetId
+            && throwsUsed < BattleTuning.MaxCagesPerBattle
+            && (e.def.boss ? moonCages > 0 : cages + moonCages > 0);
         internal bool IsDazed(Actor e) => !e.dead && e.dazeStart >= 0 && e.id == targetId && time - e.dazeStart < dazeTime;
         internal float DazeLeft(Actor e) => IsDazed(e) ? dazeTime - (time - e.dazeStart) : 0;
 
@@ -56,7 +60,9 @@ namespace CatTanks
             float ratio = e.hp / e.maxHp, threshold = CaptureHealthThreshold(e.def.boss);
             var entry = db.monsterBook.First(x => (string)x["speciesId"] == e.asset);
             string rarity = (string)entry["catchRarity"];
-            float chance = e.def.boss ? db.B("monsters.capture.bossBaseChance") : db.B("monsters.capture.baseChance." + (moon ? "moonCage" : "beastCage") + "." + rarity);
+            float chance = e.def.boss
+                ? db.B("monsters.capture.bossBaseChance")
+                : db.B("monsters.capture.baseChance." + (moon ? "moonCage" : "beastCage") + "." + rarity);
             chance *= .45f + .55f * (threshold - ratio) / threshold;
             throwsUsed++;
             if (moon)

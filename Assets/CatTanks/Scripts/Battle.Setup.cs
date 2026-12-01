@@ -86,9 +86,15 @@ namespace CatTanks
                 var w = db.Weapon(turret.id).Copy();
                 var stats = cat == null ? null : save.Stats(cat, db);
                 float damage = w.damage * (1 + BattleTuning.TurretDamagePerLevel * (turret.level - 1)) * (1 + BattleTuning.TurretDamagePerStar * turret.stars);
-                w.damage = stats == null ? damage * BattleTuning.UnmannedTurretDamage : (damage * (1 + stats["atk"] / BattleTuning.OperatorAtkStep * BattleTuning.OperatorAtkBonus) + stats["atk"] * BattleTuning.OperatorFlatAtk) * (db.Cat(cat.id).specialty == "operator" ? specialtyMult : 1);
+                w.damage = stats == null
+                    ? damage * BattleTuning.UnmannedTurretDamage
+                    : (damage * (1 + stats["atk"] / BattleTuning.OperatorAtkStep * BattleTuning.OperatorAtkBonus) + stats["atk"] * BattleTuning.OperatorFlatAtk) * (db.Cat(cat.id).specialty == "operator"
+                        ? specialtyMult
+                        : 1);
                 if (stats != null)
-                    w.rate = Mathf.Max(BattleTuning.MinFireInterval, w.rate / (1 + Mathf.Min(BattleTuning.OperatorSpeedCap, stats["speed"] / BattleTuning.OperatorSpeedStep * BattleTuning.OperatorSpeedBonus)));
+                    w.rate = Mathf.Max(BattleTuning.MinFireInterval,
+                        w.rate / (1 + Mathf.Min(BattleTuning.OperatorSpeedCap,
+                            stats["speed"] / BattleTuning.OperatorSpeedStep * BattleTuning.OperatorSpeedBonus)));
                 var u = AddUnit(UnitRole.Tower, i, cat?.id, w, stats == null ? BattleTuning.EmptySlotHp : save.Stats(cat, db, "operator")["maxHp"]);
                 u.defense = stats == null ? 0 : stats["def"];
                 foreach (var id in turret.modules)
@@ -160,7 +166,8 @@ namespace CatTanks
                     continue;
                 var copy = s.Copy();
                 int level = save.skillLevels.TryGetValue(id, out int n) ? n : 1;
-                copy.cost = Mathf.FloorToInt(copy.baseCost * Mathf.Max(BattleTuning.SkillMinCostFraction, 1 - BattleTuning.SkillCostPerLevel * (level - 1)));
+                copy.cost = Mathf.FloorToInt(copy.baseCost * Mathf.Max(BattleTuning.SkillMinCostFraction,
+                    1 - BattleTuning.SkillCostPerLevel * (level - 1)));
                 copy.cooldown = Mathf.Max(BattleTuning.SkillMinCooldown, copy.baseCd - BattleTuning.SkillCooldownPerLevel * (level - 1));
                 copy.damage *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
                 copy.healVehicle *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);

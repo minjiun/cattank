@@ -63,7 +63,8 @@ namespace CatTanks.Editor
                 }
             }
 
-            File.WriteAllText("Logs/nine-slice-repair.json", JsonConvert.SerializeObject(new { count = repaired.Count, paths = repaired }, Formatting.Indented));
+            File.WriteAllText("Logs/nine-slice-repair.json",
+                JsonConvert.SerializeObject(new { count = repaired.Count, paths = repaired }, Formatting.Indented));
             Debug.Log("NINE_SLICE_REPAIRED: " + repaired.Count + " component textures");
         }
     }

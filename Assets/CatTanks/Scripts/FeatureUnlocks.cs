@@ -184,7 +184,9 @@ namespace CatTanks
 
         List<string> VisitedFeatures => profile.featuresVisited ??= OpenFeatureIds();
 
-        IEnumerable<Feature> UnseenFeatures() => LocksOff ? Enumerable.Empty<Feature>() : Features.Where(f => FeatureOpen(f.id) && !SeenFeatures.Contains(f.id));
+        IEnumerable<Feature> UnseenFeatures() => LocksOff
+            ? Enumerable.Empty<Feature>()
+            : Features.Where(f => FeatureOpen(f.id) && !SeenFeatures.Contains(f.id));
         bool FeatureNew(string id) => !LocksOff && !string.IsNullOrEmpty(id) && FeatureOpen(id) && !VisitedFeatures.Contains(id);
         bool AnyFeatureNew(params string[] ids) => ids.Any(FeatureNew);
         void VisitFeature(string id)
@@ -279,7 +281,13 @@ namespace CatTanks
 
             Enlarge(28);
             if (waiting.Count > 1)
-                Text(470, 700, 660, "Còn " + (waiting.Count - 1) + " tính năng mới nữa  ·  tiếp theo: " + waiting[1].label, small, 30, align: TextAnchor.UpperCenter);
+                Text(470,
+                    700,
+                    660,
+                    "Còn " + (waiting.Count - 1) + " tính năng mới nữa  ·  tiếp theo: " + waiting[1].label,
+                    small,
+                    30,
+                    align: TextAnchor.UpperCenter);
         }
 
         // Dòng báo ở màn kết quả, ngay sau trận vừa mở khóa.

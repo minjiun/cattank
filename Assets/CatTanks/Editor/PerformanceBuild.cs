@@ -25,7 +25,10 @@ namespace CatTanks.Editor
             try
             {
                 EditorSceneManager.OpenScene("Assets/CatTanks/Scenes/Main.unity", OpenSceneMode.Single);
-                var report = BuildPipeline.BuildPlayer(new[] { "Assets/CatTanks/Scenes/Main.unity" }, folder + "/CatTanks.exe", BuildTarget.StandaloneWindows64, BuildOptions.Development);
+                var report = BuildPipeline.BuildPlayer(new[] { "Assets/CatTanks/Scenes/Main.unity" },
+                    folder + "/CatTanks.exe",
+                    BuildTarget.StandaloneWindows64,
+                    BuildOptions.Development);
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new Exception("Benchmark build failed: " + report.summary.result);
                 Debug.Log("PERFORMANCE_BUILD_COMPLETE: " + folder);

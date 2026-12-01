@@ -39,7 +39,11 @@ namespace CatTanks.Editor
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, "-catTanksTestProfile");
-            if (!Application.isBatchMode || at < 0 || at + 1 >= args.Length || !Path.GetFullPath(args[at + 1]).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!Application.isBatchMode
+                || at < 0
+                || at + 1 >= args.Length
+                || !Path.GetFullPath(args[at + 1]).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar,
+                    StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Run batch mode with an explicit Logs test profile.");
             Directory.CreateDirectory("Logs");
             SessionState.SetString(Before, Fingerprint());
@@ -71,7 +75,8 @@ namespace CatTanks.Editor
         static GameObject Hit(CatTanksGame game, Vector2 point)
         {
             var viewport = game.CanvasRoot.viewport;
-            var position = RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(new Vector3(viewport.rect.xMin + point.x, viewport.rect.yMax - point.y, 0)));
+            var position = RectTransformUtility.WorldToScreenPoint(null,
+                viewport.TransformPoint(new Vector3(viewport.rect.xMin + point.x, viewport.rect.yMax - point.y, 0)));
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = position }, hits);
             if (hits.Count == 0)
@@ -84,7 +89,9 @@ namespace CatTanks.Editor
             var target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(Hit(game, point));
             var view = target ? target.GetComponentInParent<StudioUIView>() : null;
             Check(view && (expectedView == null || view.key == expectedView), "Pointer reaches button at " + point, checks);
-            ExecuteEvents.Execute(target, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
+            ExecuteEvents.Execute(target,
+                new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
+                ExecuteEvents.pointerClickHandler);
         }
 
         public static async Task ValidateTitle(CatTanksGame game, List<string> checks)
@@ -119,8 +126,10 @@ namespace CatTanks.Editor
                 }
 
                 Tap(game, new Vector2(800, 706), "title", checks);
-                Check(!game.titleScreen && !game.CanvasRoot.Find("title").gameObject.activeInHierarchy, "Visible start prompt dismisses the title", checks);
-                Check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.IsActive() && b.interactable), "Home controls are enabled", checks);
+                Check(!game.titleScreen
+                    && !game.CanvasRoot.Find("title").gameObject.activeInHierarchy, "Visible start prompt dismisses the title", checks);
+                Check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.IsActive()
+                    && b.interactable), "Home controls are enabled", checks);
             }
             finally
             {
@@ -139,7 +148,11 @@ namespace CatTanks.Editor
                 await Task.Delay(250);
                 var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
                 Check(game && game.profile != null && game.CanvasRoot, "Main boots using the tracked Canvas", checks);
-                Check(Profile.TestSavePath != null && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), "Profile redirected before Awake", checks);
+                Check(Profile.TestSavePath != null
+                    && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar,
+                        StringComparison.OrdinalIgnoreCase),
+                        "Profile redirected before Awake",
+                        checks);
                 Check(!PreviewIsolation.IsActive, "Main is not a preview scene", checks);
                 Check(EditorApplication.isPlaying, "Stale launcher state does not cancel manual Play", checks);
                 await ValidateTitle(game, checks);
@@ -152,7 +165,10 @@ namespace CatTanks.Editor
                 await Task.Delay(100);
                 Draw(game);
                 var panel = Hit(game, new Vector2(800, 450));
-                Check(panel.GetComponentInParent<StudioUIView>()?.key == "settings" && ExecuteEvents.GetEventHandler<IPointerClickHandler>(panel) == null, "Ordinary popup panel blocks clicks to its dismiss scrim", checks);
+                Check(panel.GetComponentInParent<StudioUIView>()?.key == "settings"
+                    && ExecuteEvents.GetEventHandler<IPointerClickHandler>(panel) == null,
+                        "Ordinary popup panel blocks clicks to its dismiss scrim",
+                        checks);
                 game.modal = ModalId.None;
                 Draw(game);
                 await Task.Delay(100);
@@ -162,7 +178,9 @@ namespace CatTanks.Editor
                 await Task.Delay(100);
                 Draw(game);
                 Tap(game, new Vector2(1130, 688), "prebattle", checks);
-                Check(game.inBattle && game.battle.state == BattleState.Playing && !game.titleScreen, "Preparation deploy enters live combat", checks);
+                Check(game.inBattle
+                    && game.battle.state == BattleState.Playing
+                    && !game.titleScreen, "Preparation deploy enters live combat", checks);
                 float clock = game.battle.time;
                 await Task.Delay(350);
                 Check(game.battle.time > clock && game.UiReady, "Combat advances and HUD remains ready", checks);
@@ -170,11 +188,14 @@ namespace CatTanks.Editor
                 Draw(game);
                 Check(!game.inBattle && !game.titleScreen, "Returning from combat stays in the hub", checks);
                 Check(Errors.Count == 0, "No runtime errors while starting and leaving combat", checks);
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, passed = checks.Count, checks, errors = Errors }, Formatting.Indented));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, passed = checks.Count, checks, errors = Errors },
+                        Formatting.Indented));
             }
             catch (Exception e)
             {
-                SessionState.SetString(Result, JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks, errors = Errors }, Formatting.Indented));
+                SessionState.SetString(Result,
+                    JsonConvert.SerializeObject(new { verdict = "FAIL", error = e.ToString(), checks, errors = Errors }, Formatting.Indented));
                 Debug.LogException(e);
             }
             finally
@@ -194,7 +215,9 @@ namespace CatTanks.Editor
         {
             string path = Path.Combine(Application.persistentDataPath, "cattanks-profile.json");
             using (var sha = SHA256.Create())
-                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p) ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p))) : "absent"));
+                return string.Join("|", new[] { path, path + ".bak", path + ".tmp" }.Select(p => File.Exists(p)
+                    ? Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p)))
+                    : "absent"));
         }
 
         static void Finish()

@@ -29,10 +29,14 @@ namespace CatTanks.Editor
                     if (graphic.transform.parent != rect)
                         throw new Exception("Button content detached: " + graphic.name);
                     var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(rect, graphic.rectTransform);
-                    if (bounds.min.x < rect.rect.xMin - .5f || bounds.max.x > rect.rect.xMax + .5f || bounds.min.y < rect.rect.yMin - .5f || bounds.max.y > rect.rect.yMax + .5f)
+                    if (bounds.min.x < rect.rect.xMin - .5f
+                        || bounds.max.x > rect.rect.xMax + .5f
+                        || bounds.min.y < rect.rect.yMin - .5f
+                        || bounds.max.y > rect.rect.yMax + .5f)
                         throw new Exception("Button content outside bounds: " + layout.name + " / " + graphic.name);
                     var text = graphic as Text;
-                    if (text && (text.preferredWidth > text.rectTransform.rect.width + .5f || text.preferredHeight > text.rectTransform.rect.height + .5f))
+                    if (text
+                        && (text.preferredWidth > text.rectTransform.rect.width + .5f || text.preferredHeight > text.rectTransform.rect.height + .5f))
                         throw new Exception("Button label does not fit: " + text.text);
                 }
 

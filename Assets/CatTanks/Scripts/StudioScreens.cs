@@ -92,7 +92,14 @@ namespace CatTanks
             HomeWallet(820, ResourceId.Coins);
             HomeWallet(1035, ResourceId.Gem);
             HomeWallet(1250, ResourceId.SummonScroll);
-            if (IllustratedButton(1468, 14, 114, 68, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue", content: StudioButtonLayout.Content.Symbol))
+            if (IllustratedButton(1468,
+                14,
+                114,
+                68,
+                "Cài đặt",
+                "Interface/Cats/SettingsIcon",
+                normalSpriteKey: "blue",
+                content: StudioButtonLayout.Content.Symbol))
                 modal = ModalId.Settings;
             // Lối tắt phụ bên trái.
             if (HomeShortcut(116, "Bản đồ", "Map"))
@@ -114,7 +121,12 @@ namespace CatTanks
             if (!dispatchOnly && lastButton.image)
                 lastButton.image.color = Color.clear;
             Text(160, 578, 196, "RƯƠNG AFK", subtitle, 32);
-            Text(160, 608, 196, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}", title, 48, size: 34);
+            Text(160,
+                608,
+                196, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
+                title,
+                48,
+                size: 34);
             Bar(160, 660, 188, 14, elapsed / 43200, gold);
             var gains = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int>>();
             foreach (var r in idle)
@@ -134,7 +146,9 @@ namespace CatTanks
             FeatureBadge(14, 566, 350, 206, FeatureId.Afk, DotAfk, LockLabel.Long);
             // Ải hiện tại và nút xuất kích ở góc phải dưới.
             Surface(1176, 548, 410, 226, Color.white, catsFrame: "Board");
-            Text(1196, 560, 370, $"ẢI {stage.index:00} / {db.stages.Count}   ·   " + (stage.boss ? "TRẬN TRÙM" : "HÀNH QUÂN"), small, 26, align: TextAnchor.UpperCenter);
+            Text(1196, 560, 370, $"ẢI {stage.index:00} / {db.stages.Count}   ·   " + (stage.boss
+                ? "TRẬN TRÙM"
+                : "HÀNH QUÂN"), small, 26, align: TextAnchor.UpperCenter);
             if (IllustratedButton(1196, 592, 48, 58, "‹", "UiBack", profile.selected > 1, true, StudioButtonLayout.Content.Symbol))
                 SelectStage(profile.selected - 1);
             Enlarge(36);
@@ -142,7 +156,9 @@ namespace CatTanks
             if (IllustratedButton(1518, 592, 48, 58, "›", "UiNext", profile.selected < lastOpen, true, StudioButtonLayout.Content.Symbol))
                 SelectStage(profile.selected + 1);
             Enlarge(36);
-            Text(1196, 648, 370, $"Lực chiến {N(power)} / {N(stage.recommendedPower)}   ·   " + (power >= stage.recommendedPower ? "Sẵn sàng" : "Nên nâng cấp"), small, 26, align: TextAnchor.UpperCenter);
+            Text(1196, 648, 370, $"Lực chiến {N(power)} / {N(stage.recommendedPower)}   ·   " + (power >= stage.recommendedPower
+                ? "Sẵn sàng"
+                : "Nên nâng cấp"), small, 26, align: TextAnchor.UpperCenter);
             if (IllustratedButton(1196, 684, 370, 78, "XUẤT KÍCH", "Battle", primary: true))
                 modal = ModalId.Prebattle;
             Enlarge(30);
@@ -319,7 +335,8 @@ namespace CatTanks
             float bw = Mathf.Clamp(heading.Length * 24 + 90, 360, w - 150);
             Surface(x + (w - bw) / 2, y - 34, bw, 76, Color.white, catsFrame: "Violet");
             Text(x + (w - bw) / 2, y - 34, bw, heading, title, 76, align: TextAnchor.MiddleCenter);
-            if (closable && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
+            if (closable
+                && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
                 modal = ModalId.None;
             if (closable)
                 Enlarge(30);
@@ -351,7 +368,10 @@ namespace CatTanks
             _ => null
         };
         static string StagePreview(Stage stage) => $"StagePreviews/stage-{stage.Art:00}";
-        static bool IsSubPage(string key) => !IsRuntimeView(key) && (key.StartsWith("barracks-", System.StringComparison.Ordinal) || key.StartsWith("town-", System.StringComparison.Ordinal) || key is "chest" or "quests");
+        static bool IsSubPage(string key) => !IsRuntimeView(key)
+            && (key.StartsWith("barracks-", System.StringComparison.Ordinal)
+                || key.StartsWith("town-", System.StringComparison.Ordinal)
+                || key is "chest" or "quests");
         static bool IsRuntimeView(string key) => key is HomeView or TownCatChromeView or MapView or RosterView or CatView or TownHubView or TavernView or StoreView or PvpView or QuestView or FortView or TeamView or SavesView or SkillView or PetView or CrystalView or ChestModal or TitleView or UnlockModal or TutorialView;
         // Trang con được dời/thu phóng vào vùng trống; các view khác giữ nguyên khung 1600×900.
         static void FrameView(RectTransform rt, string key)

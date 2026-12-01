@@ -43,7 +43,11 @@ namespace CatTanks
         {
             public string view, kind, container;
             public float x, y;
-            public bool Equals(WidgetAddress other) => view == other.view && kind == other.kind && container == other.container && x == other.x && y == other.y;
+            public bool Equals(WidgetAddress other) => view == other.view
+                && kind == other.kind
+                && container == other.container
+                && x == other.x
+                && y == other.y;
             public override bool Equals(object value) => value is WidgetAddress other && Equals(other);
             public override int GetHashCode()
             {
@@ -88,7 +92,13 @@ namespace CatTanks
         {
             get
             {
-                if (cachedContext == null || contextPage != page || contextTab != tab || contextModal != modal || contextBattle != inBattle || contextPaused != paused || contextResolved != resolved)
+                if (cachedContext == null
+                    || contextPage != page
+                    || contextTab != tab
+                    || contextModal != modal
+                    || contextBattle != inBattle
+                    || contextPaused != paused
+                    || contextResolved != resolved)
                 {
                     contextPage = page;
                     contextTab = tab;
@@ -167,7 +177,12 @@ namespace CatTanks
 
         void CreateAuthoringCanvas()
         {
-            var go = new GameObject("CatTanks Studio UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StudioUIRoot));
+            var go = new GameObject("CatTanks Studio UI",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(CanvasScaler),
+                typeof(GraphicRaycaster),
+                typeof(StudioUIRoot));
             studioRoot = go.GetComponent<StudioUIRoot>();
             go.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             go.GetComponent<Canvas>().sortingOrder = 100;
@@ -198,7 +213,11 @@ namespace CatTanks
         void LateUpdate()
         {
             EnsureCanvas();
-            if (Time.unscaledTime >= nextUiRefresh || drawnContext != UiContext || Screen.width != lastScreenWidth || Screen.height != lastScreenHeight || Screen.safeArea != lastSafeArea)
+            if (Time.unscaledTime >= nextUiRefresh
+                || drawnContext != UiContext
+                || Screen.width != lastScreenWidth
+                || Screen.height != lastScreenHeight
+                || Screen.safeArea != lastSafeArea)
                 RefreshUi();
             AnimateGuide();
             if (Input.GetKeyDown(KeyCode.Tab) && !TutorialBlocksKeys)
@@ -303,7 +322,17 @@ namespace CatTanks
             if (!dispatchOnly)
                 guideTargets.Clear();
             TutorialTick();
-            string key = inBattle ? "battle" : page == PageId.March ? HomeView : page == PageId.Barracks ? NormalizeBarracksTab() : page == PageId.Town ? NormalizeTownTab() : page == PageId.Quests ? QuestView : page;
+            string key = inBattle
+                ? "battle"
+                : page == PageId.March
+                ? HomeView
+                : page == PageId.Barracks
+                ? NormalizeBarracksTab()
+                : page == PageId.Town
+                ? NormalizeTownTab()
+                : page == PageId.Quests
+                ? QuestView
+                : page;
             bool title = titleScreen && !inBattle;
             SelectView(key, "screen");
             uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
@@ -430,7 +459,9 @@ namespace CatTanks
             };
             if (!widgetIdentities.TryGetValue(address, out var identity))
             {
-                string id = kind + ":" + uiContainer + ":" + x.ToString("0.###", CultureInfo.InvariantCulture) + ":" + y.ToString("0.###", CultureInfo.InvariantCulture);
+                string id = kind + ":" + uiContainer + ":" + x.ToString("0.###",
+                    CultureInfo.InvariantCulture) + ":" + y.ToString("0.###",
+                    CultureInfo.InvariantCulture);
                 identity = new WidgetIdentity
                 {
                     id = id,
@@ -647,7 +678,16 @@ namespace CatTanks
             floatingLayer.SetAsLastSibling();
         }
 
-        void SpriteBox(float x, float y, float w, float h, string key, Color color, bool preserve = false, string kind = "image", string marchFrame = null, string catsFrame = null)
+        void SpriteBox(float x,
+            float y,
+            float w,
+            float h,
+            string key,
+            Color color,
+            bool preserve = false,
+            string kind = "image",
+            string marchFrame = null,
+            string catsFrame = null)
         {
             if (dispatchOnly)
                 return;
@@ -682,16 +722,45 @@ namespace CatTanks
 
             if (Configure(item) || key == "fill")
             {
-                StudioNineSlice.Apply(item.image, theme ? theme.Get(key) : null, key == "bar" || key == "fill" ? 5 : key == "panel" ? 16 : 14, preserve);
+                StudioNineSlice.Apply(item.image, theme
+                    ? theme.Get(key)
+                    : null, key == "bar"
+                    || key == "fill"
+                    ? 5
+                    : key == "panel"
+                    ? 16
+                    : 14, preserve);
                 item.image.color = color;
             }
             else if (theme && item.image.sprite != theme.Get(key))
                 StudioNineSlice.Apply(item.image, theme.Get(key), key == "bar" ? 5 : key == "panel" ? 16 : 14, preserve);
         }
 
-        void Surface(float x, float y, float w, float h, Color color, string marchFrame = null, string catsFrame = null) => SpriteBox(x, y, w, h, "panel", color, marchFrame: marchFrame, catsFrame: catsFrame);
+        void Surface(float x,
+            float y,
+            float w,
+            float h,
+            Color color,
+            string marchFrame = null,
+            string catsFrame = null) => SpriteBox(x,
+            y,
+            w,
+            h,
+            "panel",
+            color,
+            marchFrame: marchFrame,
+            catsFrame: catsFrame);
         void Icon(float x, float y, float size, string key) => Art(x, y, size, size, key);
-        void Text(float x, float y, float w, string value, StudioTextStyle style = null, float h = 35, bool dynamicLayout = false, bool richText = false, TextAnchor? align = null, int? size = null)
+        void Text(float x,
+            float y,
+            float w,
+            string value,
+            StudioTextStyle style = null,
+            float h = 35,
+            bool dynamicLayout = false,
+            bool richText = false,
+            TextAnchor? align = null,
+            int? size = null)
         {
             if (dispatchOnly)
                 return;
@@ -817,9 +886,14 @@ namespace CatTanks
 
         bool UsesCatsArt => renderViewKey == "barracks-cats";
 
-        bool UsesManagementArt => renderViewKey.StartsWith("barracks-", StringComparison.Ordinal) || renderViewKey.StartsWith("town-", StringComparison.Ordinal) || renderViewKey is "chest" or "quests";
+        bool UsesManagementArt => renderViewKey.StartsWith("barracks-", StringComparison.Ordinal)
+            || renderViewKey.StartsWith("town-", StringComparison.Ordinal)
+            || renderViewKey is "chest" or "quests";
 
-        bool UsesSharedArt => drawingHubChrome || UsesManagementArt || IsRuntimeView(renderViewKey) || renderViewKey is "battle" or "prebattle" or "result" or "settings" or "book" or "choice" or "pause";
+        bool UsesSharedArt => drawingHubChrome
+            || UsesManagementArt
+            || IsRuntimeView(renderViewKey)
+            || renderViewKey is "battle" or "prebattle" or "result" or "settings" or "book" or "choice" or "pause";
 
         Sprite MarchFrame(string name) => UiArt("Interface/March/" + name);
         Sprite CatsFrame(string name) => UiArt("Interface/Cats/" + name);
@@ -858,9 +932,26 @@ namespace CatTanks
             StudioNineSlice.Apply(item.image, sprite ? sprite : theme ? theme.Get(key) : null, UsesMarchArt || UsesSharedArt ? 18 : 14);
         }
 
-        bool IllustratedButton(float x, float y, float w, float h, string value, string artKey, bool enabled = true, bool primary = false, StudioButtonLayout.Content content = StudioButtonLayout.Content.Illustrated, string badgeKey = null, bool selected = false, string normalSpriteKey = "button")
+        bool IllustratedButton(float x,
+            float y,
+            float w,
+            float h,
+            string value,
+            string artKey,
+            bool enabled = true,
+            bool primary = false,
+            StudioButtonLayout.Content content = StudioButtonLayout.Content.Illustrated,
+            string badgeKey = null,
+            bool selected = false,
+            string normalSpriteKey = "button")
         {
-            string frameKey = UsesSharedArt && content == StudioButtonLayout.Content.Tile ? "cats-tile" : UsesMarchArt && content == StudioButtonLayout.Content.Stage ? "stage" : normalSpriteKey;
+            string frameKey = UsesSharedArt
+                && content == StudioButtonLayout.Content.Tile
+                ? "cats-tile"
+                : UsesMarchArt
+                && content == StudioButtonLayout.Content.Stage
+                ? "stage"
+                : normalSpriteKey;
             bool clicked = Button(x, y, w, h, value, enabled, primary, frameKey);
             if (dispatchOnly)
                 return clicked;
@@ -1042,7 +1133,10 @@ namespace CatTanks
         void Bar(float x, float y, float w, float h, float ratio, Color color)
         {
             SpriteBox(x, y, w, h, "bar", Color.white);
-            string fill = studioRoot && studioRoot.mockupKit ? (color.g > color.r && color.g > color.b ? "bar_fill_green" : color.r > color.b ? "bar_fill_gold" : "bar_fill_cyan") : "fill";
+            string fill = studioRoot
+                && studioRoot.mockupKit
+                ? (color.g > color.r && color.g > color.b ? "bar_fill_green" : color.r > color.b ? "bar_fill_gold" : "bar_fill_cyan")
+                : "fill";
             if (ratio > 0)
                 SpriteBox(x + 3, y + 3, Mathf.Max(1, (w - 6) * Mathf.Clamp01(ratio)), h - 6, fill, color);
         }

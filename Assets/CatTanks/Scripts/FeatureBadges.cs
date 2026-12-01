@@ -109,10 +109,15 @@ namespace CatTanks
         // Đấu trường không giới hạn lượt, nên chấm nhắc trận đầu tiên trong ngày.
         bool DotArena => FeatureOpen(FeatureId.Arena) && !(profile.daily.TryGetValue("pvp", out int fights) && fights > 0);
 
-        bool CanLevelCat(OwnedCat cat) => cat.level < (int)db.balance["ascension"]["levelCaps"][cat.tier] && !profile.nexus.Contains(cat.id) && profile.Get(ResourceId.Coins) >= Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f)) && profile.Get(ResourceId.CatXp) >= Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
+        bool CanLevelCat(OwnedCat cat) => cat.level < (int)db.balance["ascension"]["levelCaps"][cat.tier]
+            && !profile.nexus.Contains(cat.id)
+            && profile.Get(ResourceId.Coins) >= Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f))
+            && profile.Get(ResourceId.CatXp) >= Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
         bool DotCats => profile.cats.Any(CanLevelCat);
 
-        bool DotSkills => FeatureOpen(FeatureId.Skills) && profile.skillSlots.Any(string.IsNullOrEmpty) && db.skills.Any(s => profile.SkillUnlocked(s) && !profile.skillSlots.Contains(s.id));
+        bool DotSkills => FeatureOpen(FeatureId.Skills)
+            && profile.skillSlots.Any(string.IsNullOrEmpty)
+            && db.skills.Any(s => profile.SkillUnlocked(s) && !profile.skillSlots.Contains(s.id));
 
         static readonly int[] CollectionMarks =
         {
@@ -121,12 +126,18 @@ namespace CatTanks
             15,
             20
         };
-        bool DotMonsters => FeatureOpen(FeatureId.Monsters) && (profile.Get(ResourceId.BeastCage) > 0 || profile.Get(ResourceId.MoonCage) > 0 || CollectionMarks.Any(n => profile.pets.Count >= n && !profile.collectionClaimed.Contains(n)));
+        bool DotMonsters => FeatureOpen(FeatureId.Monsters)
+            && (profile.Get(ResourceId.BeastCage) > 0
+                || profile.Get(ResourceId.MoonCage) > 0
+                || CollectionMarks.Any(n => profile.pets.Count >= n && !profile.collectionClaimed.Contains(n)));
 
         bool DotQuests => FeatureOpen(FeatureId.Quests) && (DailyChestReady || QuestIds.Any(QuestReady));
 
         // Chấm ở nút cha trên thanh điều hướng gom từ các mục con.
-        bool DotBarracks => DotCats || DotSkills || DotMonsters || AnyFeatureNew(FeatureId.Skills, FeatureId.Fortress, FeatureId.Monsters, FeatureId.Nexus, FeatureId.Presets);
+        bool DotBarracks => DotCats
+            || DotSkills
+            || DotMonsters
+            || AnyFeatureNew(FeatureId.Skills, FeatureId.Fortress, FeatureId.Monsters, FeatureId.Nexus, FeatureId.Presets);
 
         bool DotTown => FeatureOpen(FeatureId.Town) && (DotSummon || AnyFeatureNew(FeatureId.Town, FeatureId.Shop, FeatureId.Summon));
 
@@ -149,7 +160,9 @@ namespace CatTanks
         };
         // Nhiệm vụ của tính năng còn khóa không tính vào rương ngày, nếu không người chơi mới không bao giờ mở được rương.
         bool QuestCounts(string id) => FeatureOpen(QuestFeature(id));
-        bool QuestReady(string id) => QuestCounts(id) && !profile.claimed.Contains(id) && (profile.daily.TryGetValue(id, out int n) ? n : 0) >= QuestNeed(id);
+        bool QuestReady(string id) => QuestCounts(id)
+            && !profile.claimed.Contains(id)
+            && (profile.daily.TryGetValue(id, out int n) ? n : 0) >= QuestNeed(id);
         bool DailyChestReady => !profile.claimed.Contains("bonus") && QuestIds.Where(QuestCounts).All(profile.claimed.Contains);
     }
 }

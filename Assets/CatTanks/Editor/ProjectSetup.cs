@@ -157,7 +157,12 @@ namespace CatTanks.Editor
             }
 
             var db = Catalog.Load();
-            Check(db.weapons.Count == 40 && db.monsters.Count == 20 && db.cats.Count == 20 && db.stages.Count == 300 && db.cats.All(c => db.weapons.Any(w => w.id == c.gun)), "Catalogs: 40 weapons, 20 monsters, 20 cats (each with a real gun), 300 stages");
+            Check(db.weapons.Count == 40
+                && db.monsters.Count == 20
+                && db.cats.Count == 20
+                && db.stages.Count == 300
+                && db.cats.All(c => db.weapons.Any(w => w.id == c.gun)),
+                    "Catalogs: 40 weapons, 20 monsters, 20 cats (each with a real gun), 300 stages");
             foreach (var w in db.weapons)
                 Check(Resources.Load<Texture2D>("Art/" + w.asset) != null, "Weapon art: " + w.id);
             foreach (var m in db.monsters)
@@ -168,11 +173,17 @@ namespace CatTanks.Editor
             var petProfile = Profile.New(db);
             petProfile.GainPet("beast-5", db);
             var petStats = petProfile.PetStats(petProfile.pets[0], db);
-            Check(petProfile.pets[0].ivs.Length == 4 && petProfile.pets[0].ivs.All(iv => iv >= 0 && iv <= 15) && petStats["atk"] >= 44, "Companion four IVs and stat calculation");
+            Check(petProfile.pets[0].ivs.Length == 4
+                && petProfile.pets[0].ivs.All(iv => iv >= 0 && iv <= 15)
+                && petStats["atk"] >= 44, "Companion four IVs and stat calculation");
             var withPet = new Battle(db, petProfile);
-            Check(withPet.units.Any(u => u.role == UnitRole.Companion) && Mathf.Abs(withPet.maxHp - 13056) < .1f, "Companion roster and species HP passive");
+            Check(withPet.units.Any(u => u.role == UnitRole.Companion)
+                && Mathf.Abs(withPet.maxHp - 13056) < .1f, "Companion roster and species HP passive");
             var arenaBattle = new Battle(db, p, 5, false, true, 2);
-            Check(arenaBattle.opponent.name == "Mực Ống" && !arenaBattle.waves[0].boss && arenaBattle.waves[0].types.All(t => (string)t != MonsterId.Boss) && db.stages[4].waves[0].boss, "Arena wave isolation and boss removal");
+            Check(arenaBattle.opponent.name == "Mực Ống"
+                && !arenaBattle.waves[0].boss
+                && arenaBattle.waves[0].types.All(t => (string)t != MonsterId.Boss)
+                && db.stages[4].waves[0].boss, "Arena wave isolation and boss removal");
             Check(!p.Spend(("coins", 3000), ("gem", 1)) && p.Get(ResourceId.Gem) == 300 && p.Get(ResourceId.Coins) == 2000, "Spending is atomic");
             p.lastIdle = Profile.Now - 90000;
             var idle = p.Idle(Profile.Now);
@@ -184,7 +195,9 @@ namespace CatTanks.Editor
             var copy = JsonConvert.DeserializeObject<Profile>(json);
             Check(copy.cats[0].id == "cat-0" && copy.wallet.Count == p.wallet.Count, "Profile serialization round trip");
             var battle = new Battle(db, p);
-            Check(battle.units.Count == 6 && battle.energy == Mathf.Round(600 * db.B("loadoutEnergy.startFrac")) && battle.maxHp == 12800, "Campaign loadout starter values");
+            Check(battle.units.Count == 6
+                && battle.energy == Mathf.Round(600 * db.B("loadoutEnergy.startFrac"))
+                && battle.maxHp == 12800, "Campaign loadout starter values");
             float energy = battle.energy;
             Check(battle.UseSkill(SkillId.Heal) && battle.energy == energy - 80, "Skill energy cost");
             Check(!battle.UseSkill(SkillId.Heal), "Skill cooldown rejects duplicate activation");
@@ -223,7 +236,8 @@ namespace CatTanks.Editor
                 result.Finish();
                 int awarded = resultProfile.Get(ResourceId.Coins);
                 result.Finish();
-                Check(resultProfile.Get(ResourceId.Coins) == awarded && resultProfile.clears["stage-1"] == 1, "Battle result settles once without duplicate rewards");
+                Check(resultProfile.Get(ResourceId.Coins) == awarded
+                    && resultProfile.clears["stage-1"] == 1, "Battle result settles once without duplicate rewards");
                 var escapedProfile = Profile.New(db);
                 var escaped = new Battle(db, escapedProfile);
                 escaped.caught.Add("bug-0");
@@ -232,7 +246,8 @@ namespace CatTanks.Editor
                 Check(escapedProfile.pets.Count == 0, "Captured monsters escape after a lost battle");
                 candidate.hp = candidate.maxHp * .1f;
                 capture.Catch(false);
-                Check(p.Get(ResourceId.BeastCage) == cageCount - 1 && capture.throwsUsed == 1, "Valid capture spends exactly one cage and persists it");
+                Check(p.Get(ResourceId.BeastCage) == cageCount - 1
+                    && capture.throwsUsed == 1, "Valid capture spends exactly one cage and persists it");
             }
             finally
             {
@@ -252,13 +267,17 @@ namespace CatTanks.Editor
                 while (simulation.state == BattleState.Playing && frames++ < 10000)
                 {
                     foreach (var s in simulation.skills)
-                        if (simulation.Cooldown(s.id) <= 0 && simulation.energy >= s.cost && (s.id != "heal" || simulation.hp < simulation.maxHp * .7f))
+                        if (simulation.Cooldown(s.id) <= 0
+                            && simulation.energy >= s.cost
+                            && (s.id != "heal" || simulation.hp < simulation.maxHp * .7f))
                             simulation.UseSkill(s.id);
                     simulation.Step(.05f);
                 }
 
                 Check(simulation.state != BattleState.Playing, "Stage " + i + " reaches a terminal state without stalling");
-                Check(!float.IsNaN(simulation.hp) && simulation.bullets.Count < 1000 && simulation.effects.Count < 500, "Stage " + i + " finite and bounded simulation");
+                Check(!float.IsNaN(simulation.hp)
+                    && simulation.bullets.Count < 1000
+                    && simulation.effects.Count < 500, "Stage " + i + " finite and bounded simulation");
                 results.Add(new { stage = i, state = simulation.state.ToString(), seconds = simulation.time, simulation.kills, hp = simulation.hp });
             }
 
@@ -277,7 +296,10 @@ namespace CatTanks.Editor
 
         public static void BuildMac()
         {
-            var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, "Builds/macOS/CatTanks.app", BuildTarget.StandaloneOSX, BuildOptions.None);
+            var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes,
+                "Builds/macOS/CatTanks.app",
+                BuildTarget.StandaloneOSX,
+                BuildOptions.None);
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 throw new Exception("Build failed: " + report.summary.result);
             Debug.Log("CATTANKS_BUILD_SUCCEEDED " + report.summary.totalSize);

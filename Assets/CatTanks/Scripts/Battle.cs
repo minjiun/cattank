@@ -176,7 +176,11 @@ namespace CatTanks
                 return;
             bank = b;
             foreach (var u in units)
-                u.weapon = db.Weapon(u.role == UnitRole.Tower ? "turret-" + (u.index + bank * 5) % 10 : u.role == UnitRole.Infantry ? "gun-" + u.index : "pack-" + (bank * 4 + u.index) % 20).Copy();
+                u.weapon = db.Weapon(u.role == UnitRole.Tower
+                    ? "turret-" + (u.index + bank * 5) % 10
+                    : u.role == UnitRole.Infantry
+                    ? "gun-" + u.index
+                    : "pack-" + (bank * 4 + u.index) % 20).Copy();
         }
 
         public Actor Target(Actor unit)
@@ -234,6 +238,38 @@ namespace CatTanks
             UpdateWave(dt);
             if (arena)
                 UpdateEnemyAI(dt);
+            UpdateUnits(dt);
+
+            UpdateSupportDrone(dt);
+
+            for (int i = 0; i < enemies.Count; i++)
+                UpdateEnemy(enemies[i], dt);
+            for (int i = 0; i < bullets.Count; i++)
+                UpdateBullet(bullets[i], dt);
+            if (decoy != null && (decoy.hp <= 0 || time > decoy.age))
+            {
+                WebEffect("decoy", decoy.position, life: .5f);
+                decoy = null;
+            }
+
+            foreach (var orb in orbs)
+            {
+                orb.age += dt;
+                if (Mathf.Abs(orb.position.x - playerX) < 150)
+                    CollectOrb(orb);
+            }
+
+            orbs.RemoveAll(o => o.collected);
+            enemies.RemoveAll(e => e.dead && e.age - e.deathTime > .6f);
+            bullets.RemoveAll(b => b.dead);
+            UpdateEffects(dt);
+            if (hp <= 0)
+                state = BattleState.Lost;
+        }
+
+        // Đơn vị của người chơi: vị trí theo pháo đài, ngắm và bắn.
+        void UpdateUnits(float dt)
+        {
             foreach (var u in units)
             {
                 if (u.dead)
@@ -256,11 +292,14 @@ namespace CatTanks
                     u.visible = true;
                 }
                 else if (u.role == UnitRole.Companion)
-                    u.position = Vector2.Lerp(u.position, new Vector2(playerX - 70 + u.index * 60, 200 + (db.Monster(u.asset).flying ? 160 : 0)), dt * 2.8f);
+                    u.position = Vector2.Lerp(u.position, new Vector2(playerX - 70 + u.index * 60, 200 + (db.Monster(u.asset).flying
+                        ? 160
+                        : 0)), dt * 2.8f);
                 else
                 {
                     u.visible = !classic || u.index / 5 == Mathf.FloorToInt(time / 18) % 2;
-                    u.position = new Vector2(Mathf.Lerp(u.position.x, playerX - 180 + u.index % 5 * 88, dt * 2.8f), 194 + Mathf.Abs(Mathf.Sin(time * 9 + u.index * 2)) * 5);
+                    u.position = new Vector2(Mathf.Lerp(u.position.x, playerX - 180 + u.index % 5 * 88, dt * 2.8f),
+                        194 + Mathf.Abs(Mathf.Sin(time * 9 + u.index * 2)) * 5);
                 }
 
                 if (u.stun > 0 || !u.visible)
@@ -294,7 +333,11 @@ namespace CatTanks
                     u.recoil = u.role == UnitRole.Tower ? TowerRecoil(u.weapon.kind) : 5;
                 }
             }
+        }
 
+        // Kỹ năng Drone: một máy bay bắn hỗ trợ từ trên cao.
+        void UpdateSupportDrone(float dt)
+        {
             if (Buff(BuffId.Drone) > 0 && (droneTimer -= dt) <= 0)
             {
                 var u = new Actor
@@ -308,27 +351,11 @@ namespace CatTanks
                     Fire(u, t);
                 droneTimer = .3f;
             }
+        }
 
-            for (int i = 0; i < enemies.Count; i++)
-                UpdateEnemy(enemies[i], dt);
-            for (int i = 0; i < bullets.Count; i++)
-                UpdateBullet(bullets[i], dt);
-            if (decoy != null && (decoy.hp <= 0 || time > decoy.age))
-            {
-                WebEffect("decoy", decoy.position, life: .5f);
-                decoy = null;
-            }
-
-            foreach (var orb in orbs)
-            {
-                orb.age += dt;
-                if (Mathf.Abs(orb.position.x - playerX) < 150)
-                    CollectOrb(orb);
-            }
-
-            orbs.RemoveAll(o => o.collected);
-            enemies.RemoveAll(e => e.dead && e.age - e.deathTime > .6f);
-            bullets.RemoveAll(b => b.dead);
+        // Hiệu ứng hẹn giờ tới lúc thì phát; hiệu ứng hết thời gian thì bỏ.
+        void UpdateEffects(float dt)
+        {
             for (int i = delayed.Count - 1; i >= 0; i--)
             {
                 if (time < delayedAt[i])
@@ -345,8 +372,6 @@ namespace CatTanks
             foreach (var fx in effects)
                 fx.life -= dt;
             effects.RemoveAll(fx => fx.life <= 0);
-            if (hp <= 0)
-                state = BattleState.Lost;
         }
 
         readonly List<string> timerKeys = new List<string>(16);
@@ -447,7 +472,15 @@ namespace CatTanks
             UpdateWave(0);
         }
 
-        public void Effect(string kind, Vector2 pos, Vector2 end, string color, float size, float life, string text = null, string visual = null, string weaponKind = null)
+        public void Effect(string kind,
+            Vector2 pos,
+            Vector2 end,
+            string color,
+            float size,
+            float life,
+            string text = null,
+            string visual = null,
+            string weaponKind = null)
         {
             if (effects.Count >= BattleTuning.EffectLimit)
                 effects.RemoveAt(0);

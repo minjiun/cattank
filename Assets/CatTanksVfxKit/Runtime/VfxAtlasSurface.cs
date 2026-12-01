@@ -78,7 +78,10 @@ namespace CatTanks.VfxKit
             tiles = new Rect[data.columns * data.rows];
             float halfU = .5f / atlas.width, halfV = .5f / atlas.height;
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = new Rect(i % data.columns / (float)data.columns + halfU, (data.rows - 1 - i / data.columns) / (float)data.rows + halfV, 1f / data.columns - 2 * halfU, 1f / data.rows - 2 * halfV);
+                tiles[i] = new Rect(i % data.columns / (float)data.columns + halfU,
+                    (data.rows - 1 - i / data.columns) / (float)data.rows + halfV,
+                    1f / data.columns - 2 * halfU,
+                    1f / data.rows - 2 * halfV);
             root = new GameObject("CatTanks VFX Atlas", typeof(MeshFilter), typeof(MeshRenderer));
             root.transform.SetParent(parent, false);
             mesh = new Mesh
@@ -259,7 +262,10 @@ namespace CatTanks.VfxKit
             }
         }
 
-        bool Onscreen(Vector2 a, Vector2 b, float margin) => Mathf.Max(a.x, b.x) >= visible.xMin - margin && Mathf.Min(a.x, b.x) <= visible.xMax + margin && Mathf.Max(a.y, b.y) >= visible.yMin - margin && Mathf.Min(a.y, b.y) <= visible.yMax + margin;
+        bool Onscreen(Vector2 a, Vector2 b, float margin) => Mathf.Max(a.x, b.x) >= visible.xMin - margin
+            && Mathf.Min(a.x, b.x) <= visible.xMax + margin
+            && Mathf.Max(a.y, b.y) >= visible.yMin - margin
+            && Mathf.Min(a.y, b.y) <= visible.yMax + margin;
         void Quad(int tile, Vector2 center, Vector2 size, float angle, Color32 color, bool critical)
         {
             if (color.a == 0)

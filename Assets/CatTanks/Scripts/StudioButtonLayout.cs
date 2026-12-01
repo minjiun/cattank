@@ -130,7 +130,13 @@ namespace CatTanks
             text.verticalOverflow = VerticalWrapMode.Truncate;
             var size = text.rectTransform.rect.size;
             float pixels = text.pixelsPerUnit;
-            if (cache.valid && cache.value == text.text && cache.font == text.font && cache.style == text.fontStyle && cache.size == size && cache.pixels == pixels && cache.maximum == maximum)
+            if (cache.valid
+                && cache.value == text.text
+                && cache.font == text.font
+                && cache.style == text.fontStyle
+                && cache.size == size
+                && cache.pixels == pixels
+                && cache.maximum == maximum)
             {
                 text.fontSize = cache.result;
                 text.raycastTarget = false;
@@ -145,7 +151,8 @@ namespace CatTanks
             while (font > 13)
             {
                 settings.fontSize = font;
-                if (generator.GetPreferredWidth(text.text, settings) <= size.x * text.pixelsPerUnit - 2 && generator.GetPreferredHeight(text.text, settings) <= size.y * text.pixelsPerUnit - 2)
+                if (generator.GetPreferredWidth(text.text, settings) <= size.x * text.pixelsPerUnit - 2
+                    && generator.GetPreferredHeight(text.text, settings) <= size.y * text.pixelsPerUnit - 2)
                     break;
                 font--;
             }

@@ -187,7 +187,12 @@ namespace CatTanks.MockupKit
                 if (node.kind == "input")
                 {
                     Image(rt, node.sprite, false, node.color, true);
-                    var label = Label(Rect("Value", rt, 12, 0, node.w - 24, node.h), node.text, node.fontSize, false, "#102340", TextAnchor.MiddleLeft);
+                    var label = Label(Rect("Value", rt, 12, 0, node.w - 24, node.h),
+                        node.text,
+                        node.fontSize,
+                        false,
+                        "#102340",
+                        TextAnchor.MiddleLeft);
                     var input = rt.gameObject.AddComponent<InputField>();
                     input.textComponent = label;
                     input.targetGraphic = rt.GetComponent<Image>();

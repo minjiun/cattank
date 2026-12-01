@@ -61,7 +61,12 @@ namespace CatTanks.VfxKit.Editor
                 var particles = MeshFor("Web VFX particles");
                 var bursts = MeshFor("Web VFX flashes and rings");
                 var rocket = view.root.transform.Find("Web rocket");
-                if (!rocket || !Mathf.Approximately(rocket.localScale.x, 62) || smoke.vertexCount != 16 || particles.vertexCount < 58 * 4 || bursts.vertexCount < 6 * 4 || view.combatVfx.ActiveCount != 0)
+                if (!rocket
+                    || !Mathf.Approximately(rocket.localScale.x, 62)
+                    || smoke.vertexCount != 16
+                    || particles.vertexCount < 58 * 4
+                    || bursts.vertexCount < 6 * 4
+                    || view.combatVfx.ActiveCount != 0)
                     throw new InvalidOperationException("Expected a double-size rocket, four smoke layers and a single Web renderer per effect.");
                 var before = particles.vertices;
                 view.Render(battle);
@@ -126,7 +131,13 @@ namespace CatTanks.VfxKit.Editor
                         {
                             var weapon = db.Weapon(id);
                             battle.MakeBullet(new Vector2(400, 300), 0, weapon, target);
-                            battle.Effect(FxKind.Impact, new Vector2(780, 290), new Vector2(750, 285), weapon.color, 62, .58f, weaponKind: weapon.kind);
+                            battle.Effect(FxKind.Impact,
+                                new Vector2(780, 290),
+                                new Vector2(750, 285),
+                                weapon.color,
+                                62,
+                                .58f,
+                                weaponKind: weapon.kind);
                         }
 
                         Render();
@@ -140,7 +151,9 @@ namespace CatTanks.VfxKit.Editor
                         var times = emitters.Select(p => p.time).ToArray();
                         int points = lines.Sum(line => line.positionCount);
                         Render();
-                        if (!counts.SequenceEqual(emitters.Select(p => p.particleCount)) || !times.SequenceEqual(emitters.Select(p => p.time)) || points != lines.Sum(line => line.positionCount))
+                        if (!counts.SequenceEqual(emitters.Select(p => p.particleCount))
+                            || !times.SequenceEqual(emitters.Select(p => p.time))
+                            || points != lines.Sum(line => line.positionCount))
                             throw new InvalidOperationException("Pause changed particle or trail state.");
                         battle.bullets.Clear();
                         battle.effects.Clear();

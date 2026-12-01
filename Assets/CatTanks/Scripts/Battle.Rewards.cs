@@ -27,7 +27,13 @@ namespace CatTanks
                 bool won = state == BattleState.Won, retreated = state == BattleState.Retreated;
                 profile.rating = Mathf.Max(0, profile.rating + RatingDelta(profile.rating, opponent.rating, won));
                 // Rút lui vẫn tính thua (mất điểm) nhưng không có huy hiệu an ủi, để không vào-thoát lấy đủ 40 huy hiệu.
-                int cap = profile.daily.TryGetValue("arenaTokens", out int n) ? n : 0, earned = Mathf.Min(BattleTuning.ArenaDailyTokenCap - cap, won ? BattleTuning.ArenaWinTokens : retreated ? 0 : BattleTuning.ArenaLossTokens);
+                int cap = profile.daily.TryGetValue("arenaTokens", out int n)
+                    ? n
+                    : 0, earned = Mathf.Min(BattleTuning.ArenaDailyTokenCap - cap, won
+                        ? BattleTuning.ArenaWinTokens
+                        : retreated
+                        ? 0
+                        : BattleTuning.ArenaLossTokens);
                 // Xu, bụi và XP chỉ cho 5 trận thắng đầu mỗi ngày, tính theo ải cao nhất đã qua, để đấu trường không thành chỗ cày vô hạn.
                 int wins = profile.daily.TryGetValue("arenaWins", out int aw) ? aw : 0;
                 bool paid = won && wins < ArenaPaidWins;
@@ -64,9 +70,12 @@ namespace CatTanks
                     if (first && stage.moduleReward != null && !profile.modules.Contains(stage.moduleReward))
                         profile.modules.Add(stage.moduleReward);
                     if (first && stage.gearReward != null)
-                        profile.gear.Add(new Gear { id = stage.gearReward, rarity = string.IsNullOrEmpty(stage.gearRarity) ? "COMMON" : stage.gearRarity });
+                        profile.gear.Add(new Gear { id = stage.gearReward, rarity = string.IsNullOrEmpty(stage.gearRarity)
+                            ? "COMMON"
+                            : stage.gearRarity });
                     if (first && stage.boss)
-                        profile.artifacts.Add(new Artifact { id = "artifact-" + stage.index, name = "Huy hiệu Trăng " + stage.index, maxHp = 8 * stage.index, atk = Mathf.Max(1, stage.index / 5) });
+                        profile.artifacts.Add(new Artifact { id = "artifact-" + stage.index, name = "Huy hiệu Trăng " + stage.index, maxHp = 8 * stage.index, atk = Mathf.Max(1,
+                            stage.index / 5) });
                     profile.Track("wins");
                 }
             }
