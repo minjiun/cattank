@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Code runtime như khi chạy trong Editor (có UNITY_EDITOR). -->
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp</AssemblyName>
+    <DefineConstants>UNITY_EDITOR;$(UnityDefines)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityTechnologies.UnityEditor" Version="2020.2.2.1" />
+    <Compile Include="@(RuntimeSource)" />
+  </ItemGroup>
+</Project>

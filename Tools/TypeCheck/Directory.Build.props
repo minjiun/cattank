@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <NoWarn>CS0649;CS0414;CS0618;CS0169;CS0219;CS0162;CS0168;CS0108;CS0436;CS1701;CS1702;NU1701;NU1603</NoWarn>
+    <Assets>$(MSBuildThisFileDirectory)../../Assets</Assets>
+    <UnityDefines>UNITY_2022_3_OR_NEWER;UNITY_STANDALONE</UnityDefines>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" />
+    <PackageReference Include="Unity3D.UnityEngine.UI" Version="2020.3.21" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <RuntimeSource Include="$(Assets)/CatTanks/**/*.cs;$(Assets)/CatTanksVfxKit/**/*.cs;$(Assets)/CatTanksMockupKit/**/*.cs" Exclude="$(Assets)/**/Editor/**;$(Assets)/CatTanks/Layer Lab/**" />
+    <EditorSource Include="$(Assets)/CatTanks/Editor/**/*.cs;$(Assets)/CatTanksVfxKit/Editor/**/*.cs;$(Assets)/CatTanksMockupKit/Editor/**/*.cs" />
+  </ItemGroup>
+</Project>

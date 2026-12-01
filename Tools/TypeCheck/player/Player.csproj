@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Code runtime như trong bản build (không có UNITY_EDITOR). -->
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp-Player</AssemblyName>
+    <DefineConstants>$(UnityDefines)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="@(RuntimeSource)" />
+  </ItemGroup>
+</Project>

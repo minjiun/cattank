@@ -1,0 +1,10 @@
+CatTanksMockupKit\Editor\MockupKitImporter.cs: error CS0246: The type or namespace name 'ISpriteNameFileIdDataProvider' could not be found (are you missing a using directive or an assembly reference?)
+CatTanksMockupKit\Editor\MockupKitImporter.cs: error CS0246: The type or namespace name 'SpriteDataProviderFactories' could not be found (are you missing a using directive or an assembly reference?)
+CatTanksMockupKit\Editor\MockupKitImporter.cs: error CS0246: The type or namespace name 'SpriteNameFileIdPair' could not be found (are you missing a using directive or an assembly reference?)
+CatTanksMockupKit\Editor\MockupKitImporter.cs: error CS0246: The type or namespace name 'SpriteRect' could not be found (are you missing a using directive or an assembly reference?)
+CatTanks\Editor\MonsterAnimationImporter.cs: error CS0246: The type or namespace name 'ISpriteNameFileIdDataProvider' could not be found (are you missing a using directive or an assembly reference?)
+CatTanks\Editor\MonsterAnimationImporter.cs: error CS0246: The type or namespace name 'SpriteDataProviderFactories' could not be found (are you missing a using directive or an assembly reference?)
+CatTanks\Editor\MonsterAnimationImporter.cs: error CS0246: The type or namespace name 'SpriteNameFileIdPair' could not be found (are you missing a using directive or an assembly reference?)
+CatTanks\Editor\MonsterAnimationImporter.cs: error CS0246: The type or namespace name 'SpriteRect' could not be found (are you missing a using directive or an assembly reference?)
+CatTanks\Editor\ProjectSetup.cs: error CS0103: The name 'MCPServiceLocator' does not exist in the current context
+CatTanks\Editor\StudioSliceRepair.cs: error CS1061: 'TextureImporter' does not contain a definition for 'GetSourceTextureWidthAndHeight' and no accessible extension method 'GetSourceTextureWidthAndHeight' accepting a first argument of type 'TextureImporter' could be found (are you missing a using directive or an assembly reference?)

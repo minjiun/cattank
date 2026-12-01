@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Script Editor là assembly riêng tham chiếu runtime: thành viên internal của runtime không dùng được ở đây, giống trong Unity. -->
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp-Editor</AssemblyName>
+    <DefineConstants>UNITY_EDITOR;$(UnityDefines)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityTechnologies.UnityEditor" Version="2020.2.2.1" />
+    <ProjectReference Include="../runtime-editor/RuntimeEditor.csproj" />
+    <Compile Include="@(EditorSource);Stubs.cs" />
+  </ItemGroup>
+</Project>

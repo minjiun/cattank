@@ -1,0 +1,4 @@
+bin/
+obj/
+# .gitignore gốc bỏ qua mọi *.csproj (Unity tự sinh); ba file ở đây viết tay nên phải giữ.
+!*.csproj
