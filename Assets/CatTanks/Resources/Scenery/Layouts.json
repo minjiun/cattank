@@ -1,0 +1,22 @@
+{"stages": [
+  {"index":1,"layers":[{"sceneTop":-16,"atlasY":1165,"height":510},{"sceneTop":234,"atlasY":770,"height":391},{"sceneTop":405,"atlasY":251,"height":515},{"sceneTop":854,"atlasY":5,"height":242}]},
+  {"index":2,"layers":[{"sceneTop":-16,"atlasY":1127,"height":528},{"sceneTop":260,"atlasY":655,"height":468},{"sceneTop":520,"atlasY":253,"height":398},{"sceneTop":853,"atlasY":6,"height":243}]},
+  {"index":3,"layers":[{"sceneTop":-16,"atlasY":1155,"height":544},{"sceneTop":229,"atlasY":689,"height":462},{"sceneTop":487,"atlasY":246,"height":439},{"sceneTop":859,"atlasY":5,"height":237}]},
+  {"index":4,"layers":[{"sceneTop":-16,"atlasY":1355,"height":492},{"sceneTop":212,"atlasY":870,"height":481},{"sceneTop":313,"atlasY":261,"height":605},{"sceneTop":844,"atlasY":5,"height":252}]},
+  {"index":5,"layers":[{"sceneTop":-16,"atlasY":1066,"height":581},{"sceneTop":359,"atlasY":708,"height":354},{"sceneTop":472,"atlasY":253,"height":451},{"sceneTop":850,"atlasY":3,"height":246}]},
+  {"index":6,"layers":[{"sceneTop":-16,"atlasY":1125,"height":622},{"sceneTop":305,"atlasY":714,"height":407},{"sceneTop":461,"atlasY":263,"height":447},{"sceneTop":843,"atlasY":6,"height":253}]},
+  {"index":7,"layers":[{"sceneTop":-16,"atlasY":1079,"height":468},{"sceneTop":223,"atlasY":752,"height":323},{"sceneTop":421,"atlasY":245,"height":503},{"sceneTop":859,"atlasY":4,"height":237}]},
+  {"index":8,"layers":[{"sceneTop":-16,"atlasY":1197,"height":538},{"sceneTop":236,"atlasY":772,"height":421},{"sceneTop":411,"atlasY":256,"height":512},{"sceneTop":849,"atlasY":5,"height":247}]},
+  {"index":9,"layers":[{"sceneTop":-16,"atlasY":1102,"height":533},{"sceneTop":299,"atlasY":740,"height":358},{"sceneTop":433,"atlasY":243,"height":493},{"sceneTop":862,"atlasY":5,"height":234}]},
+  {"index":10,"layers":[{"sceneTop":-16,"atlasY":1024,"height":607},{"sceneTop":352,"atlasY":657,"height":363},{"sceneTop":516,"atlasY":251,"height":402},{"sceneTop":854,"atlasY":5,"height":242}]},
+  {"index":11,"layers":[{"sceneTop":-16,"atlasY":1129,"height":554},{"sceneTop":329,"atlasY":690,"height":435},{"sceneTop":488,"atlasY":249,"height":437},{"sceneTop":855,"atlasY":4,"height":241}]},
+  {"index":12,"layers":[{"sceneTop":-16,"atlasY":1116,"height":515},{"sceneTop":291,"atlasY":770,"height":342},{"sceneTop":430,"atlasY":259,"height":507},{"sceneTop":844,"atlasY":3,"height":252}]},
+  {"index":13,"layers":[{"sceneTop":-16,"atlasY":1196,"height":547},{"sceneTop":235,"atlasY":776,"height":416},{"sceneTop":398,"atlasY":252,"height":520},{"sceneTop":854,"atlasY":6,"height":242}]},
+  {"index":14,"layers":[{"sceneTop":-16,"atlasY":924,"height":611},{"sceneTop":400,"atlasY":600,"height":320},{"sceneTop":573,"atlasY":251,"height":345},{"sceneTop":854,"atlasY":5,"height":242}]},
+  {"index":15,"layers":[{"sceneTop":-16,"atlasY":1243,"height":572},{"sceneTop":193,"atlasY":756,"height":483},{"sceneTop":417,"atlasY":248,"height":504},{"sceneTop":857,"atlasY":5,"height":239}]},
+  {"index":16,"layers":[{"sceneTop":-16,"atlasY":1161,"height":518},{"sceneTop":260,"atlasY":761,"height":396},{"sceneTop":422,"atlasY":245,"height":512},{"sceneTop":859,"atlasY":4,"height":237}]},
+  {"index":17,"layers":[{"sceneTop":-16,"atlasY":1174,"height":561},{"sceneTop":230,"atlasY":698,"height":472},{"sceneTop":474,"atlasY":254,"height":440},{"sceneTop":850,"atlasY":4,"height":246}]},
+  {"index":18,"layers":[{"sceneTop":-16,"atlasY":921,"height":578},{"sceneTop":428,"atlasY":720,"height":197},{"sceneTop":460,"atlasY":251,"height":465},{"sceneTop":855,"atlasY":6,"height":241}]},
+  {"index":19,"layers":[{"sceneTop":-16,"atlasY":1254,"height":497},{"sceneTop":231,"atlasY":802,"height":448},{"sceneTop":371,"atlasY":250,"height":548},{"sceneTop":855,"atlasY":5,"height":241}]},
+  {"index":20,"layers":[{"sceneTop":-16,"atlasY":1242,"height":617},{"sceneTop":351,"atlasY":804,"height":434},{"sceneTop":371,"atlasY":253,"height":547},{"sceneTop":853,"atlasY":6,"height":243}]}
+]}
