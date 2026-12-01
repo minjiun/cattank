@@ -45,6 +45,11 @@ namespace CatTanks
         {
             camera = cam;
             root = new GameObject("Battle World");
+            // Hiệu ứng chiến đấu là một chuỗi dự phòng, không phải ba hệ chạy song song:
+            //   1. webVfx (+ artVfx phủ ảnh vẽ tay): hệ chính trong trận.
+            //   2. nativeWeaponVfx: chỉ dùng khi hệ 1 không tạo được (thiếu shader/ảnh) hoặc bị tắt.
+            //   3. Hiệu ứng thủ tục trong BattleView.WeaponEffects và combatVfx: khi cả hai hệ trên vắng mặt
+            //      (cảnh nền màn chính, các bài kiểm tra trong Editor).
             combatVfx = new CombatVfxPlayer(root.transform);
             if (useWebWeaponVfx)
                 webVfx = VfxKit.WebCombatVfx.Create(root.transform);
