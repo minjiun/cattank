@@ -43,12 +43,13 @@ namespace CatTanks
             {
                 // đặt ở hàng tiêu đề, giữa tiêu đề và dòng đếm mèo (hàng tab vai trò đã kín tới x≈1130)
                 Text(840,120,56,$"{rosterPage+1}/{pages}",small,30,align:TextAnchor.UpperCenter);
-                if(Button(898,108,38,44,"‹",rosterPage>0,normalSpriteKey:"blue"))rosterPage--;
-                if(Button(940,108,38,44,"›",rosterPage<pages-1,normalSpriteKey:"blue"))rosterPage++;
+                if(IllustratedButton(898,108,38,44,"‹","UiBack",rosterPage>0,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue"))rosterPage--;
+                if(IllustratedButton(940,108,38,44,"›","UiNext",rosterPage<pages-1,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue"))rosterPage++;
             }
             int skip=rosterPage*10;
 
-            Surface(118,226,1078,548,Color.white,catsFrame:"Roster");
+            // Khung và cột nút bên phải dừng ở y≈756 để không chạm tab Doanh trại đang nhô lên (y=762).
+            Surface(118,226,1078,530,Color.white,catsFrame:"Roster");
             int shown=0;
             for(int i=0;i<profile.cats.Count&&shown<10;i++)
             {
@@ -62,7 +63,7 @@ namespace CatTanks
                 Enlarge(25);
                 if(CanLevelCat(c))GuideButton("cat",true);
                 Text(x+14,y+10,80,"Lv "+c.level,subtitle,32);
-                Text(x+92,y+6,94,new string('★',rank),title,36,align:TextAnchor.UpperRight,size:22);
+                Stars(x+186-rank*19,y+10,18,rank);
                 RedDot(x,y,196,CanLevelCat(c));
             }
             if(shown==0)Text(140,440,1036,"Chưa có mèo vai trò "+RoleName(rosterRole)+". Gọi thêm đồng đội ở Thành mèo.",label,40,align:TextAnchor.UpperCenter);
@@ -82,10 +83,12 @@ namespace CatTanks
             for(int i=0;i<keys.Length;i++)
             {
                 string gate=keys[i]=="squad"?null:keys[i];
-                if(IllustratedButton(1214,226+i*110,270,100,names[i]+"\n"+(FeatureOpen(gate)?info[i]:FeatureLockText(gate)),"Interface/Cats/Tab-"+keys[i])){tab=keys[i];scroll=Vector2.zero;}
+                // Pháo đài dùng bánh răng như ở popup mở khóa; hình lâu đài chỉ dành cho Thành mèo.
+                string sectionIcon=keys[i]=="fortress"?"Gear":"Interface/Cats/Tab-"+keys[i];
+                if(IllustratedButton(1214,226+i*106,270,98,names[i]+"\n"+(FeatureOpen(gate)?info[i]:FeatureLockText(gate)),sectionIcon)){tab=keys[i];scroll=Vector2.zero;}
                 if(!dispatchOnly&&lastButton.layout)lastButton.layout.iconSize=74;
                 Enlarge(24);
-                FeatureBadge(1214,226+i*110,270,100,gate,keys[i]=="skills"?DotSkills:keys[i]=="monsters"?DotMonsters:keys[i]=="squad"&&FeatureNew("presets"),LockLabel.None);
+                FeatureBadge(1214,226+i*106,270,98,gate,keys[i]=="skills"?DotSkills:keys[i]=="monsters"?DotMonsters:keys[i]=="squad"&&FeatureNew("presets"),LockLabel.None);
             }
             BottomNav();
         }
@@ -108,10 +111,8 @@ namespace CatTanks
                 float portraitHeight = Mathf.Min(350, portraitWidth * portrait.rect.height / portrait.rect.width);
                 Art(329, podiumY - portraitHeight, portraitWidth, portraitHeight, cat.id);
             }
-            if(Button(108,382,66,105,"‹",count>1,true))selectedCat=(selectedCat+count-1)%count;
-            Enlarge(46);
-            if(Button(831,382,66,105,"›",count>1,true))selectedCat=(selectedCat+1)%count;
-            Enlarge(46);
+            if(IllustratedButton(108,382,66,105,"‹","UiBack",count>1,true,StudioButtonLayout.Content.Symbol))selectedCat=(selectedCat+count-1)%count;
+            if(IllustratedButton(831,382,66,105,"›","UiNext",count>1,true,StudioButtonLayout.Content.Symbol))selectedCat=(selectedCat+1)%count;
             GearSlotButton(194,200,cat,"weapon","Vũ khí");
             GearSlotButton(194,360,cat,"helm","Mũ");
             GearSlotButton(675,200,cat,"chest","Áo giáp");
@@ -123,8 +124,7 @@ namespace CatTanks
             Text(962,133,194,def.name,title,64,size:49);
             Surface(1164,149,117,45,Color.white,catsFrame:"Rarity");
             Text(1164,149,117,def.rarity,subtitle,45,align:TextAnchor.MiddleCenter,size:18);
-            for (int i = 0; i < RarityRank(def.rarity); i++)
-                Art(1298 + i * 35, 150, 34, 39, "Interface/Cats/CatDetailStar");
+            Stars(1298, 152, 34, RarityRank(def.rarity));
             Text(964,198,520,RoleName(def.role).ToUpper()+"  ·  Bậc "+cat.tier,subtitle,41,size:23);
 
             int cap=(int)db.balance["ascension"]["levelCaps"][cat.tier];int effective=profile.EffectiveLevel(cat);
@@ -175,8 +175,7 @@ namespace CatTanks
             var current=cat.gear.TryGetValue(slot,out var uid)?profile.gear.Find(g=>g.uid==uid):null;
             if(EquipmentSlotButton(x,y,143,139,caption,current==null?null:GearAsset(current)))PickGear(cat,slot,caption,current);
             if (current != null)
-                for (int i = 0; i < current.stars; i++)
-                    Art(x + 10 + i * 18, y + 8, 18, 18, "Interface/Cats/CatDetailStar");
+                Stars(x + 10, y + 8, 18, current.stars);
         }
         bool EquipmentSlotButton(float x,float y,float w,float h,string caption,string icon)
         {

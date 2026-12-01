@@ -24,14 +24,6 @@ namespace CatTanks
             new Rect(596, 105, 478, 675),
             new Rect(1081, 105, 482, 675)
         };
-        static readonly Rect[] TownNavBounds =
-        {
-            new Rect(27, 800, 273, 127),
-            new Rect(338, 825, 299, 103),
-            new Rect(677, 825, 299, 103),
-            new Rect(1012, 825, 298, 103),
-            new Rect(1355, 825, 295, 103)
-        };
 
         // ---- Thị trấn: ba công trình lớn ----
         void TownHubUI()
@@ -60,7 +52,8 @@ namespace CatTanks
                     names[i], subtitle, 61 * TownArtworkY, align: TextAnchor.MiddleCenter, size: 32);
                 TownCardBadge(card, tabs[i], i == 0 ? DotSummon : i == 2 && DotArena);
             }
-            BottomNav(townArtwork: true);
+            // Ảnh nền có vẽ sẵn một thanh điều hướng kiểu cũ ở đáy (từ y≈764): phủ kín bằng thanh thật để icon giống mọi màn khác.
+            BottomNav(762);
         }
 
         bool TownArtworkButton(Rect bounds, string name)
@@ -144,7 +137,7 @@ namespace CatTanks
         void PvpUI()
         {
             bool unlocked=FeatureOpen("arena");
-            Surface(118,112,440,660,Color.white,catsFrame:"Detail");
+            Surface(118,112,440,640,Color.white,catsFrame:"Detail");
             Art(198,136,280,240,MascotArt("mascot_commander"));
             Text(138,384,400,profile.name,title,56,align:TextAnchor.UpperCenter,size:36);
             Text(138,444,400,$"{N(profile.rating)} ĐIỂM",subtitle,40,align:TextAnchor.UpperCenter,size:30);
@@ -156,13 +149,14 @@ namespace CatTanks
             Text(586,112,700,"Chọn đối thủ",title,55);
             for(int i=0;i<Opponent.All.Length;i++)
             {
-                var o=Opponent.All[i];float y=176+i*100;
-                Surface(578,y,904,92,Color.white,catsFrame:selectedOpponent==i?"Roster":"Tile");
-                Art(594,y+8,76,76,"beast-"+i);
-                Text(684,y+10,330,$"{o.name} · Cấp {o.level}",subtitle,36);
-                Text(684,y+50,330,$"{N(o.rating)} điểm",small,30);
-                Text(1010,y+16,230,$"Thắng +{Battle.RatingDelta(profile.rating,o.rating,true)}\nThua {Battle.RatingDelta(profile.rating,o.rating,false)}",small,60);
-                if(Button(1260,y+16,206,60,"THÁCH ĐẤU",unlocked,true)){selectedOpponent=i;StartBattle(false,true);}
+                // 6 dòng, dòng cuối kết thúc ở y=752 để không chạm tab Đấu trường đang nhô lên (y=762).
+                var o=Opponent.All[i];float y=172+i*98;
+                Surface(578,y,904,90,Color.white,catsFrame:selectedOpponent==i?"Roster":"Tile");
+                Art(594,y+7,76,76,"beast-"+i);
+                Text(684,y+9,330,$"{o.name} · Cấp {o.level}",subtitle,36);
+                Text(684,y+49,330,$"{N(o.rating)} điểm",small,30);
+                Text(1010,y+15,230,$"Thắng +{Battle.RatingDelta(profile.rating,o.rating,true)}\nThua {Battle.RatingDelta(profile.rating,o.rating,false)}",small,60);
+                if(Button(1260,y+15,206,60,"THÁCH ĐẤU",unlocked,true)){selectedOpponent=i;StartBattle(false,true);}
                 Enlarge(22);
             }
             BottomNav();
@@ -181,7 +175,8 @@ namespace CatTanks
             int done=counted.Count(profile.claimed.Contains),total=Mathf.Max(1,counted.Count);
 
             Surface(118,108,1364,128,Color.white,catsFrame:"Ink");
-            Art(136,116,112,112,"item-afkChest");
+            // Rương ngày khác rương AFK nên dùng hình rương riêng.
+            Art(136,116,112,112,"Chest_Gold");
             Text(266,118,500,"RƯƠNG NGÀY",title,48,size:34);
             int chestCoins=StageScaled("coins",3,800),chestDust=StageScaled("spiritDust",3,200),questCoins=StageScaled("coins",.3f,40),questXp=StageScaled("catXp",.3f,10);
             Text(266,164,620,$"{CompactNumber(chestCoins)} xu · 20 ngọc · {CompactNumber(chestDust)} bụi · 1 vé · 10 thức ăn",small,26);
@@ -193,7 +188,8 @@ namespace CatTanks
 
             for(int i=0;i<5;i++)
             {
-                float y=250+i*104;int need=i==1?3:1,n=profile.daily.TryGetValue(ids[i],out int v)?v:0;
+                // 5 dòng, dòng cuối kết thúc ở y=754 để không dính vào tab Nhiệm vụ đang nhô lên (y=762).
+                float y=250+i*102;int need=i==1?3:1,n=profile.daily.TryGetValue(ids[i],out int v)?v:0;
                 bool claimed=profile.claimed.Contains(ids[i]),ready=n>=need&&!claimed,lockedQuest=!QuestCounts(ids[i]);
                 Surface(118,y,1364,96,Color.white,catsFrame:ready?"Roster":"Detail");
                 Art(138,y+13,70,70,icons[i]);

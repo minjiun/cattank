@@ -23,13 +23,13 @@ namespace CatTanks
             PopupFrame(130,80,1340,760,"Bản đồ chiến dịch",true);
             // Nhiều chương: mỗi lần hiện 4 tab, ‹ › lật sang nhóm 4 chương kế.
             int tabBase=mapChapter/4*4;
-            if(Button(166,128,40,52,"‹",tabBase>0,normalSpriteKey:"blue")){mapChapter=tabBase-4;mapPick=mapChapter*StagesPerChapter;}
+            if(IllustratedButton(166,128,40,52,"‹","UiBack",tabBase>0,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue")){mapChapter=tabBase-4;mapPick=mapChapter*StagesPerChapter;}
             for(int k=0;k<4&&tabBase+k<chapters;k++)
             {
                 int c=tabBase+k;bool open=c*StagesPerChapter<=profile.highestCleared;
                 if(TabButton(214+k*206,128,196,52,"CHƯƠNG "+(c+1),mapChapter==c,open?null:"Lock")){mapChapter=c;mapPick=c*StagesPerChapter;}
             }
-            if(Button(1040,128,40,52,"›",tabBase+4<chapters,normalSpriteKey:"blue")){mapChapter=tabBase+4;mapPick=mapChapter*StagesPerChapter;}
+            if(IllustratedButton(1040,128,40,52,"›","UiNext",tabBase+4<chapters,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue")){mapChapter=tabBase+4;mapPick=mapChapter*StagesPerChapter;}
             Text(1110,140,330,$"{profile.highestCleared} / {db.stages.Count} ải đã qua",small,30,align:TextAnchor.UpperRight);
 
             // Đường đi các ải trong chương: chấm nối giữa các nút, ải trùm lớn ở cuối.

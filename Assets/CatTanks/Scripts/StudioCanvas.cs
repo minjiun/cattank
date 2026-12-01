@@ -380,6 +380,15 @@ namespace CatTanks
             string id=Identity("button",x,y).key;
             if(dispatchOnly){if(pendingButton!=id||!enabled||!uiInputAllowed)return false;pendingButton=null;return true;}
             var item=GetWidget("button",x,y,w,h);lastButton=item;
+            // Widget được dùng lại theo toạ độ: xoá hình, kiểu bố cục và màu của lần vẽ trước,
+            // nếu không nút chữ sẽ còn dính icon của nút có hình từng nằm đúng chỗ này (thanh kỹ năng, tab chương, Cài đặt).
+            if(item.layout)
+            {
+                item.layout.content=StudioButtonLayout.Content.Centered;item.layout.iconSize=0;
+                if(item.layout.icon)item.layout.icon.enabled=false;
+                if(item.layout.badge)item.layout.badge.enabled=false;
+            }
+            if((UsesMarchArt||UsesSharedArt)&&item.image)item.image.color=Color.white;
             if(Configure(item))
             {
                 item.rect.name="Button • "+value.Replace('\n',' ');item.text.fontSize=h<55?17:19;item.text.alignment=TextAnchor.MiddleCenter;
@@ -535,7 +544,8 @@ namespace CatTanks
                 "Skull" or "icon_skull" or "badge_boss" => "Boss",
                 "Interface/Cats/SettingsIcon" or "icon_settings" => "Settings",
                 "Gear" => "Gear",
-                "Setting" => "SettingAlt",
+                "Setting" => "Settings",
+                "Gear_Sword" => "Gear",
                 "UI/music" => "Music",
                 "Interface/Cats/InfoIcon" => "Info",
                 "Pause" or "icon_pause" => "Pause",
@@ -575,6 +585,18 @@ namespace CatTanks
                 "mascot_ready" => "Ready",
                 _ => null
             };
+        }
+        // Hàng sao bằng icon Star, dùng chung cho độ hiếm mèo, sao pháo, sao quái và sao trang bị.
+        // total > count thì các sao chưa đạt vẽ mờ.
+        void Stars(float x,float y,float size,int count,int total=0)
+        {
+            if(dispatchOnly)return;
+            for(int i=0;i<Mathf.Max(count,total);i++)
+            {
+                Art(x+i*(size+1),y,size,size,"Interface/Cats/CatDetailStar");
+                lastWidget.image.color=i<count?Color.white:new Color(1,1,1,.28f);
+                lastWidget.image.raycastTarget=false;
+            }
         }
         void Panel(float x,float y,float w,float h,float alpha=1)=>Surface(x,y,w,h,new Color(.13f,.18f,.30f,alpha));
         void Art(float x,float y,float w,float h,string key)

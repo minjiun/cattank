@@ -149,7 +149,8 @@ namespace CatTanks
             ResultMvp(306, 406);
             Text(640, 214, 650, won ? "Pháo đài trụ vững dưới trăng!" : "Pháo đài cần tiếp viện…", subtitle, 40);
             ResultStat(0, "Interface/Cats/Sword", N(battle.kills), "quái bị hạ");
-            ResultStat(1, "Interface/Cats/Speed", N(battle.time) + " giây", "thời gian");
+            // Thời gian dùng cùng hình đồng hồ với HUD trong trận.
+            ResultStat(1, BattleIcon("IconClock", "Interface/Cats/Speed"), N(battle.time) + " giây", "thời gian");
             ResultStat(2, "item-beastCage", N(battle.caught.Count), "quái bắt được");
             Surface(640, 362, 650, 180, Color.white, catsFrame: "Roster");
             Text(662, 374, 300, "PHẦN THƯỞNG", small, 26);
@@ -188,11 +189,11 @@ namespace CatTanks
         void Settings()
         {
             PopupFrame(430, 120, 740, 620, "Cài đặt", true);
-            SettingRow(170, "Tên chỉ huy", "cat-0"); NameInput(740, 182, 374, 50);
+            SettingRow(170, "Tên chỉ huy", MascotArt("mascot_commander")); NameInput(740, 182, 374, 50);
             SettingRow(256, "Âm thanh", "UI/music"); if (TogglePill(256, !muted)) ToggleSound();
             SettingRow(342, "Toàn màn hình", "Setting"); if (TogglePill(342, Screen.fullScreen)) Screen.fullScreen = !Screen.fullScreen;
             SettingRow(428, "Giảm chuyển động", "Interface/Cats/Speed"); if (TogglePill(428, reduceMotion)) { reduceMotion = !reduceMotion; PlayerPrefs.SetInt("CatTanks.ReducedMotion", reduceMotion ? 1 : 0); PlayerPrefs.Save(); }
-            if (!inBattle && Button(470, 526, 320, 64, "Thử thách trăng · 6 đợt", normalSpriteKey: "blue") && FeatureGate("classic")) StartBattle(true);
+            if (!inBattle && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue") && FeatureGate("classic")) StartBattle(true);
             // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
             if (inBattle && IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue")) modal = "book";
             if (Button(810, 526, 320, 64, "Xuất hồ sơ JSON")) {profile.Save(); string path = Path.Combine(Application.persistentDataPath, "cattanks-export-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json"); File.WriteAllText(path, JsonConvert.SerializeObject(profile, Formatting.Indented)); Notify("Đã xuất: " + path);}

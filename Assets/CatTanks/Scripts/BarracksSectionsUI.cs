@@ -93,8 +93,8 @@ namespace CatTanks
                 if(pages>1)
                 {
                     Text(1180,660,110,$"{teamCatPage+1}/{pages}",small,30,align:TextAnchor.UpperCenter);
-                    if(Button(1300,652,80,40,"‹",teamCatPage>0,normalSpriteKey:"blue"))teamCatPage--;
-                    if(Button(1390,652,80,40,"›",teamCatPage<pages-1,normalSpriteKey:"blue"))teamCatPage++;
+                    if(IllustratedButton(1300,652,80,40,"‹","UiBack",teamCatPage>0,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue"))teamCatPage--;
+                    if(IllustratedButton(1390,652,80,40,"›","UiNext",teamCatPage<pages-1,content:StudioButtonLayout.Content.Symbol,normalSpriteKey:"blue"))teamCatPage++;
                 }
                 for(int k=0;k<10;k++)
                 {
@@ -290,7 +290,7 @@ namespace CatTanks
             Art(101, 120, 250, 76, "fortress-chassis");
             Text(376, 117, 740, $"PHÁO ĐÀI · HP {N(profile.MaxHp)} · {profile.FloorCount}/5 tầng", subtitle, 39, size: 30);
             Text(376, 164, 740, $"Giáp cấp {profile.hpLevel} · Mở tầng tại cấp chỉ huy 20 / 40 / 60 / 80", small, 38, size: 21);
-            if (IllustratedButton(1130, 122, 372, 71, $"GIA CỐ · {N(hpCost)} xu", "Gear_Sword",
+            if (IllustratedButton(1130, 122, 372, 71, $"GIA CỐ · {N(hpCost)} xu", "Gear",
                 profile.hpLevel < 240, normalSpriteKey: "blue") && Pay(("coins", hpCost)))
             {
                 profile.hpLevel++;
@@ -306,8 +306,7 @@ namespace CatTanks
                 float x = 88 + i % 2 * 183, y = 247 + i / 2 * 119;
                 if (SectionTile(x, y, 174, 111, "Cấp " + item.level, item.id, selectedTurret == i ? "Cyan" : "Tile"))
                     selectedTurret = i;
-                if (item.stars > 0)
-                    Text(x + 8, y + 3, 104, new string('★', item.stars), title, 32, size: 18);
+                Stars(x + 8, y + 6, 16, item.stars);
             }
 
             selectedTurret = Mathf.Clamp(selectedTurret, 0, profile.turrets.Count - 1);
@@ -354,7 +353,7 @@ namespace CatTanks
 
             SectionPanel(1056, 228, 480, 642);
             Text(1082, 245, 434, weapon.name, title, 60, size: 43);
-            Text(1082, 307, 425, new string('★', turret.stars) + new string('☆', 5 - turret.stars), title, 42, size: 31);
+            Stars(1082, 309, 34, turret.stars, 5);
             Text(1082, 354, 425, $"Cấp {turret.level} / {cap}", subtitle, 39, size: 29);
             Text(1082, 401, 425, weapon.description, small, 106, size: 23);
             int coin = Mathf.FloorToInt(60 * Mathf.Pow(turret.level, 1.4f)), dust = Mathf.FloorToInt(30 * Mathf.Pow(turret.level, 1.3f));
@@ -450,7 +449,7 @@ namespace CatTanks
                 if(IllustratedButton(x,y,160,156,db.Monster(p.id).name,p.id,content:StudioButtonLayout.Content.Tile,selected:selectedPet==i))selectedPet=i;
                 Enlarge(17);
                 Text(x+8,y+6,70,"Lv "+p.level,subtitle,30);
-                if(p.stars>0)Text(x+70,y+6,82,new string('★',p.stars),title,30,align:TextAnchor.UpperRight,size:16);
+                Stars(x+152-p.stars*16,y+10,15,p.stars);
             }
             EndScroll();
 
@@ -511,7 +510,7 @@ namespace CatTanks
             Text(713, 510, 174, level.ToString(), title, 67, align: TextAnchor.UpperCenter, size: 54);
 
             SectionPanel(64, 590, 1472, 277);
-            Art(87, 608, 45, 40, "Chest_Gold");
+            Art(87, 606, 45, 45, "Interface/Cats/Tab-nexus");
             Text(145, 610, 810, $"Ô CỘNG HƯỞNG · {profile.NexusSlots}/8 ô mở", subtitle, 44, size: 28);
             for (int i = 0; i < 8; i++)
             {
@@ -562,6 +561,7 @@ namespace CatTanks
         {
             Surface(0, 0, 1600, 92, Color.white, catsFrame: "Header");
             if (IllustratedButton(12, 10, 83, 69, "‹", "UiBack", primary: true, content: StudioButtonLayout.Content.Symbol)) StepBack();
+            GuideButton("back");
             Text(111, 3, 605, PageTitle, title, 77, align: TextAnchor.MiddleLeft, size: 49);
             SectionWallet(751, "coins", "XU");
             SectionWallet(971, "gem", "NGỌC");

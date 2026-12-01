@@ -31,7 +31,7 @@ namespace CatTanks
             new Feature{id="summon",label=SummonTabLabel,icon="item-summonScroll",blurb="Dùng vé để gọi thêm mèo về đội.",page="town",tab="summon"},
             new Feature{id="arena",label="Đấu trường",icon="item-arenaToken",blurb="Thách đấu đội khác để leo hạng.",page="town",tab="arena"},
             new Feature{id="nexus",label="Cộng hưởng",icon="Interface/Cats/Tab-nexus",blurb="Năm mèo neo kéo cấp cho cả đội.",page="barracks",tab="nexus"},
-            new Feature{id="presets",label="Đội lưu",icon="Interface/Cats/Tab-squad",blurb="Lưu sẵn 3 đội hình để đổi nhanh.",page="barracks",tab="presets"},
+            new Feature{id="presets",label="Đội lưu",icon="Interface/Cats/Tab-presets",blurb="Lưu sẵn 3 đội hình để đổi nhanh.",page="barracks",tab="presets"},
             new Feature{id="classic",label="Thử thách trăng",icon="Badge_Crown",blurb="Trụ qua 6 đợt quái với bộ kỹ năng riêng. Vào từ nút Thử thách ở màn chính.",page="march"},
         };
 
