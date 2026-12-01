@@ -19,12 +19,12 @@ namespace CatTanks.Editor
         // Bật: Play trong Editor không chạy hướng dẫn tân thủ (kể cả với hồ sơ mới). Mặc định tắt.
         const string SkipTutorialPath = "CatTanks/Bỏ qua hướng dẫn tân thủ khi Play";
         [MenuItem(SkipTutorialPath)]
-        static void ToggleSkipTutorial() => EditorPrefs.SetBool(CatTanksGame.SkipTutorialPref,
-            !EditorPrefs.GetBool(CatTanksGame.SkipTutorialPref, false));
+        static void ToggleSkipTutorial() => EditorPrefs.SetBool(TutorialGuide.SkipTutorialPref,
+            !EditorPrefs.GetBool(TutorialGuide.SkipTutorialPref, false));
         [MenuItem(SkipTutorialPath, true)]
         static bool ValidateSkipTutorial()
         {
-            Menu.SetChecked(SkipTutorialPath, EditorPrefs.GetBool(CatTanksGame.SkipTutorialPref, false));
+            Menu.SetChecked(SkipTutorialPath, EditorPrefs.GetBool(TutorialGuide.SkipTutorialPref, false));
             return true;
         }
     }

@@ -1,6 +1,6 @@
 // Progression audit: what a real player can afford at each stage vs. what the stage needs.
 // Usage: node progress.js [catalogPath]
-// Mirrors the costs/incomes in Profile.cs, BarracksUI.cs, BarracksSectionsUI.cs (keep in sync by hand).
+// Mirrors the costs/incomes in Profile.cs, BarracksScreens.cs, BarracksScreens.Sections.cs (keep in sync by hand).
 "use strict";
 const { Battle, loadCatalog, skillAI } = require("./battle.js");
 const D = loadCatalog(process.argv[2]);

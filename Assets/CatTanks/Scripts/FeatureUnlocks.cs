@@ -7,12 +7,12 @@ namespace CatTanks
 {
     // Mở dần tính năng theo số ải đã vượt. Mốc nằm ở balance.unlocks trong catalog.json;
     // tính năng không có mốc coi như mở từ đầu.
-    public sealed partial class CatTanksGame
+    public sealed partial class FeatureUnlocks : GamePart
     {
         // Công cụ editor duyệt mọi màn bằng hồ sơ mới nên cần bỏ qua khóa.
         public static bool UnlockAllFeatures;
-        const string UnlockModal = "unlock";
-        sealed class Feature
+        internal const string UnlockModal = "unlock";
+        internal sealed class Feature
         {
             public string id, label, icon, blurb, page, tab, modal;
         }
@@ -94,7 +94,7 @@ namespace CatTanks
             new Feature
             {
                 id = FeatureId.Summon,
-                label = SummonTabLabel,
+                label = TownScreens.SummonTabLabel,
                 icon = "item-summonScroll",
                 blurb = "Dùng vé để gọi thêm mèo về đội.",
                 page = PageId.Town,
@@ -136,26 +136,26 @@ namespace CatTanks
                 page = PageId.March
             },
         };
-        static Feature FeatureInfo(string id) => Features.FirstOrDefault(f => f.id == id);
+        internal static Feature FeatureInfo(string id) => Features.FirstOrDefault(f => f.id == id);
         // Số ải phải vượt để mở; 0 nghĩa là mở từ đầu.
-        int FeatureStage(string id)
+        internal int FeatureStage(string id)
         {
-            var token = (db.balance["unlocks"] as JObject)?[id];
+            var token = (game.db.balance["unlocks"] as JObject)?[id];
             return token == null ? 0 : token.Value<int>();
         }
 
         // Lúc dựng prefab (authoringUi) cũng tắt khóa để không nướng trạng thái khóa vào prefab.
-        bool LocksOff => UnlockAllFeatures || authoringUi;
+        internal bool LocksOff => UnlockAllFeatures || ui.authoringUi;
 
-        bool FeatureOpen(string id) => LocksOff || string.IsNullOrEmpty(id) || profile.highestCleared >= FeatureStage(id);
-        string FeatureLockText(string id) => "Mở sau ải " + FeatureStage(id);
+        internal bool FeatureOpen(string id) => LocksOff || string.IsNullOrEmpty(id) || game.profile.highestCleared >= FeatureStage(id);
+        internal string FeatureLockText(string id) => "Mở sau ải " + FeatureStage(id);
         string FeatureLockToast(string id) => (FeatureInfo(id)?.label ?? "Tính năng") + " mở sau ải " + FeatureStage(id);
         // Dùng ở các nút chạy hành động ngay (không đổi page/tab/modal) nên chốt chặn chung không bắt được.
-        bool FeatureGate(string id)
+        internal bool FeatureGate(string id)
         {
             if (!FeatureOpen(id))
             {
-                Notify(FeatureLockToast(id));
+                game.Notify(FeatureLockToast(id));
                 return false;
             }
 
@@ -163,7 +163,7 @@ namespace CatTanks
             return true;
         }
 
-        static string ModalFeature(string modal) => modal == "book" ? "book" : modal == ChestModal ? "afk" : null;
+        static string ModalFeature(string modal) => modal == "book" ? "book" : modal == PopupScreens.ChestModal ? "afk" : null;
         static string PageFeature(string page, string tab)
         {
             if (page == PageId.Quests)
@@ -180,118 +180,118 @@ namespace CatTanks
         // Hồ sơ chưa có hai danh sách này (save cũ) thì coi mọi tính năng đang mở là đã báo và đã vào,
         // để người chơi cũ không bị dồn popup và chấm đỏ.
         List<string> OpenFeatureIds() => Features.Where(f => FeatureOpen(f.id)).Select(f => f.id).ToList();
-        List<string> SeenFeatures => profile.featuresSeen ??= OpenFeatureIds();
+        internal List<string> SeenFeatures => game.profile.featuresSeen ??= OpenFeatureIds();
 
-        List<string> VisitedFeatures => profile.featuresVisited ??= OpenFeatureIds();
+        List<string> VisitedFeatures => game.profile.featuresVisited ??= OpenFeatureIds();
 
         IEnumerable<Feature> UnseenFeatures() => LocksOff
             ? Enumerable.Empty<Feature>()
             : Features.Where(f => FeatureOpen(f.id) && !SeenFeatures.Contains(f.id));
-        bool FeatureNew(string id) => !LocksOff && !string.IsNullOrEmpty(id) && FeatureOpen(id) && !VisitedFeatures.Contains(id);
+        internal bool FeatureNew(string id) => !LocksOff && !string.IsNullOrEmpty(id) && FeatureOpen(id) && !VisitedFeatures.Contains(id);
         bool AnyFeatureNew(params string[] ids) => ids.Any(FeatureNew);
         void VisitFeature(string id)
         {
             if (LocksOff || string.IsNullOrEmpty(id) || !FeatureOpen(id) || VisitedFeatures.Contains(id))
                 return;
             VisitedFeatures.Add(id);
-            // Lần đầu vào: mèo trợ lý nói một câu cách dùng (Tutorial.cs).
-            if (!TutorialActive && FeatureGuides.ContainsKey(id))
-                featureGuideQueue.Enqueue(id);
+            // Lần đầu vào: mèo trợ lý nói một câu cách dùng (TutorialGuide.cs).
+            if (!tutorial.TutorialActive && TutorialGuide.FeatureGuides.ContainsKey(id))
+                tutorial.featureGuideQueue.Enqueue(id);
         }
 
         // Mọi lối điều hướng đều gán thẳng page/tab/modal, nên chặn một lần ở đầu mỗi lượt vẽ.
-        void GuardNavigation()
+        internal void GuardNavigation()
         {
             if (LocksOff)
                 return;
             // Chốt hai danh sách trước khi trận đầu tiên kịp đổi highestCleared.
             _ = SeenFeatures;
             _ = VisitedFeatures;
-            if (inBattle || titleScreen)
+            if (game.inBattle || titleUi.titleScreen)
                 return;
-            string locked = ModalFeature(modal);
+            string locked = ModalFeature(game.modal);
             if (locked != null && !FeatureOpen(locked))
             {
-                modal = ModalId.None;
-                Notify(FeatureLockToast(locked));
+                game.modal = ModalId.None;
+                game.Notify(FeatureLockToast(locked));
             }
 
-            locked = PageFeature(page, tab);
+            locked = PageFeature(game.page, game.tab);
             if (locked != null && !FeatureOpen(locked))
             {
-                if (page == PageId.Town && tab != TabId.Hub && FeatureOpen(FeatureId.Town))
-                    tab = TabId.Hub;
-                else if (page == PageId.Barracks)
-                    tab = tab == TabId.Presets ? TabId.Squad : TabId.Cats;
+                if (game.page == PageId.Town && game.tab != TabId.Hub && FeatureOpen(FeatureId.Town))
+                    game.tab = TabId.Hub;
+                else if (game.page == PageId.Barracks)
+                    game.tab = game.tab == TabId.Presets ? TabId.Squad : TabId.Cats;
                 else
                 {
-                    page = PageId.March;
-                    tab = TabId.Cats;
+                    game.page = PageId.March;
+                    game.tab = TabId.Cats;
                 }
 
-                scroll = Vector2.zero;
-                Notify(FeatureLockToast(locked));
+                game.scroll = Vector2.zero;
+                game.Notify(FeatureLockToast(locked));
             }
 
-            VisitFeature(ModalFeature(modal));
-            VisitFeature(PageFeature(page, tab));
-            if (page == PageId.Town)
+            VisitFeature(ModalFeature(game.modal));
+            VisitFeature(PageFeature(game.page, game.tab));
+            if (game.page == PageId.Town)
                 VisitFeature("town");
             // Đang hướng dẫn tân thủ thì hoãn popup "Tính năng mới" tới khi hướng dẫn xong.
-            if (modal == ModalId.None && !TutorialActive && UnseenFeatures().Any())
-                modal = UnlockModal;
+            if (game.modal == ModalId.None && !tutorial.TutorialActive && UnseenFeatures().Any())
+                game.modal = UnlockModal;
         }
 
         // ---- Popup "Tính năng mới": hiện khi về màn chính sau trận vừa mở khóa ----
-        void UnlockPopup()
+        internal void UnlockPopup()
         {
             var waiting = UnseenFeatures().ToList();
             if (waiting.Count == 0)
             {
-                modal = ModalId.None;
+                game.modal = ModalId.None;
                 return;
             }
 
             var f = waiting[0];
-            PopupFrame(470, 170, 660, 520, "Tính năng mới", false);
-            Text(500, 232, 600, "Vượt ải " + FeatureStage(f.id) + "  ·  Bạn vừa mở khóa", small, 30, align: TextAnchor.UpperCenter);
-            Surface(690, 276, 220, 190, Color.white, catsFrame: "Tile");
-            Art(725, 296, 150, 150, f.icon);
-            Text(500, 474, 600, f.label, title, 64, align: TextAnchor.MiddleCenter, size: 40);
-            Text(520, 540, 560, f.blurb, label, 56, align: TextAnchor.UpperCenter, size: 22);
-            if (Button(506, 604, 270, 70, waiting.Count > 1 ? "XEM TIẾP" : "ĐỂ SAU", normalSpriteKey: "blue"))
+            ui.PopupFrame(470, 170, 660, 520, "Tính năng mới", false);
+            ui.Text(500, 232, 600, "Vượt ải " + FeatureStage(f.id) + "  ·  Bạn vừa mở khóa", ui.small, 30, align: TextAnchor.UpperCenter);
+            ui.Surface(690, 276, 220, 190, Color.white, catsFrame: "Tile");
+            ui.Art(725, 296, 150, 150, f.icon);
+            ui.Text(500, 474, 600, f.label, ui.title, 64, align: TextAnchor.MiddleCenter, size: 40);
+            ui.Text(520, 540, 560, f.blurb, ui.label, 56, align: TextAnchor.UpperCenter, size: 22);
+            if (ui.Button(506, 604, 270, 70, waiting.Count > 1 ? "XEM TIẾP" : "ĐỂ SAU", normalSpriteKey: "blue"))
             {
                 SeenFeatures.Add(f.id);
-                profile.Save();
-                modal = ModalId.None;
+                game.profile.Save();
+                game.modal = ModalId.None;
             }
 
-            Enlarge(24);
-            if (Button(800, 598, 294, 80, "ĐI NGAY", true, true))
+            ui.Enlarge(24);
+            if (ui.Button(800, 598, 294, 80, "ĐI NGAY", true, true))
             {
                 // Các tính năng còn chờ vẫn có chấm đỏ ở lối vào, nên không bật thêm popup đè lên màn vừa tới.
                 foreach (var other in waiting)
                     SeenFeatures.Add(other.id);
-                profile.Save();
-                page = f.page ?? PageId.March;
-                tab = f.tab ?? TabId.Cats;
-                modal = f.modal ?? ModalId.None;
-                scroll = Vector2.zero;
+                game.profile.Save();
+                game.page = f.page ?? PageId.March;
+                game.tab = f.tab ?? TabId.Cats;
+                game.modal = f.modal ?? ModalId.None;
+                game.scroll = Vector2.zero;
             }
 
-            Enlarge(28);
+            ui.Enlarge(28);
             if (waiting.Count > 1)
-                Text(470,
+                ui.Text(470,
                     700,
                     660,
                     "Còn " + (waiting.Count - 1) + " tính năng mới nữa  ·  tiếp theo: " + waiting[1].label,
-                    small,
+                    ui.small,
                     30,
                     align: TextAnchor.UpperCenter);
         }
 
         // Dòng báo ở màn kết quả, ngay sau trận vừa mở khóa.
-        string UnlockedSummary()
+        internal string UnlockedSummary()
         {
             var names = UnseenFeatures().Select(f => f.label).ToList();
             return names.Count == 0 ? null : "<color=#ffe461>MỞ KHÓA:</color> " + string.Join(", ", names);

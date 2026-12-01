@@ -55,10 +55,15 @@ Chi tiết kết nối và cách dùng trên máy khác: [Documentation/MCP.md](
 |---|---|
 | `Assets/CatTanks/Scripts/Catalog.cs` | Định nghĩa và đọc dữ liệu gốc |
 | `Assets/CatTanks/Scripts/Profile.cs` | Hồ sơ, tài nguyên, tính chỉ số, lưu JSON |
-| `Assets/CatTanks/Scripts/Battle.cs` | Mô phỏng chiến đấu C# |
+| `Assets/CatTanks/Scripts/GameIds.cs` | Hằng số tên chuỗi: vai trò, loại vũ khí, kỹ năng, trang/tab/popup, tài nguyên |
+| `Assets/CatTanks/Scripts/Battle*.cs` | Mô phỏng chiến đấu C#, chia theo việc: `Setup`, `Weapons`, `Enemies`, `Skills`, `Capture`, `Arena`, `Rewards` |
+| `Assets/CatTanks/Scripts/BattleTuning.cs` | Các số cân bằng của trận đấu |
 | `Assets/CatTanks/Scripts/BattleView.cs` | Camera, sprite, phong cảnh và hiệu ứng Unity |
-| `Assets/CatTanks/Scripts/CatTanksGame.cs` | Luồng game, input, HUD và âm thanh |
-| `Assets/CatTanks/Scripts/ManagementUI.cs` | Các màn quản lý |
+| `Assets/CatTanks/Scripts/CatTanksGame.cs` | Vòng đời game, input, âm thanh, vào/ra trận; `RenderPass` chọn màn để vẽ |
+| `Assets/CatTanks/Scripts/GamePart.cs` | Lớp gốc của các phần giao diện bên dưới |
+| `Assets/CatTanks/Scripts/StudioCanvas.cs` | Canvas và các widget dùng chung (nút, chữ, khung, popup) |
+| `Assets/CatTanks/Scripts/HubScreens.cs`, `BarracksScreens*.cs`, `TownScreens*.cs`, `BattleScreens*.cs`, `PopupScreens*.cs`, `TitleScreen.cs` | Từng nhóm màn hình |
+| `Assets/CatTanks/Scripts/TutorialGuide.cs`, `FeatureUnlocks*.cs` | Hướng dẫn tân thủ và mở khóa tính năng |
 | `Assets/CatTanks/Resources/Art` | Ảnh trích nguyên dữ liệu PNG |
 | `Assets/CatTanks/Resources/Data/catalog.json` | Catalog và balance của HTML |
 | `Assets/CatTanks/Editor/ProjectSetup.cs` | Tạo scene, MCP, validation, build |

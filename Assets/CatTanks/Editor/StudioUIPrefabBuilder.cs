@@ -44,7 +44,7 @@ namespace CatTanks.Editor
 
             running = true;
             var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-            game.titleScreen = false;
+            game.titleUi.titleScreen = false;
             var saved = game.profile;
             string savePath = Profile.TestSavePath;
             try
@@ -54,7 +54,7 @@ namespace CatTanks.Editor
                 Directory.CreateDirectory(Root + "/Components");
                 AssetDatabase.Refresh();
                 Profile.TestSavePath = Path.GetFullPath("Logs/ui-prefab-authoring-profile.json");
-                game.BeginUiAuthoring();
+                game.ui.BeginUiAuthoring();
                 for (int phase = 0; phase < 2; phase++)
                 {
                     game.profile = Profile.New(game.db);
@@ -138,8 +138,8 @@ namespace CatTanks.Editor
                         await Show(game);
                     }
 
-                    typeof(CatTanksGame).GetMethod("Pick",
-                        Private).Invoke(game,
+                    typeof(PopupScreens).GetMethod("Pick",
+                        Private).Invoke(game.popupUi,
                         new object[] { "Chọn đồng đội", game.db.cats.Select(c => c.name).Concat(new[] { "Để trống vị trí" }), new Action<int>(i =>
                     {
                     }), null });
@@ -165,7 +165,7 @@ namespace CatTanks.Editor
                 game.tab = TabId.Cats;
                 game.modal = ModalId.None;
                 await Show(game);
-                Export(game.CanvasRoot);
+                Export(game.ui.CanvasRoot);
                 SessionState.SetBool("CatTanks.InstallCanvas", true);
                 Debug.Log("CANVAS_PREFABS_EXPORTED: screens, individual popups and component prefabs");
             }
@@ -187,7 +187,7 @@ namespace CatTanks.Editor
 
         static async Task Show(CatTanksGame game)
         {
-            game.RefreshCanvas();
+            game.ui.RefreshCanvas();
             Canvas.ForceUpdateCanvases();
             await Task.Delay(35);
         }

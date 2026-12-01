@@ -68,13 +68,13 @@ namespace CatTanks.Editor
 
         static void Draw(CatTanksGame game)
         {
-            game.RefreshCanvas();
+            game.ui.RefreshCanvas();
             Canvas.ForceUpdateCanvases();
         }
 
         static GameObject Hit(CatTanksGame game, Vector2 point)
         {
-            var viewport = game.CanvasRoot.viewport;
+            var viewport = game.ui.CanvasRoot.viewport;
             var position = RectTransformUtility.WorldToScreenPoint(null,
                 viewport.TransformPoint(new Vector3(viewport.rect.xMin + point.x, viewport.rect.yMax - point.y, 0)));
             var hits = new List<RaycastResult>();
@@ -98,16 +98,16 @@ namespace CatTanks.Editor
         {
             if (!EditorApplication.isPlaying || !game || game.inBattle || Profile.TestSavePath == null)
                 throw new InvalidOperationException("An isolated live hub is required.");
-            var start = typeof(CatTanksGame).GetField("titleStart", BindingFlags.Instance | BindingFlags.NonPublic);
-            bool savedTitle = game.titleScreen;
-            float savedStart = (float)start.GetValue(game);
+            var start = typeof(TitleScreen).GetField("titleStart", BindingFlags.Instance | BindingFlags.NonPublic);
+            bool savedTitle = game.titleUi.titleScreen;
+            float savedStart = (float)start.GetValue(game.titleUi);
             try
             {
-                game.titleScreen = true;
-                start.SetValue(game, Time.unscaledTime);
+                game.titleUi.titleScreen = true;
+                start.SetValue(game.titleUi, Time.unscaledTime);
                 Draw(game);
                 Tap(game, new Vector2(800, 706), "title", checks);
-                Check(game.titleScreen, "Loading cannot be skipped by an early tap", checks);
+                Check(game.titleUi.titleScreen, "Loading cannot be skipped by an early tap", checks);
                 await Task.Delay(1800);
                 Draw(game);
                 foreach (var point in new[]
@@ -126,15 +126,15 @@ namespace CatTanks.Editor
                 }
 
                 Tap(game, new Vector2(800, 706), "title", checks);
-                Check(!game.titleScreen
-                    && !game.CanvasRoot.Find("title").gameObject.activeInHierarchy, "Visible start prompt dismisses the title", checks);
-                Check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.IsActive()
+                Check(!game.titleUi.titleScreen
+                    && !game.ui.CanvasRoot.Find("title").gameObject.activeInHierarchy, "Visible start prompt dismisses the title", checks);
+                Check(game.ui.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.IsActive()
                     && b.interactable), "Home controls are enabled", checks);
             }
             finally
             {
-                game.titleScreen = savedTitle;
-                start.SetValue(game, savedStart);
+                game.titleUi.titleScreen = savedTitle;
+                start.SetValue(game.titleUi, savedStart);
                 Draw(game);
             }
         }
@@ -147,7 +147,7 @@ namespace CatTanks.Editor
             {
                 await Task.Delay(250);
                 var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-                Check(game && game.profile != null && game.CanvasRoot, "Main boots using the tracked Canvas", checks);
+                Check(game && game.profile != null && game.ui.CanvasRoot, "Main boots using the tracked Canvas", checks);
                 Check(Profile.TestSavePath != null
                     && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar,
                         StringComparison.OrdinalIgnoreCase),
@@ -156,10 +156,10 @@ namespace CatTanks.Editor
                 Check(!PreviewIsolation.IsActive, "Main is not a preview scene", checks);
                 Check(EditorApplication.isPlaying, "Stale launcher state does not cancel manual Play", checks);
                 await ValidateTitle(game, checks);
-                game.titleScreen = true;
+                game.titleUi.titleScreen = true;
                 Draw(game);
                 Tap(game, new Vector2(800, 706), "title", checks);
-                Check(!game.titleScreen, "Start button remains usable when title is shown again", checks);
+                Check(!game.titleUi.titleScreen, "Start button remains usable when title is shown again", checks);
                 game.modal = ModalId.Settings;
                 Draw(game);
                 await Task.Delay(100);
@@ -180,13 +180,13 @@ namespace CatTanks.Editor
                 Tap(game, new Vector2(1130, 688), "prebattle", checks);
                 Check(game.inBattle
                     && game.battle.state == BattleState.Playing
-                    && !game.titleScreen, "Preparation deploy enters live combat", checks);
+                    && !game.titleUi.titleScreen, "Preparation deploy enters live combat", checks);
                 float clock = game.battle.time;
                 await Task.Delay(350);
-                Check(game.battle.time > clock && game.UiReady, "Combat advances and HUD remains ready", checks);
+                Check(game.battle.time > clock && game.ui.UiReady, "Combat advances and HUD remains ready", checks);
                 typeof(CatTanksGame).GetMethod("Hub", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(game, null);
                 Draw(game);
-                Check(!game.inBattle && !game.titleScreen, "Returning from combat stays in the hub", checks);
+                Check(!game.inBattle && !game.titleUi.titleScreen, "Returning from combat stays in the hub", checks);
                 Check(Errors.Count == 0, "No runtime errors while starting and leaving combat", checks);
                 SessionState.SetString(Result,
                     JsonConvert.SerializeObject(new { verdict = "PASS", unity = Application.unityVersion, passed = checks.Count, checks, errors = Errors },

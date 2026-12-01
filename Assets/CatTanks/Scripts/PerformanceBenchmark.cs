@@ -159,7 +159,7 @@ namespace CatTanks
             collecting = false;
             yield return new WaitForSecondsRealtime(warmup);
             samples.Clear();
-            widgetsBefore = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
+            widgetsBefore = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
             previous = started = Time.realtimeSinceStartupAsDouble;
             GamePerformance.Reset();
             collecting = true;
@@ -174,7 +174,7 @@ namespace CatTanks
             var cpu = samples.Where(s => s.cpu > 0 && s.cpu < 1000).Select(s => s.cpu).ToArray();
             var gpu = samples.Where(s => s.gpu > 0 && s.gpu < 1000).Select(s => s.gpu).ToArray();
             results.Add(new { name = name + "_hitches", over16ms = samples.Count(s => s.frame > 16.67), over33ms = samples.Count(s => s.frame > 33.33), over50ms = samples.Count(s => s.frame > 50), maxFrameMs = samples.Max(s => s.frame), gcCollections = samples.Sum(s => s.gc), canvasBuildAvailable = canvasBuild.Valid, canvasRenderAvailable = canvasRender.Valid, canvasBuildMaxMs = samples.Max(s => s.canvas), canvasRenderMaxMs = samples.Max(s => s.willRender), slowest = samples.OrderByDescending(s => s.frame).Take(30).ToArray() });
-            results.Add(new { name, frames = samples.Count, elapsed, fps = samples.Count / elapsed, frameMs = samples.Average(s => s.frame), p50Ms = Percent(.5), p95Ms = Percent(.95), p99Ms = Percent(.99), over10ms = samples.Count(s => s.frame > 10), updateMs = samples.Average(s => s.update), simulationMs = samples.Average(s => s.simulation), worldMs = samples.Average(s => s.world), uiMs = samples.Average(s => s.ui), uiMaxMs = samples.Max(s => s.ui), cpuFrameMs = cpu.DefaultIfEmpty(0).Average(), gpuFrameMs = gpu.DefaultIfEmpty(0).Average(), cpuTimingSamples = cpu.Length, gpuTimingSamples = gpu.Length, gcBytesPerFrame = samples.Average(s => (double)s.allocated), drawCalls = samples.Average(s => (double)s.draws), batches = samples.Average(s => (double)s.batches), widgetsBefore, widgetsAfter = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length, enemies = game.battle.enemies.Count, projectiles = game.battle.bullets.Count, effects = game.battle.effects.Count, vfxActive = game.view.combatVfx.ActiveCount });
+            results.Add(new { name, frames = samples.Count, elapsed, fps = samples.Count / elapsed, frameMs = samples.Average(s => s.frame), p50Ms = Percent(.5), p95Ms = Percent(.95), p99Ms = Percent(.99), over10ms = samples.Count(s => s.frame > 10), updateMs = samples.Average(s => s.update), simulationMs = samples.Average(s => s.simulation), worldMs = samples.Average(s => s.world), uiMs = samples.Average(s => s.ui), uiMaxMs = samples.Max(s => s.ui), cpuFrameMs = cpu.DefaultIfEmpty(0).Average(), gpuFrameMs = gpu.DefaultIfEmpty(0).Average(), cpuTimingSamples = cpu.Length, gpuTimingSamples = gpu.Length, gcBytesPerFrame = samples.Average(s => (double)s.allocated), drawCalls = samples.Average(s => (double)s.draws), batches = samples.Average(s => (double)s.batches), widgetsBefore, widgetsAfter = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length, enemies = game.battle.enemies.Count, projectiles = game.battle.bullets.Count, effects = game.battle.effects.Count, vfxActive = game.view.combatVfx.ActiveCount });
         }
 
         void LateUpdate()

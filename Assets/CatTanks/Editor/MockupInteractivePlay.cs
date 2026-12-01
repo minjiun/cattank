@@ -69,8 +69,8 @@ namespace CatTanks.Editor
                 game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
                 ready = game
                     && game.profile != null
-                    && game.CanvasRoot
-                    && game.CanvasRoot.mockupKit
+                    && game.ui.CanvasRoot
+                    && game.ui.CanvasRoot.mockupKit
                     && Profile.TestSavePath == SessionState.GetString(TestPath, "");
                 if (ready)
                     break;

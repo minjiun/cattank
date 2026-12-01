@@ -7,7 +7,7 @@
 // After changing rewards, check the pace with journey.js (a simulated player), not only with the table below.
 // Method: every stage is tuned in the battle.js sim so that a team at the target level for that stage
 // wins with a set share of fortress HP left; first-clear rewards are then sized from what it costs to
-// reach the next stages' target level. Costs mirror Profile.cs / BarracksUI.cs / BarracksSectionsUI.cs.
+// reach the next stages' target level. Costs mirror Profile.cs / BarracksScreens.cs / BarracksScreens.Sections.cs.
 "use strict";
 const fs = require("fs"), path = require("path");
 const { Battle, loadCatalog, catStats, skillAI } = require("./battle.js");

@@ -69,7 +69,7 @@ namespace CatTanks.Editor
             {
                 await Task.Delay(150);
                 var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-                game.titleScreen = false;
+                game.titleUi.titleScreen = false;
                 Check(game && game.profile != null, "Live game boots with a profile");
                 Check(Profile.TestSavePath != null
                     && Path.GetFullPath(Profile.TestSavePath).StartsWith(Path.GetFullPath("Logs") + Path.DirectorySeparatorChar,
@@ -77,12 +77,12 @@ namespace CatTanks.Editor
                         "Profile redirection happened before game Awake");
                 Check(!PreviewIsolation.IsActive, "Live UI does not activate preview isolation");
                 await Show(game);
-                Check(game.CanvasRoot.mockupKit && game.CanvasRoot.theme, "Mockup Kit is the active game Canvas/theme");
-                Check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
+                Check(game.ui.CanvasRoot.mockupKit && game.ui.CanvasRoot.theme, "Mockup Kit is the active game Canvas/theme");
+                Check(game.ui.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
                     && v.key != "map"
                     && v.key != "afk"
                     && v.key != "title") == 6, "Six independent popup prefab instances are loaded");
-                Check(game.CanvasRoot.GetComponentsInChildren<Image>(true).Where(i => i.sprite).All(i => !AssetDatabase.GetAssetPath(i.sprite).Contains("Layer Lab")),
+                Check(game.ui.CanvasRoot.GetComponentsInChildren<Image>(true).Where(i => i.sprite).All(i => !AssetDatabase.GetAssetPath(i.sprite).Contains("Layer Lab")),
                     "Live Canvas uses Mockup Kit assets");
                 string smoke = "Logs/ui-smoke-validation.json";
                 if (File.Exists(smoke))
@@ -117,7 +117,7 @@ namespace CatTanks.Editor
                 // Bản đồ chương: mỗi chương 5 ải nối thành đường đi; chọn nút ải rồi bấm CHỌN ẢI NÀY.
                 game.modal = ModalId.Map;
                 await Show(game);
-                var stageCards = game.CanvasRoot.GetComponentsInChildren<StudioButtonLayout>().Where(l => l.content == StudioButtonLayout.Content.Stage).ToArray();
+                var stageCards = game.ui.CanvasRoot.GetComponentsInChildren<StudioButtonLayout>().Where(l => l.content == StudioButtonLayout.Content.Stage).ToArray();
                 Check(stageCards.Length == 5
                     && stageCards.All(l => l.icon.sprite && !l.icon.raycastTarget), "Chapter map shows five stage nodes with artwork");
                 game.profile.highestCleared = 0;
@@ -217,19 +217,19 @@ namespace CatTanks.Editor
                 Check(game.profile.squad[0] == "", "Preset button restores the saved loadout");
                 game.modal = ModalId.Settings;
                 await Show(game);
-                var input = game.CanvasRoot.GetComponentsInChildren<InputField>().First();
+                var input = game.ui.CanvasRoot.GetComponentsInChildren<InputField>().First();
                 input.SetTextWithoutNotify("Mockup UI test");
                 input.onEndEdit.Invoke("Mockup UI test");
                 Check(game.profile.name == "Mockup UI test"
                     && Profile.Load(game.db).name == "Mockup UI test", "Name input persists to the isolated test profile");
                 await Page(game, PageId.March);
                 string stageArt = $"stage-{game.db.stages[game.profile.selected - 1].Art:00}";
-                Check(game.CanvasRoot.GetComponentsInChildren<Image>().Any(i => i.sprite
+                Check(game.ui.CanvasRoot.GetComponentsInChildren<Image>().Any(i => i.sprite
                     && i.sprite.name == stageArt), "March shows the selected stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
                 Check(game.modal == ModalId.Prebattle, "Deploy action opens the prebattle prefab");
-                Check(game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174"
+                Check(game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174"
                     && b.GetComponent<Image>().sprite?.name == stageArt), "Prebattle uses the same stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
@@ -354,8 +354,8 @@ namespace CatTanks.Editor
 
         static void Capture(CatTanksGame game, string key)
         {
-            Check(ButtonAlignmentAudit.Validate(game.CanvasRoot) > 0, key + " button content is centered, contained and fitted");
-            var canvas = game.CanvasRoot.GetComponent<Canvas>();
+            Check(ButtonAlignmentAudit.Validate(game.ui.CanvasRoot) > 0, key + " button content is centered, contained and fitted");
+            var canvas = game.ui.CanvasRoot.GetComponent<Canvas>();
             var active = RenderTexture.active;
             var cameraObject = new GameObject("Live UI Capture Camera");
             var camera = cameraObject.AddComponent<Camera>();
@@ -367,7 +367,7 @@ namespace CatTanks.Editor
             var rootScale = root.localScale;
             var rootSize = root.sizeDelta;
             var rootPivot = root.pivot;
-            var viewport = game.CanvasRoot.viewport;
+            var viewport = game.ui.CanvasRoot.viewport;
             var scale = viewport.localScale;
             var position = viewport.anchoredPosition;
             var target = new RenderTexture(1600, 900, 24);
@@ -427,13 +427,13 @@ namespace CatTanks.Editor
 
         static async Task Show(CatTanksGame game)
         {
-            game.RefreshCanvas();
+            game.ui.RefreshCanvas();
             Canvas.ForceUpdateCanvases();
             await Task.Delay(90);
         }
 
-        static Text[] Texts(CatTanksGame game) => game.CanvasRoot.GetComponentsInChildren<Text>();
-        static Button[] Buttons(CatTanksGame game) => game.CanvasRoot.GetComponentsInChildren<Button>();
+        static Text[] Texts(CatTanksGame game) => game.ui.CanvasRoot.GetComponentsInChildren<Text>();
+        static Button[] Buttons(CatTanksGame game) => game.ui.CanvasRoot.GetComponentsInChildren<Button>();
         static string Label(Button b)
         {
             var text = b.GetComponentInChildren<Text>();
@@ -450,7 +450,7 @@ namespace CatTanks.Editor
 
         static void ClickBinding(CatTanksGame game, string id, bool enabled = true)
         {
-            var binding = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().First(b => b.id == id);
+            var binding = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().First(b => b.id == id);
             var button = binding.GetComponent<Button>();
             Check(button && button.interactable == enabled, "Button eligibility: " + id);
             button.onClick.Invoke();

@@ -22,13 +22,13 @@ namespace CatTanks.Editor
                 return;
             running = true;
             var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-            game.titleScreen = false;
+            game.titleUi.titleScreen = false;
             var saved = game.profile;
             string savedPath = Profile.TestSavePath;
             try
             {
                 Profile.TestSavePath = Path.GetFullPath("Logs/ui-gallery-profile.json");
-                CatTanksGame.UnlockAllFeatures = true;
+                FeatureUnlocks.UnlockAllFeatures = true;
                 game.profile = JsonConvert.DeserializeObject<Profile>(JsonConvert.SerializeObject(saved));
                 Directory.CreateDirectory("Captures/StudioUI");
                 string[] pages =
@@ -104,7 +104,7 @@ namespace CatTanks.Editor
             {
                 if (game.inBattle)
                     typeof(CatTanksGame).GetMethod("Hub", Private).Invoke(game, null);
-                CatTanksGame.UnlockAllFeatures = false;
+                FeatureUnlocks.UnlockAllFeatures = false;
                 game.profile = saved;
                 Profile.TestSavePath = savedPath;
                 game.page = PageId.March;
@@ -137,7 +137,7 @@ namespace CatTanks.Editor
 
             running = true;
             var game = UnityEngine.Object.FindObjectOfType<CatTanksGame>();
-            game.titleScreen = false;
+            game.titleUi.titleScreen = false;
             var savedProfile = game.profile;
             string savedPath = Profile.TestSavePath;
             var checks = new List<string>();
@@ -150,19 +150,19 @@ namespace CatTanks.Editor
             try
             {
                 Profile.TestSavePath = Path.GetFullPath("Logs/ui-smoke-profile.json");
-                CatTanksGame.UnlockAllFeatures = true;
+                FeatureUnlocks.UnlockAllFeatures = true;
                 game.profile = Profile.New(game.db);
                 game.page = PageId.March;
                 game.tab = TabId.Cats;
                 game.modal = ModalId.None;
                 await Show(game);
-                check(game.UiReady, "Game theme and native Canvas loaded");
+                check(game.ui.UiReady, "Game theme and native Canvas loaded");
                 if (!game.inBattle)
                     await PlayModeReadiness.ValidateTitle(game, checks);
-                check(!(bool)typeof(CatTanksGame).GetField("authoringUi", Private).GetValue(game)
-                    && game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Any(b => b.authored),
+                check(!(bool)typeof(StudioCanvas).GetField("authoringUi", Private).GetValue(game.ui)
+                    && game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Any(b => b.authored),
                         "Runtime uses the authored Canvas and widget templates");
-                check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
+                check(game.ui.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup"
                     && v.key != "map"
                     && v.key != "afk"
                     && v.key != "title") == 6, "Six separate popup prefab instances are present");
@@ -170,16 +170,16 @@ namespace CatTanks.Editor
                 game.tab = TabId.Cats;
                 await Show(game);
                 // Danh sách mèo dùng view tạo lúc chạy (toạ độ theo code) thay cho prefab tab MÈO cũ.
-                check(game.CanvasRoot.GetComponentsInChildren<Text>().Any(t => t.text == "Những người giữ pháo đài"),
+                check(game.ui.CanvasRoot.GetComponentsInChildren<Text>().Any(t => t.text == "Những người giữ pháo đài"),
                     "Barracks opens on the cat roster");
                 game.tab = TabId.Cat;
                 await Show(game);
-                check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "NÂNG CẤP"),
+                check(game.ui.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "NÂNG CẤP"),
                     "Cat detail page renders the level-up button");
                 game.tab = TabId.Cats;
                 await Show(game);
-                check(game.CanvasRoot.GetComponent<Canvas>() != null, "Native Canvas present");
-                var activeTheme = game.CanvasRoot.theme ? game.CanvasRoot.theme : Resources.Load<StudioUITheme>("StudioUITheme");
+                check(game.ui.CanvasRoot.GetComponent<Canvas>() != null, "Native Canvas present");
+                var activeTheme = game.ui.CanvasRoot.theme ? game.ui.CanvasRoot.theme : Resources.Load<StudioUITheme>("StudioUITheme");
                 check(activeTheme.assets.All(a => a.sprite), "All active theme references resolve");
                 Click("Doanh trại");
                 await Show(game);
@@ -254,7 +254,7 @@ namespace CatTanks.Editor
                 }
 
                 // Hồ sơ mới: lối vào còn khóa phải bị trả về màn hợp lệ.
-                CatTanksGame.UnlockAllFeatures = false;
+                FeatureUnlocks.UnlockAllFeatures = false;
                 int clearedBefore = game.profile.highestCleared;
                 game.profile.highestCleared = 0;
                 game.page = PageId.Town;
@@ -269,7 +269,7 @@ namespace CatTanks.Editor
                 await Show(game);
                 check(game.modal == ModalId.None, "Locked encyclopedia does not open");
                 game.profile.highestCleared = clearedBefore;
-                CatTanksGame.UnlockAllFeatures = true;
+                FeatureUnlocks.UnlockAllFeatures = true;
                 game.page = PageId.March;
                 game.tab = TabId.Cats;
                 await Show(game);
@@ -291,10 +291,10 @@ namespace CatTanks.Editor
                 game.modal = ModalId.None;
                 game.page = PageId.March;
                 await Show(game);
-                int before = game.CanvasRoot.GetComponentsInChildren<RectTransform>(true).Length;
+                int before = game.ui.CanvasRoot.GetComponentsInChildren<RectTransform>(true).Length;
                 for (int i = 0; i < 5; i++)
                     await Show(game);
-                check(game.CanvasRoot.GetComponentsInChildren<RectTransform>(true).Length == before, "Repeated refresh reuses authored widgets");
+                check(game.ui.CanvasRoot.GetComponentsInChildren<RectTransform>(true).Length == before, "Repeated refresh reuses authored widgets");
                 game.StartBattle();
                 await Show(game);
                 check(game.inBattle && ActiveButtons().Any(b => b.GetComponentInChildren<Text>().text.Contains("Lồng thú")), "Battle HUD renders");
@@ -322,7 +322,7 @@ namespace CatTanks.Editor
             {
                 if (game.inBattle)
                     typeof(CatTanksGame).GetMethod("Hub", Private).Invoke(game, null);
-                CatTanksGame.UnlockAllFeatures = false;
+                FeatureUnlocks.UnlockAllFeatures = false;
                 game.profile = savedProfile;
                 Profile.TestSavePath = savedPath;
                 game.page = PageId.March;
@@ -347,7 +347,7 @@ namespace CatTanks.Editor
 
         static async Task Show(CatTanksGame game)
         {
-            typeof(CatTanksGame).GetMethod("RefreshUi", Private).Invoke(game, null);
+            typeof(StudioCanvas).GetMethod("RefreshUi", Private).Invoke(game.ui, null);
             Canvas.ForceUpdateCanvases();
             await Task.Delay(90);
         }

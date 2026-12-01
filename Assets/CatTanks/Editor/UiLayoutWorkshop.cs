@@ -381,7 +381,7 @@ namespace CatTanks.Editor
             if (!this || !EditorApplication.isPlaying)
                 return;
             var game = FindObjectOfType<CatTanksGame>();
-            if (!game || !game.CanvasRoot || !Camera.main)
+            if (!game || !game.ui.CanvasRoot || !Camera.main)
             {
                 message = "Đợi game mở xong rồi chụp lại.";
                 Repaint();
@@ -390,8 +390,8 @@ namespace CatTanks.Editor
 
             try
             {
-                game.RefreshCanvas();
-                Capture(game.CanvasRoot, Camera.main);
+                game.ui.RefreshCanvas();
+                Capture(game.ui.CanvasRoot, Camera.main);
                 message = "";
             }
             catch (Exception error)

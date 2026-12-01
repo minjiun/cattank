@@ -57,13 +57,13 @@ namespace CatTanks.Editor
                 for (int slot = 0; slot < 64; slot++)
                     battle.effects.Add(new BattleEffect { kind = FxKind.Text, position = new Vector2(600 + slot * 8 + frame * .1f,
                         300 + frame * .3f), life = .4f, maxLife = 1, text = (frame + slot).ToString(), color = Color.white });
-                game.RefreshCanvas();
+                game.ui.RefreshCanvas();
                 if (frame == 20)
-                    warmed = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
+                    warmed = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
             }
 
-            final = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
-            int pooled = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Count(b => b.id.StartsWith("text:floating:"));
+            final = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;
+            int pooled = game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Count(b => b.id.StartsWith("text:floating:"));
             if (final != warmed || pooled != 64)
                 throw new Exception("Damage text pool grew with movement: " + warmed + " -> " + final + ", pooled=" + pooled);
             battle.effects.Clear();

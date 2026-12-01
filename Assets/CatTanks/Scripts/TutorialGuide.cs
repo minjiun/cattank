@@ -12,14 +12,14 @@ namespace CatTanks
     //  • Về sau: lần đầu vào một tính năng vừa mở, mèo trợ lý nói một câu cách dùng (FeatureGuides).
     // Nguyên tắc an toàn: bước nào không thấy nút mục tiêu hoặc màn hình không đúng chỗ thì KHÔNG khóa thao tác,
     // và luôn có nút BỎ QUA.
-    public sealed partial class CatTanksGame
+    public sealed partial class TutorialGuide : GamePart
     {
         // Công cụ editor và lượt kiểm thử tự động (hồ sơ riêng) không chạy hướng dẫn.
         public static bool TutorialOff;
         public const string SkipTutorialPref = "CatTanks.SkipTutorial";
-        const string TutorialView = "tutorial";
+        internal const string TutorialView = "tutorial";
         // Thứ tự là thứ tự diễn ra; số lưu trong hồ sơ (profile.tutorialStep).
-        enum Guide
+        internal enum Guide
         {
             Welcome,
             Deploy,
@@ -40,7 +40,7 @@ namespace CatTanks
             Done
         }
 
-        static readonly Dictionary<string, string> FeatureGuides = new Dictionary<string, string>
+        internal static readonly Dictionary<string, string> FeatureGuides = new Dictionary<string, string>
         {
             {
                 "monsters",
@@ -87,54 +87,56 @@ namespace CatTanks
                 "Lưu đội hình đang dùng vào một trong 3 ô để đổi nhanh trước mỗi trận."
             },
         };
-        readonly Dictionary<string, RectTransform> guideTargets = new Dictionary<string, RectTransform>();
+        internal readonly Dictionary<string, RectTransform> guideTargets = new Dictionary<string, RectTransform>();
         Guide? shownStep;
         int guidePage, guideLevelSum = -1;
         bool guideBattleSeen, guideShowing, guideHold;
         float guideSkipArmed = -10;
         string guideSkill;
         float guideResumeAt;
-        readonly Queue<string> featureGuideQueue = new Queue<string>();
+        internal readonly Queue<string> featureGuideQueue = new Queue<string>();
         RectTransform guideArrow;
         Vector2 guideArrowBase;
         float guideArrowDir;
-        bool GuidanceOff => TutorialOff || LocksOff || Profile.TestSavePath != null;
+        bool GuidanceOff => TutorialOff || unlocks.LocksOff || Profile.TestSavePath != null;
 
         // Save cũ (đã vượt ải mà chưa từng có bước hướng dẫn) coi như đã xong.
-        bool TutorialActive => !GuidanceOff && !profile.tutorialDone && !(profile.tutorialStep == 0 && profile.highestCleared > 0);
+        internal bool TutorialActive => !GuidanceOff
+            && !game.profile.tutorialDone
+            && !(game.profile.tutorialStep == 0 && game.profile.highestCleared > 0);
 
         Guide Step
         {
-            get => (Guide)profile.tutorialStep;
+            get => (Guide)game.profile.tutorialStep;
             set
             {
-                if (profile.tutorialStep != (int)value)
+                if (game.profile.tutorialStep != (int)value)
                 {
-                    profile.tutorialStep = (int)value;
+                    game.profile.tutorialStep = (int)value;
                     guidePage = 0;
                 }
             }
         }
 
         // Đang có lớp hướng dẫn che màn hình: khóa phím tắt (Esc, B, P, Space).
-        bool TutorialBlocksKeys => guideShowing;
+        internal bool TutorialBlocksKeys => guideShowing;
 
         // Trận đứng yên trong lúc mèo trợ lý giải thích.
-        bool TutorialHoldsBattle => guideShowing && guideHold;
+        internal bool TutorialHoldsBattle => guideShowing && guideHold;
 
         // ---- Đánh dấu nút / vùng mục tiêu: gọi ngay sau khi vẽ, lấy đúng khung thật trên màn hình ----
-        void GuideButton(string key, bool keepFirst = false)
+        internal void GuideButton(string key, bool keepFirst = false)
         {
-            if (dispatchOnly || lastButton == null || (keepFirst && guideTargets.ContainsKey(key)))
+            if (ui.dispatchOnly || ui.lastButton == null || (keepFirst && guideTargets.ContainsKey(key)))
                 return;
-            guideTargets[key] = lastButton.rect;
+            guideTargets[key] = ui.lastButton.rect;
         }
 
-        void GuideWidget(string key)
+        internal void GuideWidget(string key)
         {
-            if (dispatchOnly || lastWidget == null)
+            if (ui.dispatchOnly || ui.lastWidget == null)
                 return;
-            guideTargets[key] = lastWidget.rect;
+            guideTargets[key] = ui.lastWidget.rect;
         }
 
         // Khung của một widget theo toạ độ 1600×900 (gốc trên trái), tính cả view bị thu phóng và layout của prefab.
@@ -142,7 +144,7 @@ namespace CatTanks
         {
             var corners = new Vector3[4];
             rt.GetWorldCorners(corners);
-            Vector3 a = uiRoot.InverseTransformPoint(corners[0]), b = uiRoot.InverseTransformPoint(corners[2]);
+            Vector3 a = ui.uiRoot.InverseTransformPoint(corners[0]), b = ui.uiRoot.InverseTransformPoint(corners[2]);
             return new Rect(a.x + 800, 450 - b.y, b.x - a.x, b.y - a.y);
         }
 
@@ -157,45 +159,45 @@ namespace CatTanks
 
         void EndTutorial(string message = null)
         {
-            profile.tutorialDone = true;
-            profile.tutorialStep = (int)Guide.Done;
+            game.profile.tutorialDone = true;
+            game.profile.tutorialStep = (int)Guide.Done;
             guideShowing = false;
             // Rương AFK đã được giới thiệu trong hướng dẫn, không báo lại bằng popup.
-            if (FeatureOpen(FeatureId.Afk) && !SeenFeatures.Contains("afk"))
-                SeenFeatures.Add("afk");
-            profile.Save();
+            if (unlocks.FeatureOpen(FeatureId.Afk) && !unlocks.SeenFeatures.Contains("afk"))
+                unlocks.SeenFeatures.Add("afk");
+            game.profile.Save();
             if (message != null)
-                Notify(message);
+                game.Notify(message);
         }
 
         // ---- Chuyển bước theo trạng thái game (không dựa vào việc bấm trúng nút nào) ----
-        void TutorialTick()
+        internal void TutorialTick()
         {
-            if (!TutorialActive || titleScreen)
+            if (!TutorialActive || titleUi.titleScreen)
                 return;
             // Số bước lạ (hồ sơ hỏng hoặc từ bản khác): kết thúc luôn để không treo popup mở khóa.
-            if (profile.tutorialStep < 0 || profile.tutorialStep > (int)Guide.Done)
+            if (game.profile.tutorialStep < 0 || game.profile.tutorialStep > (int)Guide.Done)
             {
                 EndTutorial();
                 return;
             }
 
-            bool hub = !inBattle;
+            bool hub = !game.inBattle;
             for (int guard = 0; guard < 8; guard++)
             {
                 Guide before = Step;
                 switch (before)
                 {
                     case Guide.Welcome:
-                        if (inBattle)
+                        if (game.inBattle)
                             Step = Guide.BattleFort;
                         break;
                     case Guide.Deploy:
                     case Guide.Prebattle:
-                        if (inBattle)
+                        if (game.inBattle)
                             Step = Guide.BattleFort;
                         else
-                            Step = modal == ModalId.Prebattle ? Guide.Prebattle : Guide.Deploy;
+                            Step = game.modal == ModalId.Prebattle ? Guide.Prebattle : Guide.Deploy;
                         break;
                     case Guide.BattleFort:
                     case Guide.BattleWait:
@@ -209,7 +211,7 @@ namespace CatTanks
                         }
 
                         guideBattleSeen = true;
-                        if (resolved)
+                        if (game.resolved)
                         {
                             Step = Guide.ResultHome;
                             break;
@@ -218,22 +220,22 @@ namespace CatTanks
                         if (before == Guide.BattleWait)
                         {
                             // Chờ tới lúc có quái trên sân và đủ năng lượng cho một kỹ năng rồi mới dạy bấm.
-                            var ready = battle.skills.Where(s => battle.Cooldown(s.id) <= 0 && battle.energy >= s.cost).ToList();
-                            if (battle.time >= 4 && ready.Count > 0 && battle.enemies.Any(e => !e.dead))
+                            var ready = game.battle.skills.Where(s => game.battle.Cooldown(s.id) <= 0 && game.battle.energy >= s.cost).ToList();
+                            if (game.battle.time >= 4 && ready.Count > 0 && game.battle.enemies.Any(e => !e.dead))
                             {
                                 guideSkill = (ready.FirstOrDefault(s => s.id == "barrage") ?? ready[0]).id;
                                 Step = Guide.BattleSkill;
                             }
-                            else if (battle.time >= 25)
+                            else if (game.battle.time >= 25)
                             {
                                 guideResumeAt = 0;
                                 Step = Guide.BattleTarget;
                             }
                         }
                         // Tung chiêu xong cho trận chạy tiếp vài giây để thấy hiệu quả rồi mới nói câu kế.
-                        else if (before == Guide.BattleSkill && (guideSkill == null || battle.Cooldown(guideSkill) > 0))
+                        else if (before == Guide.BattleSkill && (guideSkill == null || game.battle.Cooldown(guideSkill) > 0))
                         {
-                            guideResumeAt = battle.time + 2.5f;
+                            guideResumeAt = game.battle.time + 2.5f;
                             Step = Guide.BattleTarget;
                         }
 
@@ -245,37 +247,37 @@ namespace CatTanks
                     case Guide.ToBarracks:
                         if (!hub)
                             break;
-                        if (page == PageId.Barracks)
+                        if (game.page == PageId.Barracks)
                             Step = Guide.PickCat;
-                        else if (!profile.cats.Any(CanLevelCat))
+                        else if (!game.profile.cats.Any(unlocks.CanLevelCat))
                             Step = Guide.Afk;
                         break;
                     case Guide.PickCat:
                         if (!hub)
                             break;
-                        if (page != PageId.Barracks)
+                        if (game.page != PageId.Barracks)
                             Step = Guide.ToBarracks;
-                        else if (tab == TabId.Cat)
+                        else if (game.tab == TabId.Cat)
                         {
-                            guideLevelSum = profile.cats.Sum(c => c.level);
+                            guideLevelSum = game.profile.cats.Sum(c => c.level);
                             Step = Guide.LevelUp;
                         }
-                        else if (!profile.cats.Any(CanLevelCat))
+                        else if (!game.profile.cats.Any(unlocks.CanLevelCat))
                             Step = Guide.ToMarch;
                         break;
                     case Guide.LevelUp:
                         if (!hub)
                             break;
-                        if (page != PageId.Barracks)
+                        if (game.page != PageId.Barracks)
                             Step = Guide.ToBarracks;
-                        else if (tab != TabId.Cat)
+                        else if (game.tab != TabId.Cat)
                             Step = Guide.PickCat;
                         else
                         {
                             if (guideLevelSum < 0)
-                                guideLevelSum = profile.cats.Sum(c => c.level);
-                            var cat = profile.cats[Mathf.Clamp(selectedCat, 0, profile.cats.Count - 1)];
-                            if (profile.cats.Sum(c => c.level) > guideLevelSum || !CanLevelCat(cat))
+                                guideLevelSum = game.profile.cats.Sum(c => c.level);
+                            var cat = game.profile.cats[Mathf.Clamp(game.selectedCat, 0, game.profile.cats.Count - 1)];
+                            if (game.profile.cats.Sum(c => c.level) > guideLevelSum || !unlocks.CanLevelCat(cat))
                                 Step = Guide.BackToRoster;
                         }
 
@@ -283,17 +285,17 @@ namespace CatTanks
                     case Guide.BackToRoster:
                         if (!hub)
                             break;
-                        if (page != PageId.Barracks)
+                        if (game.page != PageId.Barracks)
                             Step = Guide.Afk;
-                        else if (tab != TabId.Cat)
+                        else if (game.tab != TabId.Cat)
                             Step = Guide.ToMarch;
                         break;
                     case Guide.ToMarch:
-                        if (hub && page != PageId.Barracks)
+                        if (hub && game.page != PageId.Barracks)
                             Step = Guide.Afk;
                         break;
                     case Guide.Afk:
-                        if (!FeatureOpen(FeatureId.Afk))
+                        if (!unlocks.FeatureOpen(FeatureId.Afk))
                             Step = Guide.Farewell;
                         break;
                     case Guide.Done:
@@ -307,7 +309,7 @@ namespace CatTanks
         }
 
         // ---- Nội dung từng bước ----
-        struct GuideView
+        internal struct GuideView
         {
             public string text, target;
             public bool forced, hold, valid;
@@ -328,8 +330,8 @@ namespace CatTanks
         // Trả về valid=false khi màn hình hiện tại không phải chỗ của bước này: lúc đó không vẽ, không khóa gì.
         GuideView CurrentGuide()
         {
-            bool home = !inBattle && page == PageId.March && modal == ModalId.None;
-            bool fighting = inBattle && !resolved && !paused && modal == ModalId.None;
+            bool home = !game.inBattle && game.page == PageId.March && game.modal == ModalId.None;
+            bool fighting = game.inBattle && !game.resolved && !game.paused && game.modal == ModalId.None;
             switch (Step)
             {
                 case Guide.Welcome:
@@ -343,11 +345,11 @@ namespace CatTanks
                         break;
                     return Point("deploy", "Chạm XUẤT KÍCH để vào ải đầu tiên nào!");
                 case Guide.Prebattle:
-                    if (inBattle || modal != ModalId.Prebattle)
+                    if (game.inBattle || game.modal != ModalId.Prebattle)
                         break;
                     return Point("prebattle-go", "Bên trái là đội của bạn, bên phải là lũ quái sẽ gặp. Sẵn sàng rồi thì XUẤT KÍCH!");
                 case Guide.BattleFort:
-                    if (!fighting || battle.time < 1)
+                    if (!fighting || game.battle.time < 1)
                         break;
                     return new GuideView
                     {
@@ -368,7 +370,7 @@ namespace CatTanks
                         valid = true
                     };
                 case Guide.BattleTarget:
-                    if (!fighting || battle.time < guideResumeAt)
+                    if (!fighting || game.battle.time < guideResumeAt)
                         break;
                     return new GuideView
                     {
@@ -377,9 +379,9 @@ namespace CatTanks
                         valid = true
                     };
                 case Guide.ResultHome:
-                    if (!inBattle || !resolved || modal != ModalId.None)
+                    if (!game.inBattle || !game.resolved || game.modal != ModalId.None)
                         break;
-                    return Point("result-home", battle.state == BattleState.Won
+                    return Point("result-home", game.battle.state == BattleState.Won
                         ? "Thắng rồi! Phần thưởng đã về túi. Giờ về màn chính để nâng cấp mèo nhé."
                         : "Đừng lo! Về màn chính nâng cấp mèo cho mạnh hơn rồi thử lại.");
                 case Guide.ToBarracks:
@@ -387,19 +389,19 @@ namespace CatTanks
                         break;
                     return Point("nav3", "Xu và XP mèo dùng để nâng cấp đội. Vào Doanh trại nào!");
                 case Guide.PickCat:
-                    if (inBattle || page != PageId.Barracks || tab != TabId.Cats || modal != ModalId.None)
+                    if (game.inBattle || game.page != PageId.Barracks || game.tab != TabId.Cats || game.modal != ModalId.None)
                         break;
                     return Point("cat", "Đây là các bạn mèo giữ pháo đài. Chọn bạn mèo có chấm đỏ: bạn ấy đang nâng cấp được.");
                 case Guide.LevelUp:
-                    if (inBattle || page != PageId.Barracks || tab != TabId.Cat || modal != ModalId.None)
+                    if (game.inBattle || game.page != PageId.Barracks || game.tab != TabId.Cat || game.modal != ModalId.None)
                         break;
                     return Point("levelup", "Chạm NÂNG CẤP. Mèo lên cấp thì lực chiến cả đội tăng theo.");
                 case Guide.BackToRoster:
-                    if (inBattle || page != PageId.Barracks || tab != TabId.Cat || modal != ModalId.None)
+                    if (game.inBattle || game.page != PageId.Barracks || game.tab != TabId.Cat || game.modal != ModalId.None)
                         break;
                     return Point("back", "Tuyệt, đội đã mạnh hơn! Chạm ‹ để quay lại.");
                 case Guide.ToMarch:
-                    if (inBattle || page != PageId.Barracks || modal != ModalId.None)
+                    if (game.inBattle || game.page != PageId.Barracks || game.modal != ModalId.None)
                         break;
                     return Point("nav2", "Về Hành quân để tiếp tục chiến dịch.");
                 case Guide.Afk:
@@ -421,16 +423,16 @@ namespace CatTanks
         }
 
         // ---- Vẽ lớp hướng dẫn: gọi cuối lượt vẽ, sau mọi màn và popup ----
-        void TutorialOverlay()
+        internal void TutorialOverlay()
         {
-            if (!dispatchOnly)
+            if (!ui.dispatchOnly)
             {
                 guideShowing = false;
                 guideHold = false;
                 guideArrow = null;
             }
 
-            if (titleScreen)
+            if (titleUi.titleScreen)
                 return;
             if (TutorialActive)
             {
@@ -445,7 +447,7 @@ namespace CatTanks
                 // Bước bắt bấm mà không thấy nút: chỉ hiện lời nhắc, không khóa màn hình.
                 bool forced = g.forced && found;
                 BeginGuideLayer();
-                if (!dispatchOnly)
+                if (!ui.dispatchOnly)
                 {
                     guideShowing = true;
                     guideHold = g.hold;
@@ -462,7 +464,7 @@ namespace CatTanks
             }
 
             // Lần đầu vào một tính năng vừa mở: một câu cách dùng.
-            if (featureGuideQueue.Count == 0 || GuidanceOff || inBattle)
+            if (featureGuideQueue.Count == 0 || GuidanceOff || game.inBattle)
                 return;
             string feature = featureGuideQueue.Peek();
             if (!FeatureGuides.TryGetValue(feature, out string tip))
@@ -472,10 +474,10 @@ namespace CatTanks
             }
 
             BeginGuideLayer();
-            if (!dispatchOnly)
+            if (!ui.dispatchOnly)
                 guideShowing = true;
             DrawSpotlight(false, default, .45f, true);
-            GuideBubble(false, default, tip, "Chạm để tiếp tục  ›", FeatureInfo(feature)?.label);
+            GuideBubble(false, default, tip, "Chạm để tiếp tục  ›", FeatureUnlocks.FeatureInfo(feature)?.label);
             if (GuideCatcher())
                 featureGuideQueue.Dequeue();
         }
@@ -507,18 +509,18 @@ namespace CatTanks
 
         void BeginGuideLayer()
         {
-            SelectView(TutorialView, "popup");
-            uiInputAllowed = true;
-            useCodeGeometry = true;
-            if (!dispatchOnly && uiParent.GetSiblingIndex() != uiParent.parent.childCount - 1)
-                uiParent.SetAsLastSibling();
+            ui.SelectView(TutorialView, "popup");
+            ui.uiInputAllowed = true;
+            ui.useCodeGeometry = true;
+            if (!ui.dispatchOnly && ui.uiParent.GetSiblingIndex() != ui.uiParent.parent.childCount - 1)
+                ui.uiParent.SetAsLastSibling();
         }
 
         // Ô vẽ tự do của lớp hướng dẫn: định danh theo số thứ tự, vị trí đặt riêng nên di chuyển được mà không sinh widget mới.
         Image GuideBox(int slot, float x, float y, float w, float h, Color color, bool blocks, Sprite sprite = null)
         {
-            var item = GetWidget(blocks ? "scrim" : "image", slot, -7000, w, h, true, false);
-            Place(item.rect, x, y, w, h);
+            var item = ui.GetWidget(blocks ? "scrim" : "image", slot, -7000, w, h, true, false);
+            StudioCanvas.Place(item.rect, x, y, w, h);
             item.image.sprite = sprite;
             item.image.type = Image.Type.Simple;
             item.image.preserveAspect = sprite != null;
@@ -531,7 +533,7 @@ namespace CatTanks
         // Nền tối chừa một ô sáng quanh mục tiêu. blocks=true thì phần tối chặn chạm, chỉ ô sáng bấm được.
         void DrawSpotlight(bool found, Rect spot, float dim, bool blocks)
         {
-            if (dispatchOnly)
+            if (ui.dispatchOnly)
                 return;
             var shade = new Color(.03f, .02f, .10f, dim);
             if (!found)
@@ -547,14 +549,14 @@ namespace CatTanks
             GuideBox(2, -500, t, l + 500, b - t, shade, blocks);
             GuideBox(3, r, t, 2100 - r, b - t, shade, blocks);
             // Viền vàng quanh ô sáng.
-            var gold = C("#ffe461");
+            var gold = StudioCanvas.C("#ffe461");
             const float line = 5;
             GuideBox(4, l - line, t - line, r - l + line * 2, line, gold, false);
             GuideBox(5, l - line, b, r - l + line * 2, line, gold, false);
             GuideBox(6, l - line, t, line, b - t, gold, false);
             GuideBox(7, r, t, line, b - t, gold, false);
             // Mũi tên nhún: ở trên mục tiêu, hoặc ở dưới (lật ngược) khi mục tiêu sát mép trên.
-            var arrow = ResourceArt("Interface/Cats/GuideArrow");
+            var arrow = ui.ResourceArt("Interface/Cats/GuideArrow");
             if (!arrow)
                 return;
             bool above = t >= 120;
@@ -568,9 +570,9 @@ namespace CatTanks
         }
 
         // Gọi mỗi khung hình để mũi tên nhún mượt, không phụ thuộc nhịp vẽ lại UI.
-        void AnimateGuide()
+        internal void AnimateGuide()
         {
-            if (!guideArrow || reduceMotion)
+            if (!guideArrow || ui.reduceMotion)
                 return;
             guideArrow.anchoredPosition = guideArrowBase + Vector2.up * guideArrowDir * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4.5f)) * 16;
         }
@@ -583,24 +585,24 @@ namespace CatTanks
             // Tránh đè lên ô sáng và mũi tên của nó.
             if (found && y < spot.yMax + 110 && y + h > spot.yMin - 110)
                 y = spot.center.y > 450 ? Mathf.Max(60, spot.yMin - 120 - h) : Mathf.Min(900 - h - 10, spot.yMax + 120);
-            if (dispatchOnly)
+            if (ui.dispatchOnly)
                 return y;
-            Surface(x, y, w, h, Color.white, catsFrame: "Detail");
-            Art(x - 150, y - 46, 230, 230, MascotArt("mascot_ready"));
-            Surface(x + 96, y - 30, 300, 54, Color.white, catsFrame: "Violet");
-            Text(x + 96, y - 30, 300, heading ?? "TRỢ LÝ MÈO", title, 54, align: TextAnchor.MiddleCenter, size: 26);
-            Text(x + 104, y + 34, w - 134, text, subtitle, 92, align: TextAnchor.UpperLeft, size: 26);
+            ui.Surface(x, y, w, h, Color.white, catsFrame: "Detail");
+            ui.Art(x - 150, y - 46, 230, 230, ui.MascotArt("mascot_ready"));
+            ui.Surface(x + 96, y - 30, 300, 54, Color.white, catsFrame: "Violet");
+            ui.Text(x + 96, y - 30, 300, heading ?? "TRỢ LÝ MÈO", ui.title, 54, align: TextAnchor.MiddleCenter, size: 26);
+            ui.Text(x + 104, y + 34, w - 134, text, ui.subtitle, 92, align: TextAnchor.UpperLeft, size: 26);
             if (hint != null)
-                Text(x + 104, y + h - 40, w - 134, hint, small, 30, align: TextAnchor.UpperRight);
+                ui.Text(x + 104, y + h - 40, w - 134, hint, ui.small, 30, align: TextAnchor.UpperRight);
             return y;
         }
 
         // Cả màn hình là một nút trong suốt nằm trên cùng: chạm đâu cũng sang câu tiếp.
         bool GuideCatcher()
         {
-            bool clicked = ScrimButton();
-            if (!dispatchOnly && lastButton != null && lastButton.image)
-                lastButton.image.color = Color.clear;
+            bool clicked = ui.ScrimButton();
+            if (!ui.dispatchOnly && ui.lastButton != null && ui.lastButton.image)
+                ui.lastButton.image.color = Color.clear;
             return clicked;
         }
 
@@ -608,8 +610,8 @@ namespace CatTanks
         bool GuideSkipButton(float boxY)
         {
             bool armed = Time.unscaledTime - guideSkipArmed < 3;
-            bool clicked = Button(1144, boxY - 30, 176, 54, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
-            Enlarge(18);
+            bool clicked = ui.Button(1144, boxY - 30, 176, 54, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
+            ui.Enlarge(18);
             if (!clicked)
                 return false;
             if (armed)

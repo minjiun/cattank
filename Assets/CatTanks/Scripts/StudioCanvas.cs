@@ -7,9 +7,9 @@ using UnityEngine.UI;
 
 namespace CatTanks
 {
-    public sealed partial class CatTanksGame
+    public sealed partial class StudioCanvas : GamePart
     {
-        sealed class StudioTextStyle
+        internal sealed class StudioTextStyle
         {
             public int fontSize;
             public FontStyle fontStyle;
@@ -22,7 +22,7 @@ namespace CatTanks
             }
         }
 
-        sealed class Widget
+        internal sealed class Widget
         {
             public StudioWidgetBinding binding;
             public RectTransform rect;
@@ -39,7 +39,7 @@ namespace CatTanks
 
         readonly Dictionary<string, Widget> uiWidgets = new Dictionary<string, Widget>();
         readonly Dictionary<string, Sprite> uiArtSprites = new Dictionary<string, Sprite>();
-        struct WidgetAddress : IEquatable<WidgetAddress>
+        internal struct WidgetAddress : IEquatable<WidgetAddress>
         {
             public string view, kind, container;
             public float x, y;
@@ -58,7 +58,7 @@ namespace CatTanks
             }
         }
 
-        struct WidgetIdentity
+        internal struct WidgetIdentity
         {
             public string id, key;
         }
@@ -71,17 +71,17 @@ namespace CatTanks
         readonly Dictionary<Transform, int> siblingCursors = new Dictionary<Transform, int>();
         StudioUIRoot studioRoot;
         Canvas studioCanvas;
-        RectTransform uiRoot, uiParent;
+        internal RectTransform uiRoot, uiParent;
         RectTransform floatingLayer;
         StudioUITheme theme;
-        Widget lastButton;
-        string pendingButton, drawnContext = "", renderViewKey = "", uiContainer = "", scrollContext = "";
-        bool uiInputAllowed = true, renderingUi, dispatchOnly, authoringUi, reduceMotion, useCodeGeometry, drawingHubChrome, popupLayer;
+        internal Widget lastButton;
+        internal string pendingButton, drawnContext = "", renderViewKey = "", uiContainer = "", scrollContext = "";
+        internal bool uiInputAllowed = true, renderingUi, dispatchOnly, authoringUi, reduceMotion, useCodeGeometry, drawingHubChrome, popupLayer;
         float nextUiRefresh;
         int lastScreenWidth, lastScreenHeight;
         Rect lastSafeArea;
         Color textTint = Color.white;
-        StudioTextStyle hudText, hudMeta;
+        internal StudioTextStyle hudText, hudMeta;
         Font strongFont;
         public bool UiReady => studioCanvas && theme && !renderingUi;
         public StudioUIRoot CanvasRoot => studioRoot;
@@ -93,27 +93,27 @@ namespace CatTanks
             get
             {
                 if (cachedContext == null
-                    || contextPage != page
-                    || contextTab != tab
-                    || contextModal != modal
-                    || contextBattle != inBattle
-                    || contextPaused != paused
-                    || contextResolved != resolved)
+                    || contextPage != game.page
+                    || contextTab != game.tab
+                    || contextModal != game.modal
+                    || contextBattle != game.inBattle
+                    || contextPaused != game.paused
+                    || contextResolved != game.resolved)
                 {
-                    contextPage = page;
-                    contextTab = tab;
-                    contextModal = modal;
-                    contextBattle = inBattle;
-                    contextPaused = paused;
-                    contextResolved = resolved;
-                    cachedContext = page + "/" + tab + "/" + modal + "/" + inBattle + "/" + paused + "/" + resolved;
+                    contextPage = game.page;
+                    contextTab = game.tab;
+                    contextModal = game.modal;
+                    contextBattle = game.inBattle;
+                    contextPaused = game.paused;
+                    contextResolved = game.resolved;
+                    cachedContext = game.page + "/" + game.tab + "/" + game.modal + "/" + game.inBattle + "/" + game.paused + "/" + game.resolved;
                 }
 
                 return cachedContext;
             }
         }
 
-        static Color C(string hex) => Catalog.Color(hex);
+        internal static Color C(string hex) => Catalog.Color(hex);
         void EnsureCanvas()
         {
             if (studioCanvas)
@@ -121,14 +121,14 @@ namespace CatTanks
             theme = Resources.Load<StudioUITheme>("StudioUITheme");
             Styles();
             if (!authoringUi)
-                studioRoot = FindObjectOfType<StudioUIRoot>();
+                studioRoot = UnityEngine.Object.FindObjectOfType<StudioUIRoot>();
             if (!studioRoot && !authoringUi)
             {
                 var prefab = Resources.Load<StudioUIRoot>("UI/Mockup/CatTanksUI");
                 if (!prefab)
                     prefab = Resources.Load<StudioUIRoot>("UI/CatTanksUI");
                 if (prefab)
-                    studioRoot = Instantiate(prefab);
+                    studioRoot = UnityEngine.Object.Instantiate(prefab);
             }
 
 #if UNITY_EDITOR
@@ -156,7 +156,7 @@ namespace CatTanks
             foreach (var view in studioRoot.GetComponentsInChildren<StudioUIView>(true))
                 foreach (var binding in view.GetComponentsInChildren<StudioWidgetBinding>(true))
                     uiWidgets[view.key + "/" + binding.id] = Bind(binding);
-            if (!FindObjectOfType<EventSystem>())
+            if (!UnityEngine.Object.FindObjectOfType<EventSystem>())
                 new GameObject("UI Event System", typeof(EventSystem), typeof(StandaloneInputModule));
             reduceMotion = PlayerPrefs.GetInt("CatTanks.ReducedMotion", 0) != 0;
         }
@@ -210,7 +210,8 @@ namespace CatTanks
         }
 
 #endif
-        void LateUpdate()
+        // Gọi từ CatTanksGame.LateUpdate mỗi khung hình.
+        internal void LateUpdate()
         {
             EnsureCanvas();
             if (Time.unscaledTime >= nextUiRefresh
@@ -219,8 +220,8 @@ namespace CatTanks
                 || Screen.height != lastScreenHeight
                 || Screen.safeArea != lastSafeArea)
                 RefreshUi();
-            AnimateGuide();
-            if (Input.GetKeyDown(KeyCode.Tab) && !TutorialBlocksKeys)
+            tutorial.AnimateGuide();
+            if (Input.GetKeyDown(KeyCode.Tab) && !tutorial.TutorialBlocksKeys)
                 MoveFocus(Input.GetKey(KeyCode.LeftShift) ? -1 : 1);
         }
 
@@ -242,7 +243,7 @@ namespace CatTanks
 
         void RefreshUiCore()
         {
-            if (renderingUi || db == null)
+            if (renderingUi || game.db == null)
                 return;
             EnsureCanvas();
             renderingUi = true;
@@ -251,13 +252,13 @@ namespace CatTanks
                 if (pendingButton != null)
                 {
                     dispatchOnly = true;
-                    RenderPass();
+                    game.RenderPass();
                     dispatchOnly = false;
                     pendingButton = null;
                 }
 
                 bool resized = Screen.width != lastScreenWidth || Screen.height != lastScreenHeight || Screen.safeArea != lastSafeArea;
-                nextUiRefresh = Time.unscaledTime + (inBattle ? .05f : .2f);
+                nextUiRefresh = Time.unscaledTime + (game.inBattle ? .05f : .2f);
                 lastScreenWidth = Screen.width;
                 lastScreenHeight = Screen.height;
                 lastSafeArea = Screen.safeArea;
@@ -277,7 +278,7 @@ namespace CatTanks
                 activeLayouts.Clear();
                 siblingCursors.Clear();
                 drawnContext = UiContext;
-                RenderPass();
+                game.RenderPass();
                 foreach (var pair in uiWidgets)
                     if (pair.Value.rect)
                         pair.Value.rect.gameObject.SetActive(usedWidgets.Contains(pair.Key));
@@ -292,7 +293,7 @@ namespace CatTanks
                         var workshop = view.transform.Find("Mockup Workshop");
                         if (workshop)
                         {
-                            workshop.gameObject.SetActive(profile.gear.Count == 0);
+                            workshop.gameObject.SetActive(game.profile.gear.Count == 0);
                             workshop.SetAsLastSibling();
                         }
                     }
@@ -309,7 +310,7 @@ namespace CatTanks
             }
         }
 
-        void BeginPopup(string key, bool closable = false)
+        internal void BeginPopup(string key, bool closable = false)
         {
             SelectView(key, "popup");
             uiInputAllowed = true;
@@ -317,13 +318,13 @@ namespace CatTanks
             if (closable)
             {
                 if (ScrimButton())
-                    modal = ModalId.None;
+                    game.modal = ModalId.None;
             }
             else
                 Scrim();
         }
 
-        void SelectView(string key, string layer)
+        internal void SelectView(string key, string layer)
         {
             renderViewKey = key;
             uiContainer = "";
@@ -334,7 +335,7 @@ namespace CatTanks
                 return;
             var view = studioRoot.Find(key);
             // Màn chính, chrome trang con và popup Bản đồ chưa có prefab: tạo view rỗng lúc chạy, widget do code đặt vị trí.
-            if (!view && (authoringUi || IsRuntimeView(key)))
+            if (!view && (authoringUi || HubScreens.IsRuntimeView(key)))
             {
                 var parent = layer == "screen" ? studioRoot.screens : layer == "popup" ? studioRoot.popups : studioRoot.notifications;
                 var rt = new GameObject((layer == "popup" ? "Popup_" : "Screen_") + key, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -352,7 +353,7 @@ namespace CatTanks
             uiParent = (RectTransform)view.transform;
             usedViews.Add(key);
             if (layer == "screen")
-                FrameView(uiParent, key);
+                HubScreens.FrameView(uiParent, key);
         }
 
         WidgetIdentity Identity(string kind, float x, float y)
@@ -382,7 +383,7 @@ namespace CatTanks
         }
 
         string WidgetId(string kind, float x, float y) => Identity(kind, x, y).id;
-        Widget GetWidget(string kind, float x, float y, float w, float h, bool dynamicLayout = false, bool placeGeometry = true)
+        internal Widget GetWidget(string kind, float x, float y, float w, float h, bool dynamicLayout = false, bool placeGeometry = true)
         {
             var identity = Identity(kind, x, y);
             string id = identity.id, key = identity.key;
@@ -392,7 +393,7 @@ namespace CatTanks
                 var prefab = studioRoot.Component(kind);
                 if (prefab && !authoringUi)
                 {
-                    var go = Instantiate(prefab, uiParent, false);
+                    var go = UnityEngine.Object.Instantiate(prefab, uiParent, false);
                     var binding = go.GetComponent<StudioWidgetBinding>();
                     binding.id = id;
                     binding.authored = false;
@@ -457,8 +458,8 @@ namespace CatTanks
                 item.input.onEndEdit.RemoveAllListeners();
                 item.input.onEndEdit.AddListener(value =>
                 {
-                    profile.name = string.IsNullOrWhiteSpace(value) ? "Chỉ huy mèo" : value.Trim();
-                    profile.Save();
+                    game.profile.name = string.IsNullOrWhiteSpace(value) ? "Chỉ huy mèo" : value.Trim();
+                    game.profile.Save();
                 });
             }
 
@@ -547,7 +548,7 @@ namespace CatTanks
         }
 
 #endif
-        static void Place(RectTransform rt, float x, float y, float w, float h)
+        internal static void Place(RectTransform rt, float x, float y, float w, float h)
         {
             rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
             rt.pivot = new Vector2(0, 1);
@@ -557,7 +558,7 @@ namespace CatTanks
         }
 
         bool Configure(Widget item) => authoringUi || !item.binding.authored;
-        void FloatingText(int slot, Vector2 position, BattleEffect effect)
+        internal void FloatingText(int slot, Vector2 position, BattleEffect effect)
         {
             if (dispatchOnly)
                 return;
@@ -586,7 +587,7 @@ namespace CatTanks
             floatingLayer.SetAsLastSibling();
         }
 
-        void SpriteBox(float x,
+        internal void SpriteBox(float x,
             float y,
             float w,
             float h,
@@ -604,7 +605,7 @@ namespace CatTanks
             // Popup panels block the dismiss scrim. Title decorations must pass taps
             // through to the full-screen start button, including its visible prompt.
             if (popupLayer && key == "panel" && item.image)
-                item.image.raycastTarget = renderViewKey != TitleView;
+                item.image.raycastTarget = renderViewKey != TitleScreen.TitleView;
             string managementFrame = catsFrame ?? (useCodeGeometry && key == "panel" ? (renderViewKey == "battle" ? "CombatPlate" : "Detail") : null);
             if (UsesSharedArt && managementFrame != null && CatsFrame(managementFrame) is Sprite catsSprite && catsSprite)
             {
@@ -644,7 +645,7 @@ namespace CatTanks
                 StudioNineSlice.Apply(item.image, theme.Get(key), key == "bar" ? 5 : key == "panel" ? 16 : 14, preserve);
         }
 
-        void Surface(float x,
+        internal void Surface(float x,
             float y,
             float w,
             float h,
@@ -658,8 +659,8 @@ namespace CatTanks
             color,
             marchFrame: marchFrame,
             catsFrame: catsFrame);
-        void Icon(float x, float y, float size, string key) => Art(x, y, size, size, key);
-        void Text(float x,
+        internal void Icon(float x, float y, float size, string key) => Art(x, y, size, size, key);
+        internal void Text(float x,
             float y,
             float w,
             string value,
@@ -711,7 +712,14 @@ namespace CatTanks
             }
         }
 
-        bool Button(float x, float y, float w, float h, string value, bool enabled = true, bool primary = false, string normalSpriteKey = "button")
+        internal bool Button(float x,
+            float y,
+            float w,
+            float h,
+            string value,
+            bool enabled = true,
+            bool primary = false,
+            string normalSpriteKey = "button")
         {
             string id = Identity("button", x, y).key;
             if (dispatchOnly)
@@ -792,7 +800,7 @@ namespace CatTanks
 
         bool UsesMarchArt => renderViewKey == "march";
 
-        bool UsesCatsArt => renderViewKey == "barracks-cats";
+        internal bool UsesCatsArt => renderViewKey == "barracks-cats";
 
         bool UsesManagementArt => renderViewKey.StartsWith("barracks-", StringComparison.Ordinal)
             || renderViewKey.StartsWith("town-", StringComparison.Ordinal)
@@ -800,11 +808,11 @@ namespace CatTanks
 
         bool UsesSharedArt => drawingHubChrome
             || UsesManagementArt
-            || IsRuntimeView(renderViewKey)
+            || HubScreens.IsRuntimeView(renderViewKey)
             || renderViewKey is "battle" or "prebattle" or "result" or "settings" or "book" or "choice" or "pause";
 
         Sprite MarchFrame(string name) => UiArt("Interface/March/" + name);
-        Sprite CatsFrame(string name) => UiArt("Interface/Cats/" + name);
+        internal Sprite CatsFrame(string name) => UiArt("Interface/Cats/" + name);
         static void MarchLettering(Text text, float width)
         {
             if (!text.TryGetComponent<Outline>(out var outline))
@@ -819,7 +827,7 @@ namespace CatTanks
             outline.enabled = width > 0;
         }
 
-        void SetButtonSprite(Widget item, string key)
+        internal void SetButtonSprite(Widget item, string key)
         {
             if (item == null)
                 return;
@@ -840,7 +848,7 @@ namespace CatTanks
             StudioNineSlice.Apply(item.image, sprite ? sprite : theme ? theme.Get(key) : null, UsesMarchArt || UsesSharedArt ? 18 : 14);
         }
 
-        bool IllustratedButton(float x,
+        internal bool IllustratedButton(float x,
             float y,
             float w,
             float h,
@@ -927,7 +935,7 @@ namespace CatTanks
             return image;
         }
 
-        Sprite UiArt(string key)
+        internal Sprite UiArt(string key)
         {
             if (string.IsNullOrEmpty(key))
                 return null;
@@ -945,7 +953,7 @@ namespace CatTanks
             return ResourceArt(key);
         }
 
-        Sprite ResourceArt(string key)
+        internal Sprite ResourceArt(string key)
         {
             Sprite sprite;
             if (uiArtSprites.TryGetValue(key, out sprite))
@@ -1015,7 +1023,7 @@ namespace CatTanks
 
         // Hàng sao bằng icon Star, dùng chung cho độ hiếm mèo, sao pháo, sao quái và sao trang bị.
         // total > count thì các sao chưa đạt vẽ mờ.
-        void Stars(float x, float y, float size, int count, int total = 0)
+        internal void Stars(float x, float y, float size, int count, int total = 0)
         {
             if (dispatchOnly)
                 return;
@@ -1027,18 +1035,18 @@ namespace CatTanks
             }
         }
 
-        void Panel(float x, float y, float w, float h, float alpha = 1) => Surface(x, y, w, h, new Color(.13f, .18f, .30f, alpha));
-        void Art(float x, float y, float w, float h, string key)
+        internal void Panel(float x, float y, float w, float h, float alpha = 1) => Surface(x, y, w, h, new Color(.13f, .18f, .30f, alpha));
+        internal void Art(float x, float y, float w, float h, string key)
         {
             if (dispatchOnly)
                 return;
             var item = GetWidget("image", x, y, w, h);
             var sprite = UiArt(key);
-            StudioNineSlice.Apply(item.image, sprite ? sprite : view.Art(key), 14, true);
+            StudioNineSlice.Apply(item.image, sprite ? sprite : game.view.Art(key), 14, true);
             item.image.color = Color.white;
         }
 
-        void Bar(float x, float y, float w, float h, float ratio, Color color)
+        internal void Bar(float x, float y, float w, float h, float ratio, Color color)
         {
             SpriteBox(x, y, w, h, "bar", Color.white);
             string fill = studioRoot
@@ -1049,7 +1057,7 @@ namespace CatTanks
                 SpriteBox(x + 3, y + 3, Mathf.Max(1, (w - 6) * Mathf.Clamp01(ratio)), h - 6, fill, color);
         }
 
-        Vector2 BeginScroll(Rect viewport, Vector2 value, Rect content)
+        internal Vector2 BeginScroll(Rect viewport, Vector2 value, Rect content)
         {
             if (dispatchOnly)
             {
@@ -1061,10 +1069,10 @@ namespace CatTanks
             Place(item.content, 0, -item.content.anchoredPosition.y, content.width, Mathf.Max(viewport.height, content.height));
             item.scroll.vertical = content.height > viewport.height;
             item.scroll.enabled = uiInputAllowed;
-            if (scrollContext != renderViewKey + modal + bookTab)
+            if (scrollContext != renderViewKey + game.modal + game.bookTab)
             {
                 item.content.anchoredPosition = Vector2.zero;
-                scrollContext = renderViewKey + modal + bookTab;
+                scrollContext = renderViewKey + game.modal + game.bookTab;
             }
 
             uiContainer = item.binding.id;
@@ -1072,7 +1080,7 @@ namespace CatTanks
             return value;
         }
 
-        void EndScroll()
+        internal void EndScroll()
         {
             uiContainer = "";
             if (!dispatchOnly)
@@ -1080,8 +1088,8 @@ namespace CatTanks
         }
 
         void Scrim() => SpriteBox(-500, -500, 2600, 1900, "", new Color(.025f, .035f, .075f, .82f), false, "scrim");
-        void Backdrop(Color color) => SpriteBox(-500, -500, 2600, 1900, "", color, false, "scrim");
-        void NameInput(float x, float y, float w, float h)
+        internal void Backdrop(Color color) => SpriteBox(-500, -500, 2600, 1900, "", color, false, "scrim");
+        internal void NameInput(float x, float y, float w, float h)
         {
             if (dispatchOnly)
                 return;
@@ -1096,7 +1104,7 @@ namespace CatTanks
             }
 
             if (!item.input.isFocused)
-                item.input.SetTextWithoutNotify(profile.name);
+                item.input.SetTextWithoutNotify(game.profile.name);
         }
 
         void ApplyFont(Text text, FontStyle style)
@@ -1123,13 +1131,17 @@ namespace CatTanks
         }
 
         Font font;
-        StudioTextStyle label, title, subtitle, small;
-        readonly Color ink = Catalog.Color("#d9f2ff"), cyan = Catalog.Color("#61e3f4"), gold = Catalog.Color("#ffcf75");
+        internal StudioTextStyle label, title, subtitle, small;
+        internal readonly Color ink = Catalog.Color("#d9f2ff"), cyan = Catalog.Color("#61e3f4"), gold = Catalog.Color("#ffcf75");
 
 
-        static string CompactNumber(int n) => n >= 1000000 ? (n / 1000000f).ToString("0.#") + "M" : n >= 10000 ? (n / 1000) + "K" : n.ToString("N0");
+        internal static string CompactNumber(int n) => n >= 1000000
+            ? (n / 1000000f).ToString("0.#") + "M"
+            : n >= 10000
+            ? (n / 1000) + "K"
+            : n.ToString("N0");
         // Nút lớn ở màn chính cần chữ to hơn mức mặc định của nút.
-        void Enlarge(int size)
+        internal void Enlarge(int size)
         {
             if (dispatchOnly || lastButton == null)
                 return;
@@ -1140,7 +1152,7 @@ namespace CatTanks
 
         // ---- Khung popup kiểu game: bảng tím, băng tiêu đề giữa mép trên, nút X ở góc, chạm nền mờ để đóng ----
         static readonly Color ScrimColor = new Color(.025f, .035f, .075f, .82f);
-        bool ScrimButton()
+        internal bool ScrimButton()
         {
             bool clicked = Button(-500, -500, 2600, 1900, "");
             if (dispatchOnly)
@@ -1157,7 +1169,7 @@ namespace CatTanks
             return clicked;
         }
 
-        void PopupFrame(float x, float y, float w, float h, string heading, bool closable)
+        internal void PopupFrame(float x, float y, float w, float h, string heading, bool closable)
         {
             Panel(x, y, w, h);
             float bw = Mathf.Clamp(heading.Length * 24 + 90, 360, w - 150);
@@ -1165,28 +1177,28 @@ namespace CatTanks
             Text(x + (w - bw) / 2, y - 34, bw, heading, title, 76, align: TextAnchor.MiddleCenter);
             if (closable
                 && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
-                modal = ModalId.None;
+                game.modal = ModalId.None;
             if (closable)
                 Enlarge(30);
         }
 
         // Một dòng cài đặt: khung tối, icon, nhãn; phần điều khiển đặt ở bên phải (x≥920).
-        void SettingRow(float y, string name, string icon)
+        internal void SettingRow(float y, string name, string icon)
         {
             Surface(470, y, 660, 74, Color.white, catsFrame: "Ink");
             Art(488, y + 13, 48, 48, icon);
             Text(550, y + 18, 330, name, subtitle, 38);
         }
 
-        bool TogglePill(float y, bool on)
+        internal bool TogglePill(float y, bool on)
         {
             bool clicked = Button(930, y + 10, 184, 54, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
             Enlarge(22);
             return clicked;
         }
 
-        string MascotArt(string key) => UiArt(key) ? key : "cat-0";
-        static string RewardIcon(string key) => key switch
+        internal string MascotArt(string key) => UiArt(key) ? key : "cat-0";
+        internal static string RewardIcon(string key) => key switch
         {
             ResourceId.AccountXp => "mascot_commander",
             ResourceId.Coins => "Interface/Cats/CoinIcon",
@@ -1196,7 +1208,7 @@ namespace CatTanks
             _ => null
         };
 
-        bool TabButton(float x, float y, float w, float h, string value, bool selected, string artKey = null)
+        internal bool TabButton(float x, float y, float w, float h, string value, bool selected, string artKey = null)
         {
             bool clicked = artKey == null ? Button(x, y, w, h, value) : IllustratedButton(x, y, w, h, value, artKey);
             if (dispatchOnly)
@@ -1216,6 +1228,6 @@ namespace CatTanks
             return clicked;
         }
 
-        Widget lastWidget;
+        internal Widget lastWidget;
     }
 }

@@ -7,8 +7,37 @@ using UnityEngine;
 
 namespace CatTanks
 {
-    public sealed partial class CatTanksGame : MonoBehaviour
+    // Vòng đời game, input và luồng vào/ra trận. Giao diện nằm ở các lớp phần (GamePart) bên dưới;
+    // RenderPass chọn phần nào được vẽ mỗi lượt.
+    public sealed class CatTanksGame : MonoBehaviour
     {
+        public readonly StudioCanvas ui;
+        public readonly HubScreens hubUi;
+        public readonly PopupScreens popupUi;
+        public readonly BarracksScreens barracksUi;
+        public readonly TownScreens townUi;
+        public readonly BattleScreens battleUi;
+        public readonly TitleScreen titleUi;
+        public readonly TutorialGuide tutorial;
+        public readonly FeatureUnlocks unlocks;
+
+        // Các phần chỉ giữ dữ liệu thuần C#, nên tạo được ngay trong constructor (cùng lúc với các field khởi tạo sẵn),
+        // kể cả khi Awake chưa chạy như lúc dựng prefab trong Editor.
+        public CatTanksGame()
+        {
+            ui = new StudioCanvas(this);
+            hubUi = new HubScreens(this);
+            popupUi = new PopupScreens(this);
+            barracksUi = new BarracksScreens(this);
+            townUi = new TownScreens(this);
+            battleUi = new BattleScreens(this);
+            titleUi = new TitleScreen(this);
+            tutorial = new TutorialGuide(this);
+            unlocks = new FeatureUnlocks(this);
+        }
+
+        void LateUpdate() => ui.LateUpdate();
+
         public Catalog db;
         public Profile profile;
         public Battle battle;
@@ -22,11 +51,11 @@ namespace CatTanks
         public const string FreshStartPref = "CatTanks.FreshStartEachPlay";
         public int selectedCat, selectedTurret, selectedPet, bookTab, selectedOpponent;
         float toastUntil, soundAt;
-        bool resolved;
-        Dictionary<string, int> receipt;
+        internal bool resolved;
+        internal Dictionary<string, int> receipt;
         AudioSource audioSource;
         AudioClip shot, boom;
-        Vector2 scroll;
+        internal Vector2 scroll;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureGame()
         {
@@ -60,7 +89,7 @@ namespace CatTanks
             }
 
             // Menu CatTanks > Bỏ qua hướng dẫn tân thủ khi Play: để thử game mà không phải đi lại hướng dẫn mỗi lần.
-            TutorialOff = UnityEditor.EditorPrefs.GetBool(SkipTutorialPref, false);
+            TutorialGuide.TutorialOff = UnityEditor.EditorPrefs.GetBool(TutorialGuide.SkipTutorialPref, false);
 #endif
             var cam = Camera.main;
             if (!cam)
@@ -117,7 +146,7 @@ namespace CatTanks
 
         // Ở màn chính pháo đài đứng gần giữa (giới hạn phải của playerX) để không bị các nút hai bên che.
         const float HubFortressX = 550;
-        void RebuildHubScene()
+        internal void RebuildHubScene()
         {
             view?.Dispose();
             view = new BattleView(Camera.main, db.stages[Mathf.Clamp(profile.selected, 1, db.stages.Count) - 1].Art);
@@ -134,7 +163,7 @@ namespace CatTanks
 
         public void StartBattle(bool classic = false, bool arena = false)
         {
-            titleScreen = false;
+            titleUi.titleScreen = false;
             modal = ModalId.None;
             paused = false;
             resolved = false;
@@ -166,7 +195,7 @@ namespace CatTanks
             if (Input.GetKeyDown(KeyCode.F))
                 Screen.fullScreen = !Screen.fullScreen;
             // Lớp hướng dẫn tân thủ đang che màn hình thì phím tắt không được mở/đóng gì sau lưng nó.
-            bool guided = TutorialBlocksKeys;
+            bool guided = tutorial.TutorialBlocksKeys;
             if (guided)
             {
             }
@@ -177,10 +206,10 @@ namespace CatTanks
                 else if (inBattle && !resolved)
                     paused = !paused;
                 else if (!inBattle && page != PageId.March)
-                    StepBack();
+                    hubUi.StepBack();
             }
             else if (Input.GetKeyDown(KeyCode.B))
-                ToggleBook();
+                popupUi.ToggleBook();
             if (!inBattle)
             {
                 view.Resize();
@@ -191,7 +220,7 @@ namespace CatTanks
                 && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject);
             if (!guided && (Input.GetKeyDown(KeyCode.P) || spaceForPause) && !resolved && modal == ModalId.None)
                 paused = !paused;
-            if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !TutorialHoldsBattle)
+            if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !tutorial.TutorialHoldsBattle)
             {
                 battle.move = (Input.GetKey(KeyCode.D)
                     || Input.GetKey(KeyCode.RightArrow)
@@ -242,7 +271,7 @@ namespace CatTanks
             resolved = true;
         }
 
-        void Hub()
+        internal void Hub()
         {
             if (!resolved && inBattle)
             {
@@ -281,13 +310,13 @@ namespace CatTanks
                 Destroy(boom);
         }
 
-        void Notify(string value)
+        internal void Notify(string value)
         {
             toast = value;
             toastUntil = Time.unscaledTime + 3.5f;
         }
 
-        bool Pay(params (string key, int amount)[] cost)
+        internal bool Pay(params (string key, int amount)[] cost)
         {
             if (profile.Spend(cost))
                 return true;
@@ -295,7 +324,7 @@ namespace CatTanks
             return false;
         }
 
-        void Changed(string message = "Đã lưu")
+        internal void Changed(string message = "Đã lưu")
         {
             profile.Save();
             Notify(message);
@@ -311,9 +340,9 @@ namespace CatTanks
                 Screen.height - safe.yMax + (safe.height - 900 * scale) / 2)) / scale;
         }
 
-        static string N(float n) => n.ToString("N0");
-        string Cost(params (string key, int amount)[] costs) => string.Join(" · ", costs.Select(c => N(c.amount) + " " + Currency(c.key)));
-        static string Currency(string id)
+        internal static string N(float n) => n.ToString("N0");
+        internal string Cost(params (string key, int amount)[] costs) => string.Join(" · ", costs.Select(c => N(c.amount) + " " + Currency(c.key)));
+        internal static string Currency(string id)
         {
             switch (id)
             {
@@ -354,80 +383,81 @@ namespace CatTanks
             values.Where(v => v.Value > 0).Select(v => "+" + N(v.Value) + " " + Currency(v.Key)));
 
 
-        void RenderPass()
+        internal void RenderPass()
         {
             // Trang Rương AFK cũ giờ là popup trên màn chính.
             if (page == PageId.Chest)
             {
                 page = PageId.March;
-                modal = ChestModal;
+                modal = PopupScreens.ChestModal;
             }
 
-            GuardNavigation();
-            if (!dispatchOnly)
-                guideTargets.Clear();
-            TutorialTick();
+            unlocks.GuardNavigation();
+            if (!ui.dispatchOnly)
+                tutorial.guideTargets.Clear();
+            tutorial.TutorialTick();
             string key = inBattle
                 ? "battle"
                 : page == PageId.March
-                ? HomeView
+                ? HubScreens.HomeView
                 : page == PageId.Barracks
-                ? NormalizeBarracksTab()
+                ? barracksUi.NormalizeBarracksTab()
                 : page == PageId.Town
-                ? NormalizeTownTab()
+                ? townUi.NormalizeTownTab()
                 : page == PageId.Quests
-                ? QuestView
+                ? TownScreens.QuestView
                 : page;
-            bool title = titleScreen && !inBattle;
-            SelectView(key, "screen");
-            uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
+            bool title = titleUi.titleScreen && !inBattle;
+            ui.SelectView(key, "screen");
+            ui.uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
             // Màn mở đầu chỉ để lại cảnh ải làm nền, chưa vẽ giao diện màn chính.
             if (inBattle)
             {
-                useCodeGeometry = true;
-                BattleHUD();
+                ui.useCodeGeometry = true;
+                battleUi.BattleHUD();
             }
             else if (!title)
-                HubUI();
+                hubUi.HubUI();
             if (modal != ModalId.None)
             {
-                BeginPopup(modal, modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or MapView or ChestModal);
+                ui.BeginPopup(modal,
+                    modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or HubScreens.MapView or PopupScreens.ChestModal);
                 if (modal == ModalId.Book)
-                    Book();
+                    popupUi.Book();
                 else if (modal == ModalId.Settings)
-                    Settings();
+                    popupUi.Settings();
                 else if (modal == ModalId.Prebattle)
-                    Prebattle();
+                    battleUi.Prebattle();
                 else if (modal == ModalId.Choice)
-                    ChoiceModal();
-                else if (modal == MapView)
-                    MapPopup();
-                else if (modal == ChestModal)
-                    ChestPopup();
-                else if (modal == UnlockModal)
-                    UnlockPopup();
+                    popupUi.ChoiceModal();
+                else if (modal == HubScreens.MapView)
+                    battleUi.MapPopup();
+                else if (modal == PopupScreens.ChestModal)
+                    popupUi.ChestPopup();
+                else if (modal == FeatureUnlocks.UnlockModal)
+                    unlocks.UnlockPopup();
             }
             else if (inBattle && resolved)
             {
-                BeginPopup("result");
-                Result();
+                ui.BeginPopup("result");
+                battleUi.Result();
             }
             else if (inBattle && paused)
             {
-                BeginPopup("pause");
-                PausePopup();
+                ui.BeginPopup("pause");
+                battleUi.PausePopup();
             }
 
             if (title)
-                TitleOverlay();
+                titleUi.TitleOverlay();
             // Lớp hướng dẫn tân thủ nằm trên mọi màn và popup, chỉ dưới toast.
-            TutorialOverlay();
+            tutorial.TutorialOverlay();
             if (Time.unscaledTime < toastUntil)
             {
-                SelectView("toast", "notification");
-                Surface(438, 806, 870, 64, C("#183e53"));
-                Icon(454, 820, 32, "Check");
-                Text(500, 822, 780, toast, label, 40);
+                ui.SelectView("toast", "notification");
+                ui.Surface(438, 806, 870, 64, StudioCanvas.C("#183e53"));
+                ui.Icon(454, 820, 32, "Check");
+                ui.Text(500, 822, 780, toast, ui.label, 40);
             }
         }
     }
