@@ -41,7 +41,7 @@ namespace CatTanks
             if (IllustratedButton(680, 636, 580, 90, elapsed < 60 ? "ĐANG TÍCH LŨY • ĐỢI 1 PHÚT" : "NHẬN TOÀN BỘ", "item-afkChest", elapsed >= 60, true))
             {
                 ClaimIdle();
-                modal = "";
+                modal = ModalId.None;
             }
 
             Enlarge(26);
@@ -118,11 +118,11 @@ namespace CatTanks
             Hub();
             if (arena)
             {
-                page = "town";
-                tab = "arena";
+                page = PageId.Town;
+                tab = TabId.Arena;
             }
             else
-                page = "march";
+                page = PageId.March;
             scroll = Vector2.zero;
         }
     }

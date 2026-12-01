@@ -117,7 +117,7 @@ namespace CatTanks
             Text(1058, 586, 362, firstClear.Count > 0 ? "Thưởng lần đầu: " + string.Join(", ", firstClear) : "Thưởng: xu, XP mèo, bụi", small, 56);
             if (Button(1056, 656, 366, 60, "CHỌN ẢI NÀY", pickOpen, normalSpriteKey: "blue"))
             {
-                modal = "";
+                modal = ModalId.None;
                 SelectStage(mapPick + 1);
             }
 
@@ -125,7 +125,7 @@ namespace CatTanks
             if (IllustratedButton(1056, 726, 366, 76, "XUẤT KÍCH", "Battle", pickOpen, true))
             {
                 SelectStage(mapPick + 1);
-                modal = "prebattle";
+                modal = ModalId.Prebattle;
             }
 
             Enlarge(28);
@@ -160,22 +160,22 @@ namespace CatTanks
             }
 
             // Quái sẽ gặp.
-            var species = s.waves.SelectMany(w => w.types.Select(t => t.ToString())).Where(t => t != "beast-8").Distinct().Take(s.boss ? 7 : 8).ToList();
+            var species = s.waves.SelectMany(w => w.types.Select(t => t.ToString())).Where(t => t != MonsterId.Boss).Distinct().Take(s.boss ? 7 : 8).ToList();
             if (s.boss)
-                species.Add("beast-8");
+                species.Add(MonsterId.Boss);
             Surface(810, 184, 640, 430, Color.white, catsFrame: "Detail");
             Text(828, 194, 600, $"QUÁI SẼ GẶP · {s.waves.Count} đợt · {s.waves.Sum(w => w.count)} con", subtitle, 36);
             for (int k = 0; k < species.Count; k++)
             {
                 float x = 826 + k % 4 * 154, y = 236 + k / 4 * 186;
-                bool boss = species[k] == "beast-8";
+                bool boss = species[k] == MonsterId.Boss;
                 Surface(x, y, 146, 176, Color.white, catsFrame: boss ? "Gold" : "Tile");
                 Art(x + 10, y + 8, 126, 110, species[k]);
                 Text(x + 4, y + 122, 138, boss ? "TRÙM" : db.Monster(species[k]).name, small, 48, align: TextAnchor.UpperCenter);
             }
 
             // Kỹ năng mang theo, lồng, và nút xuất kích.
-            int moonCages = Mathf.Min(5, profile.Get("moonCage")), beastCages = Mathf.Min(5 - moonCages, profile.Get("beastCage"));
+            int moonCages = Mathf.Min(5, profile.Get(ResourceId.MoonCage)), beastCages = Mathf.Min(5 - moonCages, profile.Get(ResourceId.BeastCage));
             Surface(150, 628, 640, 120, Color.white, catsFrame: "Ink");
             Text(168, 636, 300, "KỸ NĂNG", small, 26);
             for (int k = 0; k < 4; k++)
@@ -242,9 +242,9 @@ namespace CatTanks
         void EditFormation(string slot)
         {
             teamSlot = slot;
-            modal = "";
-            page = "barracks";
-            tab = "squad";
+            modal = ModalId.None;
+            page = PageId.Barracks;
+            tab = TabId.Squad;
             backToPrebattle = true;
         }
 
@@ -272,12 +272,12 @@ namespace CatTanks
             }
         }
 
-        string UnitIcon(Actor u) => u.role == "tower" || u.role == "aux" ? u.weapon.id : string.IsNullOrEmpty(u.asset) ? "cat-0" : u.asset;
+        string UnitIcon(Actor u) => u.role == UnitRole.Tower || u.role == UnitRole.Aux ? u.weapon.id : string.IsNullOrEmpty(u.asset) ? "cat-0" : u.asset;
         string UnitName(Actor u)
         {
-            if (u.role == "companion")
+            if (u.role == UnitRole.Companion)
                 return db.Monster(u.asset).name;
-            if (u.role == "infantry")
+            if (u.role == UnitRole.Infantry)
                 return u.index < profile.squad.Length && !string.IsNullOrEmpty(profile.squad[u.index]) ? db.Cat(u.asset).name : "Dân quân";
             return u.weapon.name;
         }

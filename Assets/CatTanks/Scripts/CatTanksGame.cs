@@ -18,7 +18,7 @@ namespace CatTanks
         bool useNativeWeaponVfx = true;
         [SerializeField]
         bool useWebWeaponVfx = true;
-        public string page = "march", tab = "cats", modal = "", toast = "";
+        public string page = PageId.March, tab = TabId.Cats, modal = ModalId.None, toast = "";
         public const string FreshStartPref = "CatTanks.FreshStartEachPlay";
         public int selectedCat, selectedTurret, selectedPet, bookTab, selectedOpponent;
         float toastUntil, soundAt;
@@ -138,7 +138,7 @@ namespace CatTanks
         public void StartBattle(bool classic = false, bool arena = false)
         {
             titleScreen = false;
-            modal = "";
+            modal = ModalId.None;
             paused = false;
             resolved = false;
             receipt = null;
@@ -171,10 +171,10 @@ namespace CatTanks
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (!string.IsNullOrEmpty(modal))
-                    modal = "";
+                    modal = ModalId.None;
                 else if (inBattle && !resolved)
                     paused = !paused;
-                else if (!inBattle && page != "march")
+                else if (!inBattle && page != PageId.March)
                     StepBack();
             }
             else if (Input.GetKeyDown(KeyCode.B))
@@ -186,7 +186,7 @@ namespace CatTanks
             }
 
             bool spaceForPause = Input.GetKeyDown(KeyCode.Space) && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject);
-            if (!guided && (Input.GetKeyDown(KeyCode.P) || spaceForPause) && !resolved && modal == "")
+            if (!guided && (Input.GetKeyDown(KeyCode.P) || spaceForPause) && !resolved && modal == ModalId.None)
                 paused = !paused;
             if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !TutorialHoldsBattle)
             {
@@ -238,7 +238,7 @@ namespace CatTanks
 
             inBattle = false;
             paused = false;
-            modal = "";
+            modal = ModalId.None;
             RebuildHubScene();
         }
 
@@ -302,33 +302,33 @@ namespace CatTanks
         {
             switch (id)
             {
-                case "coins":
+                case ResourceId.Coins:
                     return "xu";
-                case "gem":
+                case ResourceId.Gem:
                     return "ngọc";
-                case "spiritDust":
+                case ResourceId.SpiritDust:
                     return "bụi";
-                case "catXp":
+                case ResourceId.CatXp:
                     return "XP mèo";
-                case "forgeStone":
+                case ResourceId.ForgeStone:
                     return "đá rèn";
-                case "soulEssence":
+                case ResourceId.SoulEssence:
                     return "tinh chất";
-                case "summonScroll":
+                case ResourceId.SummonScroll:
                     return "vé";
-                case "skillCore":
+                case ResourceId.SkillCore:
                     return "lõi";
-                case "beastCage":
+                case ResourceId.BeastCage:
                     return "lồng thú";
-                case "moonCage":
+                case ResourceId.MoonCage:
                     return "lồng trăng";
-                case "monsterChow":
+                case ResourceId.MonsterChow:
                     return "thức ăn";
-                case "arenaToken":
+                case ResourceId.ArenaToken:
                     return "huy hiệu";
-                case "relicStone":
+                case ResourceId.RelicStone:
                     return "đá di vật";
-                case "accountXp":
+                case ResourceId.AccountXp:
                     return "XP chỉ huy";
                 default:
                     return id;
@@ -415,11 +415,11 @@ namespace CatTanks
                 PlayerPrefs.Save();
             }
 
-            if (!inBattle && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue") && FeatureGate("classic"))
+            if (!inBattle && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue") && FeatureGate(FeatureId.Classic))
                 StartBattle(true);
             // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
             if (inBattle && IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))
-                modal = "book";
+                modal = ModalId.Book;
             if (Button(810, 526, 320, 64, "Xuất hồ sơ JSON"))
             {
                 profile.Save();
@@ -432,7 +432,7 @@ namespace CatTanks
             if (Button(470, 638, 660, 80, "LƯU & ĐÓNG", true, true))
             {
                 profile.Save();
-                modal = "";
+                modal = ModalId.None;
             }
 
             Enlarge(26);
@@ -440,10 +440,10 @@ namespace CatTanks
 
         void ToggleBook()
         {
-            if (modal == "book")
-                modal = "";
-            else if (modal == "" && (!inBattle || (!paused && !resolved)))
-                modal = "book";
+            if (modal == ModalId.Book)
+                modal = ModalId.None;
+            else if (modal == ModalId.None && (!inBattle || (!paused && !resolved)))
+                modal = ModalId.Book;
         }
     }
 }

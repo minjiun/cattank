@@ -54,27 +54,27 @@ namespace CatTanks
         };
         string BarracksSectionView() => tab switch
         {
-            "fortress" => FortView,
-            "squad" => TeamView,
-            "presets" => SavesView,
-            "skills" => SkillView,
-            "monsters" => PetView,
-            "nexus" => CrystalView,
+            TabId.Fortress => FortView,
+            TabId.Squad => TeamView,
+            TabId.Presets => SavesView,
+            TabId.Skills => SkillView,
+            TabId.Monsters => PetView,
+            TabId.Nexus => CrystalView,
             _ => RosterView
         };
         void TeamTabs()
         {
-            if (TabButton(1010, 104, 220, 52, "BỐ TRÍ", tab == "squad", "Interface/Cats/Tab-squad"))
+            if (TabButton(1010, 104, 220, 52, "BỐ TRÍ", tab == TabId.Squad, "Interface/Cats/Tab-squad"))
             {
-                tab = "squad";
+                tab = TabId.Squad;
             }
 
-            if (TabButton(1246, 104, 220, 52, FeatureOpen("presets") ? "ĐỘI LƯU" : "ĐỘI LƯU · ẢI " + FeatureStage("presets"), tab == "presets", "Interface/Cats/Tab-presets"))
+            if (TabButton(1246, 104, 220, 52, FeatureOpen(FeatureId.Presets) ? "ĐỘI LƯU" : "ĐỘI LƯU · ẢI " + FeatureStage(FeatureId.Presets), tab == TabId.Presets, "Interface/Cats/Tab-presets"))
             {
-                tab = "presets";
+                tab = TabId.Presets;
             }
 
-            FeatureBadge(1246, 104, 220, 52, "presets", label: LockLabel.None);
+            FeatureBadge(1246, 104, 220, 52, FeatureId.Presets, label: LockLabel.None);
         }
 
         // ================= Đội hình (Formation) =================
@@ -498,12 +498,12 @@ namespace CatTanks
 
             Enlarge(22);
             Surface(1076, 604, 440, 243, Color.white, catsFrame: "CombatPlate");
-            Art(1093, 622, 44, 44, RewardIcon("coins"));
+            Art(1093, 622, 44, 44, RewardIcon(ResourceId.Coins));
             Text(1146, 628, 138, N(coin), subtitle, 40, size: 29);
             Art(1283, 622, 44, 44, "item-spiritDust");
             Text(1336, 628, 155, N(dust), subtitle, 40, size: 29);
             Text(1094, 672, 400, turret.level >= cap ? "Cần nâng sao để tăng giới hạn cấp" : $"Cấp {turret.level} → {turret.level + 1}", small, 38, size: 22);
-            if (Button(1092, 715, 408, 109, "NÂNG CẤP", turret.level < cap && profile.Get("coins") >= coin && profile.Get("spiritDust") >= dust, true) && Pay(("coins", coin), ("spiritDust", dust)))
+            if (Button(1092, 715, 408, 109, "NÂNG CẤP", turret.level < cap && profile.Get(ResourceId.Coins) >= coin && profile.Get(ResourceId.SpiritDust) >= dust, true) && Pay(("coins", coin), ("spiritDust", dust)))
             {
                 turret.level++;
                 profile.Track("upgrade");
@@ -518,11 +518,11 @@ namespace CatTanks
         {
             Surface(118, 108, 1364, 110, Color.white, catsFrame: "Ink");
             Text(134, 112, 760, "Hang quái đồng hành", title, 55, size: 38);
-            Text(134, 166, 760, $"{profile.Get("monsterChow")} thức ăn · Bắt quái: làm yếu mục tiêu rồi nhấn C trong trận", small, 30);
-            if (IllustratedButton(910, 122, 276, 82, $"Lồng thú ×{profile.Get("beastCage")}", "item-beastCage", profile.Get("beastCage") > 0))
+            Text(134, 166, 760, $"{profile.Get(ResourceId.MonsterChow)} thức ăn · Bắt quái: làm yếu mục tiêu rồi nhấn C trong trận", small, 30);
+            if (IllustratedButton(910, 122, 276, 82, $"Lồng thú ×{profile.Get(ResourceId.BeastCage)}", "item-beastCage", profile.Get(ResourceId.BeastCage) > 0))
                 OpenCage(false);
             Enlarge(20);
-            if (IllustratedButton(1196, 122, 276, 82, $"Lồng trăng ×{profile.Get("moonCage")}", "item-moonCage", profile.Get("moonCage") > 0, true))
+            if (IllustratedButton(1196, 122, 276, 82, $"Lồng trăng ×{profile.Get(ResourceId.MoonCage)}", "item-moonCage", profile.Get(ResourceId.MoonCage) > 0, true))
                 OpenCage(true);
             Enlarge(20);
             // Ba ô đồng hành.
@@ -763,7 +763,7 @@ namespace CatTanks
             SectionWallet(971, "gem", "NGỌC");
             SectionWallet(1191, "summonScroll", "VÉ GỌI MÈO");
             if (IllustratedButton(1412, 11, 176, 66, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue"))
-                modal = "settings";
+                modal = ModalId.Settings;
             Enlarge(23);
         }
 

@@ -33,16 +33,16 @@ namespace CatTanks.VfxKit
         public bool Handles(Projectile shot) => surface.Find(surface.Weapon(shot.weapon.kind)?.flight) != null;
         VfxRecipe Resolve(BattleEffect effect)
         {
-            if (effect.kind == "text")
+            if (effect.kind == FxKind.Text)
                 return null;
             var tagged = surface.Find(effect.visual);
             if (tagged != null)
                 return tagged;
             switch (effect.kind)
             {
-                case "flash":
+                case FxKind.Flash:
                     return surface.Find("flash");
-                case "impact":
+                case FxKind.Impact:
                     switch (effect.visual)
                     {
                         case "ice":
@@ -55,13 +55,13 @@ namespace CatTanks.VfxKit
                             return surface.Find("hit");
                     }
 
-                case "explosion":
+                case FxKind.Explosion:
                     return surface.Find("death");
-                case "beam":
+                case FxKind.Beam:
                     return surface.Find(effect.size > 20 ? "beam-orbital" : effect.size >= 10 ? "beam-ion" : "beam-sniper");
-                case "lightning":
+                case FxKind.Lightning:
                     return surface.Find("chain");
-                case "ring":
+                case FxKind.Ring:
                     switch (effect.visual)
                     {
                         case "shield":
@@ -109,8 +109,8 @@ namespace CatTanks.VfxKit
                 Vector2 direction = linked ? effect.end : effect.position - effect.end;
                 if (!linked && effect.end == Vector2.zero)
                     direction = Vector2.right;
-                Vector2 position = recipe.id == "arc" && effect.kind == "lightning" ? effect.end : effect.position;
-                float scale = effect.kind == "explosion" ? Mathf.Clamp(effect.size / 38f, .65f, 2.1f) : effect.kind == "impact" ? Mathf.Clamp(effect.size / (recipe.size >= 100 ? 48f : 20f), .65f, 2.1f) : recipe.id == "cage" ? Mathf.Clamp(effect.size / 100f, .65f, 2.1f) : 1;
+                Vector2 position = recipe.id == "arc" && effect.kind == FxKind.Lightning ? effect.end : effect.position;
+                float scale = effect.kind == FxKind.Explosion ? Mathf.Clamp(effect.size / 38f, .65f, 2.1f) : effect.kind == FxKind.Impact ? Mathf.Clamp(effect.size / (recipe.size >= 100 ? 48f : 20f), .65f, 2.1f) : recipe.id == "cage" ? Mathf.Clamp(effect.size / 100f, .65f, 2.1f) : 1;
                 surface.Draw(recipe, position, direction, phase, scale, effect.id);
                 if (recipe.id == "chain")
                     surface.Draw("arc", effect.end, Vector2.right, phase, .62f, effect.id);
@@ -128,7 +128,7 @@ namespace CatTanks.VfxKit
         }
 
         VfxRecipe Flight(Projectile shot) => surface.Find(surface.Weapon(shot.weapon.kind)?.flight);
-        static bool IsFalling(Projectile shot) => shot.weapon.kind == "mortar" || shot.weapon.kind == "bomb";
+        static bool IsFalling(Projectile shot) => shot.weapon.kind == WeaponKind.Mortar || shot.weapon.kind == WeaponKind.Bomb;
         static Vector2 Direction(Projectile shot)
         {
             var movement = shot.position - shot.previous;
@@ -193,12 +193,12 @@ namespace CatTanks.VfxKit
 
         void DrawStatuses(Battle battle)
         {
-            if (battle.Buff("shield") > 0)
+            if (battle.Buff(BuffId.Shield) > 0)
                 surface.Draw("shield-loop", new Vector2(battle.playerX, 350), Vector2.right, Loop(battle.time, .8f), 2.4f, 0);
-            if (battle.Buff("rally") > 0)
+            if (battle.Buff(BuffId.Rally) > 0)
                 surface.Draw("rally-loop", new Vector2(battle.playerX - 93, 307), Vector2.up, Loop(battle.time, .7f), 1.2f, 0);
-            if (battle.Buff("poison") > 0 || battle.Buff("frost") > 0 || battle.Buff("slow") > 0)
-                surface.Draw(battle.Buff("poison") > 0 ? "poison-loop" : "slow-loop", new Vector2(battle.playerX - 90, 275), Vector2.right, Loop(battle.time, .7f), 1.2f, 0);
+            if (battle.Buff(BuffId.Poison) > 0 || battle.Buff(BuffId.Frost) > 0 || battle.Buff(BuffId.Slow) > 0)
+                surface.Draw(battle.Buff(BuffId.Poison) > 0 ? "poison-loop" : "slow-loop", new Vector2(battle.playerX - 90, 275), Vector2.right, Loop(battle.time, .7f), 1.2f, 0);
             foreach (var actor in battle.enemies)
             {
                 if (actor.dead || !actor.visible)
@@ -211,7 +211,7 @@ namespace CatTanks.VfxKit
                 Vector2 anchor = actor.position + Vector2.up * (size * .42f);
                 if (actor.stun > 0)
                     Status("stun-loop", anchor, actor);
-                if (actor.slow > 0 || battle.Buff("freeze") > 0)
+                if (actor.slow > 0 || battle.Buff(BuffId.Freeze) > 0)
                     Status("slow-loop", anchor + new Vector2(-20, -19), actor);
                 if (actor.burn > 0)
                     Status("burn-loop", anchor + new Vector2(0, -31), actor);

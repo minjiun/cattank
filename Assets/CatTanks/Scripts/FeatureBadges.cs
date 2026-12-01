@@ -77,16 +77,16 @@ namespace CatTanks
             switch (index)
             {
                 case 0:
-                    FeatureBadge(x, y, w, h, "town", DotTown);
+                    FeatureBadge(x, y, w, h, FeatureId.Town, DotTown);
                     break;
                 case 1:
-                    FeatureBadge(x, y, w, h, "arena", DotArena);
+                    FeatureBadge(x, y, w, h, FeatureId.Arena, DotArena);
                     break;
                 case 3:
                     FeatureBadge(x, y, w, h, null, DotBarracks);
                     break;
                 case 4:
-                    FeatureBadge(x, y, w, h, "quests", DotQuests);
+                    FeatureBadge(x, y, w, h, FeatureId.Quests, DotQuests);
                     break;
             }
         }
@@ -102,17 +102,17 @@ namespace CatTanks
 
         // ---- Khi nào có chấm đỏ ----
         // Rương AFK: đợi đủ 30 phút, vì mốc 60 giây của nút NHẬN sẽ làm chấm gần như luôn sáng.
-        bool DotAfk => FeatureOpen("afk") && Profile.Now - profile.lastIdle >= 1800;
+        bool DotAfk => FeatureOpen(FeatureId.Afk) && Profile.Now - profile.lastIdle >= 1800;
 
-        bool DotSummon => FeatureOpen("summon") && profile.Get("summonScroll") >= 1;
+        bool DotSummon => FeatureOpen(FeatureId.Summon) && profile.Get(ResourceId.SummonScroll) >= 1;
 
         // Đấu trường không giới hạn lượt, nên chấm nhắc trận đầu tiên trong ngày.
-        bool DotArena => FeatureOpen("arena") && !(profile.daily.TryGetValue("pvp", out int fights) && fights > 0);
+        bool DotArena => FeatureOpen(FeatureId.Arena) && !(profile.daily.TryGetValue("pvp", out int fights) && fights > 0);
 
-        bool CanLevelCat(OwnedCat cat) => cat.level < (int)db.balance["ascension"]["levelCaps"][cat.tier] && !profile.nexus.Contains(cat.id) && profile.Get("coins") >= Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f)) && profile.Get("catXp") >= Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
+        bool CanLevelCat(OwnedCat cat) => cat.level < (int)db.balance["ascension"]["levelCaps"][cat.tier] && !profile.nexus.Contains(cat.id) && profile.Get(ResourceId.Coins) >= Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f)) && profile.Get(ResourceId.CatXp) >= Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
         bool DotCats => profile.cats.Any(CanLevelCat);
 
-        bool DotSkills => FeatureOpen("skills") && profile.skillSlots.Any(string.IsNullOrEmpty) && db.skills.Any(s => profile.SkillUnlocked(s) && !profile.skillSlots.Contains(s.id));
+        bool DotSkills => FeatureOpen(FeatureId.Skills) && profile.skillSlots.Any(string.IsNullOrEmpty) && db.skills.Any(s => profile.SkillUnlocked(s) && !profile.skillSlots.Contains(s.id));
 
         static readonly int[] CollectionMarks =
         {
@@ -121,14 +121,14 @@ namespace CatTanks
             15,
             20
         };
-        bool DotMonsters => FeatureOpen("monsters") && (profile.Get("beastCage") > 0 || profile.Get("moonCage") > 0 || CollectionMarks.Any(n => profile.pets.Count >= n && !profile.collectionClaimed.Contains(n)));
+        bool DotMonsters => FeatureOpen(FeatureId.Monsters) && (profile.Get(ResourceId.BeastCage) > 0 || profile.Get(ResourceId.MoonCage) > 0 || CollectionMarks.Any(n => profile.pets.Count >= n && !profile.collectionClaimed.Contains(n)));
 
-        bool DotQuests => FeatureOpen("quests") && (DailyChestReady || QuestIds.Any(QuestReady));
+        bool DotQuests => FeatureOpen(FeatureId.Quests) && (DailyChestReady || QuestIds.Any(QuestReady));
 
         // Chấm ở nút cha trên thanh điều hướng gom từ các mục con.
-        bool DotBarracks => DotCats || DotSkills || DotMonsters || AnyFeatureNew("skills", "fortress", "monsters", "nexus", "presets");
+        bool DotBarracks => DotCats || DotSkills || DotMonsters || AnyFeatureNew(FeatureId.Skills, FeatureId.Fortress, FeatureId.Monsters, FeatureId.Nexus, FeatureId.Presets);
 
-        bool DotTown => FeatureOpen("town") && (DotSummon || AnyFeatureNew("town", "shop", "summon"));
+        bool DotTown => FeatureOpen(FeatureId.Town) && (DotSummon || AnyFeatureNew(FeatureId.Town, FeatureId.Shop, FeatureId.Summon));
 
         // ---- Nhiệm vụ ngày (dùng chung cho bảng nhiệm vụ và chấm đỏ) ----
         static readonly string[] QuestIds =

@@ -101,13 +101,13 @@ namespace CatTanks.Editor
 
                 )
                     game.profile.Add(item, 100000);
-                game.profile.Add("summonScroll", 20);
-                game.profile.Add("gem", 10000);
-                game.profile.Add("skillCore", 50);
-                await Page(game, "march");
-                Check(Texts(game).Any(t => t.text == game.profile.Get("coins").ToString("N0")), "Currency displays live profile values");
+                game.profile.Add(ResourceId.SummonScroll, 20);
+                game.profile.Add(ResourceId.Gem, 10000);
+                game.profile.Add(ResourceId.SkillCore, 50);
+                await Page(game, PageId.March);
+                Check(Texts(game).Any(t => t.text == game.profile.Get(ResourceId.Coins).ToString("N0")), "Currency displays live profile values");
                 // Bản đồ chương: mỗi chương 5 ải nối thành đường đi; chọn nút ải rồi bấm CHỌN ẢI NÀY.
-                game.modal = "map";
+                game.modal = ModalId.Map;
                 await Show(game);
                 var stageCards = game.CanvasRoot.GetComponentsInChildren<StudioButtonLayout>().Where(l => l.content == StudioButtonLayout.Content.Stage).ToArray();
                 Check(stageCards.Length == 5 && stageCards.All(l => l.icon.sprite && !l.icon.raycastTarget), "Chapter map shows five stage nodes with artwork");
@@ -123,72 +123,72 @@ namespace CatTanks.Editor
                 await Show(game);
                 Click(game, "CHỌN ẢI NÀY");
                 await Show(game);
-                Check(game.profile.selected == 2 && game.modal == "", "Stage node + CHỌN ẢI NÀY selects its stage");
-                game.modal = "map";
+                Check(game.profile.selected == 2 && game.modal == ModalId.None, "Stage node + CHỌN ẢI NÀY selects its stage");
+                game.modal = ModalId.Map;
                 await Show(game);
                 ClickBinding(game, "button::190:600");
                 await Show(game);
                 Click(game, "CHỌN ẢI NÀY");
                 await Show(game);
-                await Page(game, "barracks", "cats");
-                int level = game.profile.cats[0].level, gold = game.profile.Get("coins");
+                await Page(game, PageId.Barracks, TabId.Cats);
+                int level = game.profile.cats[0].level, gold = game.profile.Get(ResourceId.Coins);
                 ClickBinding(game, "button::350:246");
-                Check(game.selectedCat == 1 && game.tab == "cat", "The entire cat card opens that cat's detail page");
+                Check(game.selectedCat == 1 && game.tab == TabId.Cat, "The entire cat card opens that cat's detail page");
                 await Show(game);
                 ClickBinding(game, "button::128:370");
                 Check(game.selectedCat == 0, "‹ on the detail page switches to the previous cat");
                 await Show(game);
                 Click(game, "NÂNG CẤP");
                 await Show(game);
-                Check(game.profile.cats[0].level == level + 1 && game.profile.Get("coins") < gold, "Cat upgrade button changes level and charges actual cost");
-                await Page(game, "barracks", "squad");
+                Check(game.profile.cats[0].level == level + 1 && game.profile.Get(ResourceId.Coins) < gold, "Cat upgrade button changes level and charges actual cost");
+                await Page(game, PageId.Barracks, TabId.Squad);
                 ClickBinding(game, "button::810:226");
                 await Show(game);
                 Click(game, "Gỡ khỏi ô");
                 await Show(game);
                 Check(game.profile.squad[0] == "", "Formation slot clears the actual squad member");
-                await Page(game, "barracks", "fortress");
+                await Page(game, PageId.Barracks, TabId.Fortress);
                 Click(game, "Lắp chim 1");
                 await Show(game);
-                Check(game.modal == "choice", "Bird (module) slot opens the choice prefab");
+                Check(game.modal == ModalId.Choice, "Bird (module) slot opens the choice prefab");
                 Check(!Buttons(game).First(b => Label(b) == "‹").interactable, "Choice popup blocks background navigation");
                 Click(game, "Gỡ chim");
                 await Show(game);
-                Check(game.modal == "", "Picker closes after choosing");
-                await Page(game, "barracks", "skills");
-                int cores = game.profile.Get("skillCore");
+                Check(game.modal == ModalId.None, "Picker closes after choosing");
+                await Page(game, PageId.Barracks, TabId.Skills);
+                int cores = game.profile.Get(ResourceId.SkillCore);
                 Click(game, "NÂNG CẤP ·");
                 await Show(game);
-                Check(game.profile.skillLevels["heal"] == 2 && game.profile.Get("skillCore") == cores - 1, "Skill upgrade uses the canonical skill and real core cost");
-                await Page(game, "town", "summon");
-                int tickets = game.profile.Get("summonScroll"), owned = game.profile.cats.Sum(c => 1 + c.copies);
+                Check(game.profile.skillLevels["heal"] == 2 && game.profile.Get(ResourceId.SkillCore) == cores - 1, "Skill upgrade uses the canonical skill and real core cost");
+                await Page(game, PageId.Town, TabId.Summon);
+                int tickets = game.profile.Get(ResourceId.SummonScroll), owned = game.profile.cats.Sum(c => 1 + c.copies);
                 Click(game, "GỌI 1 LẦN");
                 await Show(game);
-                Check(game.profile.Get("summonScroll") == tickets - 1 && game.profile.cats.Sum(c => 1 + c.copies) == owned + 1, "Summon button spends one ticket and grants a cat/copy");
-                await Page(game, "town", "shop");
-                int cages = game.profile.Get("beastCage");
-                gold = game.profile.Get("coins");
+                Check(game.profile.Get(ResourceId.SummonScroll) == tickets - 1 && game.profile.cats.Sum(c => 1 + c.copies) == owned + 1, "Summon button spends one ticket and grants a cat/copy");
+                await Page(game, PageId.Town, TabId.Shop);
+                int cages = game.profile.Get(ResourceId.BeastCage);
+                gold = game.profile.Get(ResourceId.Coins);
                 ClickBinding(game, "button::386:358");
                 await Show(game);
-                Check(game.profile.Get("beastCage") == cages + 1 && game.profile.Get("coins") == gold - 1500, "Shop button spends coins and grants exactly one cage");
+                Check(game.profile.Get(ResourceId.BeastCage) == cages + 1 && game.profile.Get(ResourceId.Coins) == gold - 1500, "Shop button spends coins and grants exactly one cage");
                 game.profile.daily["idle"] = 1;
-                await Page(game, "quests");
-                gold = game.profile.Get("coins");
+                await Page(game, PageId.Quests);
+                gold = game.profile.Get(ResourceId.Coins);
                 ClickBinding(game, "button::1220:268");
                 await Show(game);
                 // Thưởng nhiệm vụ tính theo ải cao nhất đã qua (CatTanksGame.StageScaled), không còn cố định 40 xu.
                 int questCoins = Mathf.Max(40, Mathf.RoundToInt(game.db.stages[Mathf.Clamp(game.profile.highestCleared, 1, game.db.stages.Count) - 1].firstClearRewards["coins"] * .3f / 10f) * 10);
-                Check(game.profile.claimed.Contains("idle") && game.profile.Get("coins") == gold + questCoins, "Quest claim grants the real reward once");
+                Check(game.profile.claimed.Contains("idle") && game.profile.Get(ResourceId.Coins) == gold + questCoins, "Quest claim grants the real reward once");
                 ClickBinding(game, "button::1220:268", false);
                 await Show(game);
-                Check(game.profile.Get("coins") == gold + questCoins, "Claimed quest cannot grant a second reward");
+                Check(game.profile.Get(ResourceId.Coins) == gold + questCoins, "Claimed quest cannot grant a second reward");
                 game.profile.lastIdle = Profile.Now - 3600;
-                await Page(game, "chest");
-                gold = game.profile.Get("coins");
+                await Page(game, PageId.Chest);
+                gold = game.profile.Get(ResourceId.Coins);
                 Click(game, "NHẬN TOÀN BỘ");
                 await Show(game);
-                Check(game.profile.Get("coins") > gold && Profile.Now - game.profile.lastIdle < 5, "AFK claim updates wallet and collection time");
-                await Page(game, "barracks", "presets");
+                Check(game.profile.Get(ResourceId.Coins) > gold && Profile.Now - game.profile.lastIdle < 5, "AFK claim updates wallet and collection time");
+                await Page(game, PageId.Barracks, TabId.Presets);
                 Click(game, "LƯU ĐỘI HIỆN TẠI");
                 await Show(game);
                 Check(game.profile.presets[0] != null, "Preset button saves a real loadout");
@@ -196,18 +196,18 @@ namespace CatTanks.Editor
                 ClickBinding(game, "button::1186:369");
                 await Show(game);
                 Check(game.profile.squad[0] == "", "Preset button restores the saved loadout");
-                game.modal = "settings";
+                game.modal = ModalId.Settings;
                 await Show(game);
                 var input = game.CanvasRoot.GetComponentsInChildren<InputField>().First();
                 input.SetTextWithoutNotify("Mockup UI test");
                 input.onEndEdit.Invoke("Mockup UI test");
                 Check(game.profile.name == "Mockup UI test" && Profile.Load(game.db).name == "Mockup UI test", "Name input persists to the isolated test profile");
-                await Page(game, "march");
+                await Page(game, PageId.March);
                 string stageArt = $"stage-{game.db.stages[game.profile.selected - 1].Art:00}";
                 Check(game.CanvasRoot.GetComponentsInChildren<Image>().Any(i => i.sprite && i.sprite.name == stageArt), "March shows the selected stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
-                Check(game.modal == "prebattle", "Deploy action opens the prebattle prefab");
+                Check(game.modal == ModalId.Prebattle, "Deploy action opens the prebattle prefab");
                 Check(game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174" && b.GetComponent<Image>().sprite?.name == stageArt), "Prebattle uses the same stage artwork");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
@@ -279,7 +279,7 @@ namespace CatTanks.Editor
             )
             {
                 var parts = key.Split('-');
-                await Page(game, parts[0] == "home" ? "march" : parts[0], parts.Length > 1 ? parts[1] : "cats");
+                await Page(game, parts[0] == "home" ? PageId.March : parts[0], parts.Length > 1 ? parts[1] : TabId.Cats);
                 Capture(game, key);
             }
 
@@ -298,11 +298,11 @@ namespace CatTanks.Editor
                 Capture(game, key);
             }
 
-            await Page(game, "barracks", "fortress");
+            await Page(game, PageId.Barracks, TabId.Fortress);
             Click(game, "Chim 1");
             await Show(game);
             Capture(game, "choice");
-            game.modal = "";
+            game.modal = ModalId.None;
             game.StartBattle();
             game.enabled = false;
             game.battle.Spawn("bug-0", 1000);
@@ -317,9 +317,9 @@ namespace CatTanks.Editor
             typeof(CatTanksGame).GetMethod("Resolve", Private).Invoke(game, null);
             await Show(game);
             Capture(game, "result");
-            int gold = game.profile.Get("coins");
+            int gold = game.profile.Get(ResourceId.Coins);
             await Show(game);
-            Check(game.profile.Get("coins") == gold, "Refreshing result popup does not duplicate rewards");
+            Check(game.profile.Get(ResourceId.Coins) == gold, "Refreshing result popup does not duplicate rewards");
             int stage = game.profile.selected;
             Click(game, "ẢI TIẾP THEO");
             await Show(game);
@@ -393,7 +393,7 @@ namespace CatTanks.Editor
         {
             game.page = page;
             game.tab = tab;
-            game.modal = "";
+            game.modal = ModalId.None;
             await Show(game);
         }
 

@@ -41,7 +41,7 @@ namespace CatTanks
             aliveIds.Clear();
             retiredIds.Clear();
             foreach (var effect in battle.effects)
-                if (effect.kind != "text" && effect.kind != "web" && !Battle.HasWeaponEffects(effect.weaponKind) && (skip == null || !skip(effect)))
+                if (effect.kind != FxKind.Text && effect.kind != FxKind.Web && !Battle.HasWeaponEffects(effect.weaponKind) && (skip == null || !skip(effect)))
                     aliveIds.Add(effect.id);
             foreach (int id in active.Keys)
                 if (!aliveIds.Contains(id))
@@ -50,7 +50,7 @@ namespace CatTanks
                 Release(id);
             foreach (var effect in battle.effects)
             {
-                if (effect.kind == "text" || effect.kind == "web" || Battle.HasWeaponEffects(effect.weaponKind) || (skip != null && skip(effect)))
+                if (effect.kind == FxKind.Text || effect.kind == FxKind.Web || Battle.HasWeaponEffects(effect.weaponKind) || (skip != null && skip(effect)))
                     continue;
                 var entry = library.For(effect);
                 if (entry == null || !entry.prefab)
@@ -73,10 +73,10 @@ namespace CatTanks
                     }
                 }
 
-                Vector2 pos = effect.kind == "lightning" ? effect.end : effect.position;
+                Vector2 pos = effect.kind == FxKind.Lightning ? effect.end : effect.position;
                 item.root.transform.localPosition = new Vector3(pos.x, pos.y, -1);
                 item.root.transform.localScale = Vector3.one * Mathf.Clamp(effect.size * entry.sizeMultiplier, 20, 320);
-                if (effect.kind == "flash")
+                if (effect.kind == FxKind.Flash)
                 {
                     Vector2 direction = effect.position - effect.end;
                     item.root.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);

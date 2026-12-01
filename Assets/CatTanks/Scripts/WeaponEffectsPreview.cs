@@ -51,7 +51,7 @@ namespace CatTanks
             for (int i = 0; i < WeaponIds.Length; i++)
                 profile.floors[i].turret = WeaponIds[i];
             battle = new Battle(catalog, profile);
-            battle.units.RemoveAll(unit => unit.role != "tower");
+            battle.units.RemoveAll(unit => unit.role != UnitRole.Tower);
             foreach (var unit in battle.units)
             {
                 unit.weapon = catalog.Weapon(WeaponIds[unit.index]).Copy();

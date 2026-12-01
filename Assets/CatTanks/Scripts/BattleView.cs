@@ -381,7 +381,7 @@ namespace CatTanks
             {
                 if (!string.IsNullOrEmpty(a.cat))
                 {
-                    bool tower = a.role == "tower", companion = a.role == "companion";
+                    bool tower = a.role == UnitRole.Tower, companion = a.role == UnitRole.Companion;
                     // Mèo dáng nằm (bộ ảnh 25/11): đầu lệch phải và thấp, nên mũ dịch sang phải và hạ xuống, áo ôm phần thân.
                     if (companion)
                         Image(a.cat, new Vector2(-5, 17), 110, 20, group).name = "Body";
@@ -393,15 +393,15 @@ namespace CatTanks
                     }
                 }
 
-                if (a.role != "companion")
+                if (a.role != UnitRole.Companion)
                 {
                     var pivot = new GameObject("Weapon Pivot").transform;
                     pivot.SetParent(group, false);
-                    Image(a.weapon.asset, new Vector2(a.role == "tower" ? 20 : 13, 0), a.role == "tower" ? 117 : a.role == "aux" ? AuxBirdWidth : 57, 24, pivot, a.weapon.flip).name = "Weapon";
+                    Image(a.weapon.asset, new Vector2(a.role == UnitRole.Tower ? 20 : 13, 0), a.role == UnitRole.Tower ? 117 : a.role == UnitRole.Aux ? AuxBirdWidth : 57, 24, pivot, a.weapon.flip).name = "Weapon";
                 }
 
-                Rect("Health Back", new Vector2(0, a.role == "companion" ? 85 : 55), new Vector2(60, 7), "#10263b", 50, group);
-                Rect("Health Fill", new Vector2(0, a.role == "companion" ? 85 : 55), new Vector2(58, 4), "#8ef587", 51, group);
+                Rect("Health Back", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(60, 7), "#10263b", 50, group);
+                Rect("Health Fill", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(58, 4), "#8ef587", 51, group);
             }
 
             var body = group.Find("Body");
@@ -437,7 +437,7 @@ namespace CatTanks
             if (shownFloors != floors)
                 Fortress(floors);
             tank.localPosition = new Vector3(b.playerX, 175 + Mathf.Sin(b.time * 9) * .8f, 0);
-            shield.gameObject.SetActive(webVfx == null && b.Buff("shield") > 0);
+            shield.gameObject.SetActive(webVfx == null && b.Buff(BuffId.Shield) > 0);
             shield.localPosition = new Vector3(b.playerX, 440, 0);
             decoyView.gameObject.SetActive(b.decoy != null);
             if (b.decoy != null)
@@ -485,7 +485,7 @@ namespace CatTanks
                     }
                     else
                         body.localEulerAngles = new Vector3(0, 0, Mathf.Sin(a.age * 6 + a.phase) * (a.def.flying ? 4 : 2));
-                    Color c = a.slow > 0 || b.Buff("freeze") > 0 ? Catalog.Color("#8ad7ff") : a.poison > 0 ? Catalog.Color("#bbf78b") : a.burn > 0 ? Catalog.Color("#ffb479") : Color.white;
+                    Color c = a.slow > 0 || b.Buff(BuffId.Freeze) > 0 ? Catalog.Color("#8ad7ff") : a.poison > 0 ? Catalog.Color("#bbf78b") : a.burn > 0 ? Catalog.Color("#ffb479") : Color.white;
                     if (webVfx != null && a.flash > 0)
                         c = Color.white;
                     else if (webVfx == null && a.weaponHitFlash > 0)
@@ -505,9 +505,9 @@ namespace CatTanks
                 {
                     // Động tác bắn: lính mèo ngả người ra sau theo độ giật, thú đồng hành chồm tới.
                     float kick = Mathf.Min(a.recoil, 10);
-                    if (a.role == "companion")
+                    if (a.role == UnitRole.Companion)
                         t.localPosition += new Vector3(kick * 1.6f, kick * .4f, 0);
-                    else if (a.role == "infantry")
+                    else if (a.role == UnitRole.Infantry)
                     {
                         t.localPosition += new Vector3(-kick * .8f, 0, 0);
                         t.localEulerAngles = new Vector3(0, 0, kick * 1.1f);
@@ -522,7 +522,7 @@ namespace CatTanks
                         var weapon = visual.weaponRenderer;
                         weapon.sprite = Art(a.weapon.asset);
                         weapon.flipX = a.weapon.flip;
-                        if (a.role == "aux")
+                        if (a.role == UnitRole.Aux)
                         {
                             // Module là chim chiến: bay lơ lửng, không xoay theo hướng ngắm.
                             float flap = b.time * 3.2f + a.index * 1.7f;
@@ -532,7 +532,7 @@ namespace CatTanks
                         else
                         {
                             pivot.localEulerAngles = new Vector3(0, 0, a.angle * Mathf.Rad2Deg);
-                            visual.weapon.localPosition = new Vector3((a.role == "tower" ? 20 : 13) - a.recoil, 0, 0);
+                            visual.weapon.localPosition = new Vector3((a.role == UnitRole.Tower ? 20 : 13) - a.recoil, 0, 0);
                         }
                     }
                 }
@@ -636,7 +636,7 @@ namespace CatTanks
             combatVfx.Render(b, webVfx == null ? null : RenderedByWeb);
             foreach (var e in b.effects)
             {
-                if (e.kind == "text" || e.kind == "web" || webVfx != null && RenderedByWeb(e))
+                if (e.kind == FxKind.Text || e.kind == FxKind.Web || webVfx != null && RenderedByWeb(e))
                     continue;
                 if (Battle.HasWeaponEffects(e.weaponKind))
                 {
@@ -648,12 +648,12 @@ namespace CatTanks
                 float frac = 1 - e.life / e.maxLife;
                 Color color = e.color;
                 color.a = Mathf.Clamp01(e.life / e.maxLife);
-                if (e.kind == "beam" || e.kind == "lightning")
+                if (e.kind == FxKind.Beam || e.kind == FxKind.Lightning)
                 {
                     var line = FxLine();
                     line.startColor = line.endColor = color;
                     line.startWidth = line.endWidth = e.size;
-                    int count = e.kind == "lightning" ? 12 : 2;
+                    int count = e.kind == FxKind.Lightning ? 12 : 2;
                     line.positionCount = count;
                     for (int i = 0; i < count; i++)
                     {
@@ -668,8 +668,8 @@ namespace CatTanks
                     if (combatVfx.Handles(e))
                         continue;
                     float size = e.size * (1 + frac * 2);
-                    FxSprite(e.kind, e.kind == "ring" || e.kind == "explosion" ? ring : disk, e.position, size, color, 46);
-                    if (e.kind == "explosion" || e.kind == "impact")
+                    FxSprite(e.kind, e.kind == FxKind.Ring || e.kind == FxKind.Explosion ? ring : disk, e.position, size, color, 46);
+                    if (e.kind == FxKind.Explosion || e.kind == FxKind.Impact)
                         for (int i = 0; i < 6; i++)
                         {
                             float a = i * 1.047f;

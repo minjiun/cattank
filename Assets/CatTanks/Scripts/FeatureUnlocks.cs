@@ -22,118 +22,118 @@ namespace CatTanks
         {
             new Feature
             {
-                id = "afk",
+                id = FeatureId.Afk,
                 label = "Rương AFK",
                 icon = "item-afkChest",
                 blurb = "Pháo đài tự gom chiến lợi phẩm khi bạn vắng mặt.",
-                page = "march",
+                page = PageId.March,
                 modal = "afk"
             },
             new Feature
             {
-                id = "monsters",
+                id = FeatureId.Monsters,
                 label = "Quái thú",
                 icon = "Interface/Cats/Tab-monsters",
                 blurb = "Mở lồng, nuôi quái và cho chúng ra trận cùng đội.",
-                page = "barracks",
-                tab = "monsters"
+                page = PageId.Barracks,
+                tab = TabId.Monsters
             },
             new Feature
             {
-                id = "book",
+                id = FeatureId.Book,
                 label = "Bách khoa",
                 icon = "Book_1_Purple",
                 blurb = "Tra cứu pháo, vũ khí, chim chiến, quái và mèo.",
-                page = "march",
+                page = PageId.March,
                 modal = "book"
             },
             new Feature
             {
-                id = "skills",
+                id = FeatureId.Skills,
                 label = "Kỹ năng",
                 icon = "Interface/Cats/Tab-skills",
                 blurb = "Xếp bộ 4 kỹ năng và nâng cấp chúng.",
-                page = "barracks",
-                tab = "skills"
+                page = PageId.Barracks,
+                tab = TabId.Skills
             },
             new Feature
             {
-                id = "quests",
+                id = FeatureId.Quests,
                 label = "Nhiệm vụ",
                 icon = "Calendar_Check",
                 blurb = "Nhiệm vụ mỗi ngày và rương thưởng.",
-                page = "quests"
+                page = PageId.Quests
             },
             new Feature
             {
-                id = "town",
+                id = FeatureId.Town,
                 label = "Thành mèo",
                 icon = "Interface/Cats/Tab-fortress",
                 blurb = "Khu phố với cửa tiệm, quán gọi đồng đội và đấu trường.",
-                page = "town",
-                tab = "hub"
+                page = PageId.Town,
+                tab = TabId.Hub
             },
             new Feature
             {
-                id = "shop",
+                id = FeatureId.Shop,
                 label = "Tiếp tế",
                 icon = "item-coins",
                 blurb = "Cửa hàng làm mới mỗi ngày.",
-                page = "town",
-                tab = "shop"
+                page = PageId.Town,
+                tab = TabId.Shop
             },
             new Feature
             {
-                id = "fortress",
+                id = FeatureId.Fortress,
                 label = "Pháo đài",
                 icon = "Gear",
                 blurb = "Gia cố pháo đài, nâng pháo và lắp chim chiến.",
-                page = "barracks",
-                tab = "fortress"
+                page = PageId.Barracks,
+                tab = TabId.Fortress
             },
             new Feature
             {
-                id = "summon",
+                id = FeatureId.Summon,
                 label = SummonTabLabel,
                 icon = "item-summonScroll",
                 blurb = "Dùng vé để gọi thêm mèo về đội.",
-                page = "town",
-                tab = "summon"
+                page = PageId.Town,
+                tab = TabId.Summon
             },
             new Feature
             {
-                id = "arena",
+                id = FeatureId.Arena,
                 label = "Đấu trường",
                 icon = "item-arenaToken",
                 blurb = "Thách đấu đội khác để leo hạng.",
-                page = "town",
-                tab = "arena"
+                page = PageId.Town,
+                tab = TabId.Arena
             },
             new Feature
             {
-                id = "nexus",
+                id = FeatureId.Nexus,
                 label = "Cộng hưởng",
                 icon = "Interface/Cats/Tab-nexus",
                 blurb = "Năm mèo neo kéo cấp cho cả đội.",
-                page = "barracks",
-                tab = "nexus"
+                page = PageId.Barracks,
+                tab = TabId.Nexus
             },
             new Feature
             {
-                id = "presets",
+                id = FeatureId.Presets,
                 label = "Đội lưu",
                 icon = "Interface/Cats/Tab-presets",
                 blurb = "Lưu sẵn 3 đội hình để đổi nhanh.",
-                page = "barracks",
-                tab = "presets"
+                page = PageId.Barracks,
+                tab = TabId.Presets
             },
             new Feature
             {
-                id = "classic",
+                id = FeatureId.Classic,
                 label = "Thử thách trăng",
                 icon = "Badge_Crown",
                 blurb = "Trụ qua 6 đợt quái với bộ kỹ năng riêng. Vào từ nút Thử thách ở màn chính.",
-                page = "march"
+                page = PageId.March
             },
         };
         static Feature FeatureInfo(string id) => Features.FirstOrDefault(f => f.id == id);
@@ -166,12 +166,12 @@ namespace CatTanks
         static string ModalFeature(string modal) => modal == "book" ? "book" : modal == ChestModal ? "afk" : null;
         static string PageFeature(string page, string tab)
         {
-            if (page == "quests")
+            if (page == PageId.Quests)
                 return "quests";
-            if (page == "town")
-                return tab is "summon" or "shop" or "arena" ? tab : "town";
-            if (page == "barracks")
-                return tab is "skills" or "fortress" or "monsters" or "nexus" or "presets" ? tab : null;
+            if (page == PageId.Town)
+                return tab is TabId.Summon or TabId.Shop or TabId.Arena ? tab : "town";
+            if (page == PageId.Barracks)
+                return tab is TabId.Skills or TabId.Fortress or TabId.Monsters or TabId.Nexus or TabId.Presets ? tab : null;
             return null;
         }
 
@@ -210,21 +210,21 @@ namespace CatTanks
             string locked = ModalFeature(modal);
             if (locked != null && !FeatureOpen(locked))
             {
-                modal = "";
+                modal = ModalId.None;
                 Notify(FeatureLockToast(locked));
             }
 
             locked = PageFeature(page, tab);
             if (locked != null && !FeatureOpen(locked))
             {
-                if (page == "town" && tab != "hub" && FeatureOpen("town"))
-                    tab = "hub";
-                else if (page == "barracks")
-                    tab = tab == "presets" ? "squad" : "cats";
+                if (page == PageId.Town && tab != TabId.Hub && FeatureOpen(FeatureId.Town))
+                    tab = TabId.Hub;
+                else if (page == PageId.Barracks)
+                    tab = tab == TabId.Presets ? TabId.Squad : TabId.Cats;
                 else
                 {
-                    page = "march";
-                    tab = "cats";
+                    page = PageId.March;
+                    tab = TabId.Cats;
                 }
 
                 scroll = Vector2.zero;
@@ -233,10 +233,10 @@ namespace CatTanks
 
             VisitFeature(ModalFeature(modal));
             VisitFeature(PageFeature(page, tab));
-            if (page == "town")
+            if (page == PageId.Town)
                 VisitFeature("town");
             // Đang hướng dẫn tân thủ thì hoãn popup "Tính năng mới" tới khi hướng dẫn xong.
-            if (modal == "" && !TutorialActive && UnseenFeatures().Any())
+            if (modal == ModalId.None && !TutorialActive && UnseenFeatures().Any())
                 modal = UnlockModal;
         }
 
@@ -246,7 +246,7 @@ namespace CatTanks
             var waiting = UnseenFeatures().ToList();
             if (waiting.Count == 0)
             {
-                modal = "";
+                modal = ModalId.None;
                 return;
             }
 
@@ -261,7 +261,7 @@ namespace CatTanks
             {
                 SeenFeatures.Add(f.id);
                 profile.Save();
-                modal = "";
+                modal = ModalId.None;
             }
 
             Enlarge(24);
@@ -271,9 +271,9 @@ namespace CatTanks
                 foreach (var other in waiting)
                     SeenFeatures.Add(other.id);
                 profile.Save();
-                page = f.page ?? "march";
-                tab = f.tab ?? "cats";
-                modal = f.modal ?? "";
+                page = f.page ?? PageId.March;
+                tab = f.tab ?? TabId.Cats;
+                modal = f.modal ?? ModalId.None;
                 scroll = Vector2.zero;
             }
 

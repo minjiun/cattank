@@ -34,25 +34,25 @@ namespace CatTanks.VfxKit
         {
             switch (id)
             {
-                case "heal":
+                case SkillId.Heal:
                     return "heal";
-                case "barrage":
+                case SkillId.Barrage:
                     return "ignition";
-                case "shield":
+                case SkillId.Shield:
                     return "ward";
-                case "rally":
+                case SkillId.Rally:
                     return "rally";
-                case "freeze":
+                case SkillId.Freeze:
                     return "frost";
-                case "drone":
+                case SkillId.Drone:
                     return "pulse";
-                case "orbital":
+                case SkillId.Orbital:
                     return "pulse";
-                case "decoy":
+                case SkillId.Decoy:
                     return "portal";
-                case "magnet":
+                case SkillId.Magnet:
                     return "drop";
-                case "kamikaze":
+                case SkillId.Kamikaze:
                     return "rocketblast";
                 default:
                     return null;
@@ -63,25 +63,25 @@ namespace CatTanks.VfxKit
         {
             switch (behavior)
             {
-                case "web":
+                case MonsterBehavior.Web:
                     return "web";
-                case "venom":
-                case "moth":
-                case "queen":
+                case MonsterBehavior.Venom:
+                case MonsterBehavior.Moth:
+                case MonsterBehavior.Queen:
                     return "poison";
-                case "frost":
+                case MonsterBehavior.Frost:
                     return "frost";
-                case "lava":
-                case "boss":
+                case MonsterBehavior.Lava:
+                case MonsterBehavior.Boss:
                     return "fire";
-                case "crystal":
+                case MonsterBehavior.Crystal:
                     return "crystal";
-                case "charge":
-                case "rhino":
+                case MonsterBehavior.Charge:
+                case MonsterBehavior.Rhino:
                     return "dust";
-                case "wolf":
-                case "tiger":
-                case "leap":
+                case MonsterBehavior.Wolf:
+                case MonsterBehavior.Tiger:
+                case MonsterBehavior.Leap:
                     return "slash";
                 default:
                     return "hit";

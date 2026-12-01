@@ -74,17 +74,17 @@ namespace CatTanks
             {
                 switch (shot.weapon.kind)
                 {
-                    case "rapid":
+                    case WeaponKind.Rapid:
                         return ProjectileSprite("Gatling round", Streak(), shot.position, new Vector2(29, 8), HotCore, 35);
-                    case "shell":
+                    case WeaponKind.Shell:
                         return ProjectileSprite("Cannon shell", disk, shot.position, new Vector2(20, 10), HotCore, 35);
-                    case "rocket":
+                    case WeaponKind.Rocket:
                         return ProjectileSprite("Rocket", WeaponSheet("rocket-body", 1, 1)[0], shot.position, new Vector2(33, 20), Color.white, 35);
                 }
             }
 
             string kind = shot.weapon.kind;
-            bool round = kind == "plasma" || kind == "poison" || kind == "ice" || kind == "mortar" || kind == "bomb" || kind == "gravity";
+            bool round = kind == WeaponKind.Plasma || kind == WeaponKind.Poison || kind == WeaponKind.Ice || kind == WeaponKind.Mortar || kind == WeaponKind.Bomb || kind == WeaponKind.Gravity;
             return ProjectileSprite("Projectile", round ? disk : square, shot.position, round ? Vector2.one * 22 : new Vector2(26, 7), Catalog.Color(shot.weapon.color), 35);
         }
 
@@ -109,13 +109,13 @@ namespace CatTanks
             float angle = shot.angle * Mathf.Rad2Deg;
             switch (shot.weapon.kind)
             {
-                case "rapid":
+                case WeaponKind.Rapid:
                     FxSprite("Gatling tracer", Streak(), shot.position - direction * 17, new Vector2(48, 7), HotGold, angle, 34);
                     break;
-                case "shell":
+                case WeaponKind.Shell:
                     FxSprite("Cannon tracer", Streak(), shot.position - direction * 21, new Vector2(56, 13), HotGold, angle, 34);
                     break;
-                case "rocket":
+                case WeaponKind.Rocket:
                     float flicker = 33 + 7 * Mathf.Sin(shot.age * 83 + shot.id);
                     FxSprite("Rocket exhaust", Streak(), shot.position - direction * 25, new Vector2(flicker, 17), HotGold, angle, 34);
                     FxSprite("Rocket exhaust core", Streak(), shot.position - direction * 21, new Vector2(flicker * .6f, 9), HotCore, angle, 34);
@@ -156,14 +156,14 @@ namespace CatTanks
             float progress = Mathf.Clamp01(age / effect.maxLife);
             Vector2 direction = (effect.position - effect.end).normalized;
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            if (effect.kind == "flash")
+            if (effect.kind == FxKind.Flash)
             {
                 DrawMuzzle(effect, direction, angle, progress);
                 return;
             }
 
-            bool rocket = effect.weaponKind == "rocket";
-            if (effect.weaponKind == "rapid")
+            bool rocket = effect.weaponKind == WeaponKind.Rocket;
+            if (effect.weaponKind == WeaponKind.Rapid)
             {
                 var frame = Frame(WeaponSheet("gatling-impact", 4, 2), progress, 1, 5);
                 FxSprite("Gatling hit", frame, effect.position, Vector2.one * 47, Color.white, angle, 46);
@@ -198,7 +198,7 @@ namespace CatTanks
 
         void DrawMuzzle(BattleEffect effect, Vector2 direction, float angle, float progress)
         {
-            if (effect.weaponKind == "rapid")
+            if (effect.weaponKind == WeaponKind.Rapid)
             {
                 int frame = (effect.id + Mathf.FloorToInt(progress * 2)) % 8;
                 var color = new Color(1, 1, 1, 1 - .75f * progress);
@@ -206,7 +206,7 @@ namespace CatTanks
                 return;
             }
 
-            if (effect.weaponKind == "shell")
+            if (effect.weaponKind == WeaponKind.Shell)
             {
                 var frames = WeaponSheet("cannon-muzzle", 4, 2);
                 var flash = progress <= .2f ? frames[0] : Frame(frames, Mathf.InverseLerp(.2f, 1, progress), 1, 7);

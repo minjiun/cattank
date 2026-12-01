@@ -46,15 +46,15 @@ namespace CatTanks.VfxKit.Editor
                 target.stun = float.PositiveInfinity;
                 var source = new Actor
                 {
-                    role = "tower",
+                    role = UnitRole.Tower,
                     position = new Vector2(460, 300),
                     weapon = db.Weapon("turret-4")
                 };
                 battle.Fire(source, target);
-                if (!battle.effects.Any(e => e.kind == "flash") || !battle.effects.Any(e => e.kind == "beam"))
+                if (!battle.effects.Any(e => e.kind == FxKind.Flash) || !battle.effects.Any(e => e.kind == FxKind.Beam))
                     throw new InvalidOperationException("Ray shots must produce both their Web muzzle and beam.");
                 battle.MakeBullet(new Vector2(690, 520), -.25f, db.Weapon("turret-2"), null);
-                battle.Effect("impact", new Vector2(1160, 260), Vector2.zero, "#ffad37", 90, .5f);
+                battle.Effect(FxKind.Impact, new Vector2(1160, 260), Vector2.zero, "#ffad37", 90, .5f);
                 view.Render(battle);
                 Mesh MeshFor(string name) => view.root.transform.Find(name).GetComponent<MeshFilter>().sharedMesh;
                 var smoke = MeshFor("Web VFX smoke");
@@ -72,7 +72,7 @@ namespace CatTanks.VfxKit.Editor
                 if (before.SequenceEqual(particles.vertices))
                     throw new InvalidOperationException("Web particles did not resume.");
                 for (int i = 0; i < 150; i++)
-                    battle.Effect("impact", new Vector2(1160, 260), Vector2.zero, "#ffad37", 90, .5f);
+                    battle.Effect(FxKind.Impact, new Vector2(1160, 260), Vector2.zero, "#ffad37", 90, .5f);
                 view.Render(battle);
                 if (particles.vertexCount != WebCombatVfx.ParticleLimit * 4)
                     throw new InvalidOperationException("Web particles did not honor the shared 2,400-particle cap.");
@@ -126,7 +126,7 @@ namespace CatTanks.VfxKit.Editor
                         {
                             var weapon = db.Weapon(id);
                             battle.MakeBullet(new Vector2(400, 300), 0, weapon, target);
-                            battle.Effect("impact", new Vector2(780, 290), new Vector2(750, 285), weapon.color, 62, .58f, weaponKind: weapon.kind);
+                            battle.Effect(FxKind.Impact, new Vector2(780, 290), new Vector2(750, 285), weapon.color, 62, .58f, weaponKind: weapon.kind);
                         }
 
                         Render();

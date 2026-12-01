@@ -12,7 +12,7 @@ namespace CatTanks
         const float SubPageScale = 1.06f, SubPageLeft = 100, SubPageTop = 98;
         void HubUI()
         {
-            if (page == "march")
+            if (page == PageId.March)
             {
                 HomeUI();
                 return;
@@ -89,20 +89,20 @@ namespace CatTanks
             Text(102, 14, 232, profile.name, subtitle, 32);
             Text(102, 48, 70, "CẤP " + profile.accountLevel, small, 26);
             Bar(172, 54, 154, 14, profile.accountXp / (float)(15 + profile.accountLevel * 4), cyan);
-            HomeWallet(820, "coins");
-            HomeWallet(1035, "gem");
-            HomeWallet(1250, "summonScroll");
+            HomeWallet(820, ResourceId.Coins);
+            HomeWallet(1035, ResourceId.Gem);
+            HomeWallet(1250, ResourceId.SummonScroll);
             if (IllustratedButton(1468, 14, 114, 68, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue", content: StudioButtonLayout.Content.Symbol))
-                modal = "settings";
+                modal = ModalId.Settings;
             // Lối tắt phụ bên trái.
             if (HomeShortcut(116, "Bản đồ", "Map"))
                 modal = MapView;
             if (HomeShortcut(230, "Bách khoa", "Book_1_Purple"))
                 ToggleBook();
-            FeatureBadge(14, 230, 104, 104, "book");
-            if (HomeShortcut(344, "Thử thách", "Badge_Crown") && FeatureGate("classic"))
+            FeatureBadge(14, 230, 104, 104, FeatureId.Book);
+            if (HomeShortcut(344, "Thử thách", "Badge_Crown") && FeatureGate(FeatureId.Classic))
                 StartBattle(true);
-            FeatureBadge(14, 344, 104, 104, "classic");
+            FeatureBadge(14, 344, 104, 104, FeatureId.Classic);
             // Rương AFK ngay trên màn chính: thời gian treo, thanh 12 giờ, phần thưởng đang tích.
             float elapsed = Mathf.Clamp(Profile.Now - profile.lastIdle, 0, 43200);
             var idle = profile.Idle(Profile.Now);
@@ -128,10 +128,10 @@ namespace CatTanks
                 Text(62 + i * 76, 718, 44, "+" + CompactNumber(gains[i].Value), small, 26);
             }
 
-            if (Button(262, 706, 92, 54, "NHẬN", elapsed >= 60 && FeatureOpen("afk"), true))
+            if (Button(262, 706, 92, 54, "NHẬN", elapsed >= 60 && FeatureOpen(FeatureId.Afk), true))
                 ClaimIdle();
             Enlarge(20);
-            FeatureBadge(14, 566, 350, 206, "afk", DotAfk, LockLabel.Long);
+            FeatureBadge(14, 566, 350, 206, FeatureId.Afk, DotAfk, LockLabel.Long);
             // Ải hiện tại và nút xuất kích ở góc phải dưới.
             Surface(1176, 548, 410, 226, Color.white, catsFrame: "Board");
             Text(1196, 560, 370, $"ẢI {stage.index:00} / {db.stages.Count}   ·   " + (stage.boss ? "TRẬN TRÙM" : "HÀNH QUÂN"), small, 26, align: TextAnchor.UpperCenter);
@@ -144,7 +144,7 @@ namespace CatTanks
             Enlarge(36);
             Text(1196, 648, 370, $"Lực chiến {N(power)} / {N(stage.recommendedPower)}   ·   " + (power >= stage.recommendedPower ? "Sẵn sàng" : "Nên nâng cấp"), small, 26, align: TextAnchor.UpperCenter);
             if (IllustratedButton(1196, 684, 370, 78, "XUẤT KÍCH", "Battle", primary: true))
-                modal = "prebattle";
+                modal = ModalId.Prebattle;
             Enlarge(30);
             GuideButton("deploy");
             BottomNav();
@@ -156,36 +156,36 @@ namespace CatTanks
         {
             SpriteBox(0, 786, 1600, 114, "", new Color(.12f, .1f, .33f, 1), false, "scrim");
             SpriteBox(0, top, 1600, 788 - top, "", C("#140c30"), false, "scrim");
-            if (NavTab(0, "Thành mèo", "Interface/Cats/Tab-fortress", page == "town" && tab != "arena"))
+            if (NavTab(0, "Thành mèo", "Interface/Cats/Tab-fortress", page == PageId.Town && tab != TabId.Arena))
             {
-                page = "town";
-                tab = "hub";
+                page = PageId.Town;
+                tab = TabId.Hub;
                 scroll = Vector2.zero;
             }
 
-            if (NavTab(1, "Đấu trường", "item-arenaToken", page == "town" && tab == "arena"))
+            if (NavTab(1, "Đấu trường", "item-arenaToken", page == PageId.Town && tab == TabId.Arena))
             {
-                page = "town";
-                tab = "arena";
+                page = PageId.Town;
+                tab = TabId.Arena;
                 scroll = Vector2.zero;
             }
 
-            if (NavTab(2, "Hành quân", "Map", page == "march"))
+            if (NavTab(2, "Hành quân", "Map", page == PageId.March))
             {
-                page = "march";
-                modal = "";
+                page = PageId.March;
+                modal = ModalId.None;
             }
 
-            if (NavTab(3, "Doanh trại", "Interface/Cats/Tab-cats", page == "barracks"))
+            if (NavTab(3, "Doanh trại", "Interface/Cats/Tab-cats", page == PageId.Barracks))
             {
-                page = "barracks";
-                tab = "cats";
+                page = PageId.Barracks;
+                tab = TabId.Cats;
                 scroll = Vector2.zero;
             }
 
-            if (NavTab(4, "Nhiệm vụ", "Calendar_Check", page == "quests"))
+            if (NavTab(4, "Nhiệm vụ", "Calendar_Check", page == PageId.Quests))
             {
-                page = "quests";
+                page = PageId.Quests;
                 scroll = Vector2.zero;
             }
         }
@@ -257,33 +257,33 @@ namespace CatTanks
         {
             scroll = Vector2.zero;
             // Vào Đội hình từ popup Chuẩn bị xuất kích thì ‹ quay lại popup đó.
-            if (backToPrebattle && page == "barracks")
+            if (backToPrebattle && page == PageId.Barracks)
             {
                 backToPrebattle = false;
-                page = "march";
-                tab = "cats";
-                modal = "prebattle";
+                page = PageId.March;
+                tab = TabId.Cats;
+                modal = ModalId.Prebattle;
                 return;
             }
 
             backToPrebattle = false;
-            if (page == "barracks" && tab != "cats")
-                tab = "cats";
-            else if (page == "town" && tab is "summon" or "shop")
-                tab = "hub";
+            if (page == PageId.Barracks && tab != TabId.Cats)
+                tab = TabId.Cats;
+            else if (page == PageId.Town && tab is TabId.Summon or TabId.Shop)
+                tab = TabId.Hub;
             else
             {
-                page = "march";
-                tab = "cats";
+                page = PageId.March;
+                tab = TabId.Cats;
             }
         }
 
         string PageTitle => page switch
         {
-            "barracks" => BarracksTitle,
-            "town" => TownTitle,
-            "chest" => "Rương AFK",
-            "quests" => "Nhiệm vụ",
+            PageId.Barracks => BarracksTitle,
+            PageId.Town => TownTitle,
+            PageId.Chest => "Rương AFK",
+            PageId.Quests => "Nhiệm vụ",
             _ => ""
         };
 
@@ -320,7 +320,7 @@ namespace CatTanks
             Surface(x + (w - bw) / 2, y - 34, bw, 76, Color.white, catsFrame: "Violet");
             Text(x + (w - bw) / 2, y - 34, bw, heading, title, 76, align: TextAnchor.MiddleCenter);
             if (closable && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
-                modal = "";
+                modal = ModalId.None;
             if (closable)
                 Enlarge(30);
         }
@@ -343,11 +343,11 @@ namespace CatTanks
         string MascotArt(string key) => UiArt(key) ? key : "cat-0";
         static string RewardIcon(string key) => key switch
         {
-            "accountXp" => "mascot_commander",
-            "coins" => "Interface/Cats/CoinIcon",
-            "gem" => "Interface/Cats/GemIcon",
-            "summonScroll" => "Interface/Cats/TicketIcon",
-            "catXp" or "spiritDust" or "forgeStone" or "soulEssence" or "skillCore" or "beastCage" or "moonCage" or "monsterChow" or "arenaToken" or "relicStone" or "artifact" => "item-" + key,
+            ResourceId.AccountXp => "mascot_commander",
+            ResourceId.Coins => "Interface/Cats/CoinIcon",
+            ResourceId.Gem => "Interface/Cats/GemIcon",
+            ResourceId.SummonScroll => "Interface/Cats/TicketIcon",
+            ResourceId.CatXp or ResourceId.SpiritDust or ResourceId.ForgeStone or ResourceId.SoulEssence or ResourceId.SkillCore or ResourceId.BeastCage or ResourceId.MoonCage or ResourceId.MonsterChow or ResourceId.ArenaToken or ResourceId.RelicStone or ResourceId.Artifact => "item-" + key,
             _ => null
         };
         static string StagePreview(Stage stage) => $"StagePreviews/stage-{stage.Art:00}";

@@ -39,7 +39,7 @@ namespace CatTanks.Editor
                     var e = new BattleEffect
                     {
                         id = id++,
-                        kind = "impact",
+                        kind = FxKind.Impact,
                         visual = entry.key,
                         size = 40,
                         maxLife = 1,
@@ -65,7 +65,7 @@ namespace CatTanks.Editor
                     battle.effects.Clear();
                     player.Render(battle);
                     for (int i = 0; i < 180; i++)
-                        battle.effects.Add(new BattleEffect { id = id++, kind = "impact", visual = lib.entries[i % lib.entries.Count].key, size = 40, maxLife = 1, life = .7f });
+                        battle.effects.Add(new BattleEffect { id = id++, kind = FxKind.Impact, visual = lib.entries[i % lib.entries.Count].key, size = 40, maxLife = 1, life = .7f });
                     player.Render(battle);
                     check(player.ActiveCount <= lib.maxActive, "Burst " + round + " respects global cap");
                     foreach (var entry in lib.entries)
@@ -144,7 +144,7 @@ namespace CatTanks.Editor
                     target.hp = target.maxHp = 100000;
                     var source = new Actor
                     {
-                        role = "tower",
+                        role = UnitRole.Tower,
                         position = new Vector2(450, target.position.y)
                     };
                     var impacts = new HashSet<string>();
@@ -219,10 +219,10 @@ namespace CatTanks.Editor
                     b.Spawn("bug-0", 900 + i * 170);
                 b.Step(.05f);
                 b.effects.Clear();
-                b.Effect("flash", new Vector2(410, 450), new Vector2(355, 450), "#ffffff", 24, .1f);
-                b.Effect("impact", new Vector2(960, 240), Vector2.zero, "#ffffff", 50, .32f, visual: "blast");
-                b.Effect("impact", new Vector2(1140, 240), Vector2.zero, "#ffffff", 30, .32f, visual: "fire");
-                b.Effect("impact", new Vector2(1310, 240), Vector2.zero, "#ffffff", 35, .32f, visual: "ice");
+                b.Effect(FxKind.Flash, new Vector2(410, 450), new Vector2(355, 450), "#ffffff", 24, .1f);
+                b.Effect(FxKind.Impact, new Vector2(960, 240), Vector2.zero, "#ffffff", 50, .32f, visual: "blast");
+                b.Effect(FxKind.Impact, new Vector2(1140, 240), Vector2.zero, "#ffffff", 30, .32f, visual: "fire");
+                b.Effect(FxKind.Impact, new Vector2(1310, 240), Vector2.zero, "#ffffff", 35, .32f, visual: "ice");
                 foreach (var e in b.effects)
                     e.life = e.maxLife * .7f;
                 view.Render(b);
@@ -235,7 +235,7 @@ namespace CatTanks.Editor
                     var player = new CombatVfxPlayer(gallery.transform);
                     b.effects.Clear();
                     for (int i = 0; i < lib.entries.Count; i++)
-                        b.effects.Add(new BattleEffect { id = 20000 + i, kind = "impact", visual = lib.entries[i].key, position = new Vector2(200 + i % 4 * 400, 750 - i / 4 * 300), size = 65, maxLife = 1, life = .65f });
+                        b.effects.Add(new BattleEffect { id = 20000 + i, kind = FxKind.Impact, visual = lib.entries[i].key, position = new Vector2(200 + i % 4 * 400, 750 - i / 4 * 300), size = 65, maxLife = 1, life = .65f });
                     player.Render(b);
                     SetLayer(gallery);
                     Save(camera, rt, "combat-effects-gallery");

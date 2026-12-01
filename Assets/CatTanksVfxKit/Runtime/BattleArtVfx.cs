@@ -291,7 +291,7 @@ namespace CatTanks.VfxKit
         // True when the painted body replaces the procedural one.
         public bool Projectile(Projectile shot)
         {
-            if (shot.weapon.kind == "rocket" && particles != null && particlesLive)
+            if (shot.weapon.kind == WeaponKind.Rocket && particles != null && particlesLive)
             {
                 // Exhaust flame behind the rocket sprite; the round end of the art sits against the tail.
                 var along = new Vector2(Mathf.Cos(shot.angle), Mathf.Sin(shot.angle));
@@ -305,7 +305,7 @@ namespace CatTanks.VfxKit
             if (sheet == null)
                 return false;
             float angle = shot.angle;
-            if (shot.weapon.kind == "mortar" || shot.weapon.kind == "bomb")
+            if (shot.weapon.kind == WeaponKind.Mortar || shot.weapon.kind == WeaponKind.Bomb)
             {
                 var movement = shot.position - shot.previous;
                 if (movement.sqrMagnitude > .001f)
@@ -346,29 +346,29 @@ namespace CatTanks.VfxKit
                 float t = Mathf.Clamp01(1 - effect.life / effect.maxLife);
                 switch (effect.kind)
                 {
-                    case "flash":
+                    case FxKind.Flash:
                         Muzzle(effect, t);
                         break;
-                    case "impact":
+                    case FxKind.Impact:
                         Impact(effect, t);
                         break;
-                    case "explosion":
+                    case FxKind.Explosion:
                         Flip(DeathPoof, effect.position, Mathf.Clamp(effect.size * 1.5f, 120, 620), t, effect.id);
                         break;
-                    case "beam":
+                    case FxKind.Beam:
                         Beam(effect, t);
                         break;
-                    case "lightning":
+                    case FxKind.Lightning:
                         Bolt(effect, t);
                         Flip(Zap, effect.end, 100, t, effect.id);
                         break;
-                    case "ring":
+                    case FxKind.Ring:
                         if (effect.visual == "heal")
                             Pluses(new Vector2(effect.position.x, 330), 150, 190, 9, t, effect.id);
                         else if (effect.visual == "web-aura")
                             Pluses(effect.position, 120, 110, 5, t, effect.id);
                         break;
-                    case "web":
+                    case FxKind.Web:
                         Auxiliary(effect, t);
                         break;
                 }
@@ -439,26 +439,26 @@ namespace CatTanks.VfxKit
             Color32 tint = White;
             switch (effect.weaponKind)
             {
-                case "shell":
-                case "double":
-                case "mortar":
-                case "bomb":
-                case "rocket":
+                case WeaponKind.Shell:
+                case WeaponKind.Double:
+                case WeaponKind.Mortar:
+                case WeaponKind.Bomb:
+                case WeaponKind.Rocket:
                     kind = MuzzleCannon;
                     size = tower ? 150 : 100;
                     break;
-                case "rapid":
-                case "shotgun":
-                case "sniper":
-                case "arrow":
-                case "drill":
-                case "saw":
-                case "claw":
+                case WeaponKind.Rapid:
+                case WeaponKind.Shotgun:
+                case WeaponKind.Sniper:
+                case WeaponKind.Arrow:
+                case WeaponKind.Drill:
+                case WeaponKind.Saw:
+                case WeaponKind.Claw:
                     kind = MuzzleGun;
                     size = tower ? 110 : 78;
                     break;
-                case "heal":
-                case "shield":
+                case WeaponKind.Heal:
+                case WeaponKind.Shield:
                 case null:
                     return;
                 default:
@@ -605,8 +605,8 @@ namespace CatTanks.VfxKit
                 float size = def.size;
                 Vector2 point = enemy.position;
                 float feet = point.y - size * .43f;
-                bool dash = def.behavior == "tiger" && enemy.age % 5 > 3.8f;
-                if (def.behavior == "burrow")
+                bool dash = def.behavior == MonsterBehavior.Tiger && enemy.age % 5 > 3.8f;
+                if (def.behavior == MonsterBehavior.Burrow)
                 {
                     float cycle = enemy.age % 7;
                     if (cycle < .45f)
@@ -630,14 +630,14 @@ namespace CatTanks.VfxKit
                         markers.Add(StunStar, head + new Vector2(Mathf.Cos(orbit) * size * .2f, depth * size * .06f + 12), Vector2.one * (30 * (.85f - depth * .15f)), White, orbit * .5f);
                     }
 
-                bool guarded = battle.EnemyBuff("shield") > 0, rallied = battle.EnemyBuff("rally") > 0;
-                int count = (enemy.slow > 0 || battle.Buff("freeze") > 0 ? 1 : 0) + (enemy.poison > 0 ? 1 : 0) + (enemy.burn > 0 ? 1 : 0) + (guarded ? 1 : 0) + (rallied ? 1 : 0);
+                bool guarded = battle.EnemyBuff(BuffId.Shield) > 0, rallied = battle.EnemyBuff(BuffId.Rally) > 0;
+                int count = (enemy.slow > 0 || battle.Buff(BuffId.Freeze) > 0 ? 1 : 0) + (enemy.poison > 0 ? 1 : 0) + (enemy.burn > 0 ? 1 : 0) + (guarded ? 1 : 0) + (rallied ? 1 : 0);
                 if (count > 0)
                 {
                     // Sits above the health bar, and above the target marker when this enemy is locked.
                     float y = point.y + size * .52f + (enemy.id == battle.targetId ? 80 : 30);
                     float x = point.x - (count - 1) * 22;
-                    if (enemy.slow > 0 || battle.Buff("freeze") > 0)
+                    if (enemy.slow > 0 || battle.Buff(BuffId.Freeze) > 0)
                     {
                         Icon(Frost, x, y, 0, enemy.id);
                         x += 44;
@@ -674,7 +674,7 @@ namespace CatTanks.VfxKit
                         markers.Add(Charge, point + new Vector2(-size * .5f - slide * 56, 0), Vector2.one * 66, Fade(1 - slide));
                     }
 
-                if ((def.behavior == "enrage" || def.boss) && enemy.hp < enemy.maxHp * .5f)
+                if ((def.behavior == MonsterBehavior.Enrage || def.boss) && enemy.hp < enemy.maxHp * .5f)
                     markers.Add(Rage, head + new Vector2(size * .2f, size * .1f), Vector2.one * (46 * (1 + Mathf.Sin(time * 10 + enemy.id) * .18f)), White);
                 if (enemy.flash > 0 && (enemy.burrowed || dash || def.armor >= .3f))
                     markers.Add(Armor, point + new Vector2(-size * .3f, size * .08f), Vector2.one * 46, Fade(enemy.flash / .1f));
@@ -685,13 +685,13 @@ namespace CatTanks.VfxKit
         void Fortress()
         {
             float x = battle.playerX;
-            float guard = battle.Buff("shield");
+            float guard = battle.Buff(BuffId.Shield);
             if (guard > 0 && shield != null)
             {
                 // Brightens and swells for a moment when it soaks a hit (the "shake" event with size 1).
                 bool struck = false;
                 foreach (var effect in battle.effects)
-                    if (effect.kind == "web" && effect.visual == "shake" && effect.size <= 1)
+                    if (effect.kind == FxKind.Web && effect.visual == "shake" && effect.size <= 1)
                     {
                         struck = true;
                         break;
@@ -701,11 +701,11 @@ namespace CatTanks.VfxKit
                 shield.Add(0, new Vector2(x, 440), new Vector2(430, 680) * (struck ? 1.03f : 1), Fade(alpha));
             }
 
-            if (battle.Buff("slow") > 0 && impacts != null)
-                impacts.Add(WebSplat * 4 + 1, new Vector2(x + 30, 300), Vector2.one * 280, Fade(Mathf.Min(.8f, battle.Buff("slow") * 2)));
+            if (battle.Buff(BuffId.Slow) > 0 && impacts != null)
+                impacts.Add(WebSplat * 4 + 1, new Vector2(x + 30, 300), Vector2.one * 280, Fade(Mathf.Min(.8f, battle.Buff(BuffId.Slow) * 2)));
             if (markers == null)
                 return;
-            if (battle.Buff("rally") > 0)
+            if (battle.Buff(BuffId.Rally) > 0)
                 for (int i = 0; i < 3; i++)
                 {
                     float rise = Mathf.Repeat(time * .9f + i / 3f, 1);
@@ -714,13 +714,13 @@ namespace CatTanks.VfxKit
 
             // Debuffs on the fortress line up beside the roof.
             var slotPoint = new Vector2(x + 185, Ground + floors * 80 + 70);
-            if (battle.Buff("poison") > 0)
+            if (battle.Buff(BuffId.Poison) > 0)
             {
                 markers.Add(Poison, slotPoint, Vector2.one * Pulse(54), White);
                 slotPoint.x += 56;
             }
 
-            if (battle.Buff("frost") > 0 || battle.EnemyBuff("freeze") > 0)
+            if (battle.Buff(BuffId.Frost) > 0 || battle.EnemyBuff(BuffId.Freeze) > 0)
                 markers.Add(Frost, slotPoint, Vector2.one * Pulse(54), White);
             // Crew and companions see stars while knocked back.
             foreach (var unit in battle.units)
@@ -743,7 +743,7 @@ namespace CatTanks.VfxKit
             if (!battle.arena)
                 return;
             var tank = new Vector2(battle.playerX + 50, 250);
-            if (battle.EnemyBuff("drone") > 0)
+            if (battle.EnemyBuff(BuffId.Drone) > 0)
             {
                 // A hovering spiked drone that fires a bolt at the fortress every 0.3 s, matching its damage ticks.
                 var hover = new Vector2(battle.playerX + 900, 640 + Mathf.Sin(time * 4) * 14);

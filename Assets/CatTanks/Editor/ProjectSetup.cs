@@ -163,17 +163,17 @@ namespace CatTanks.Editor
             foreach (var m in db.monsters)
                 Check(Resources.Load<Texture2D>("Art/" + m.asset) != null, "Monster art: " + m.asset);
             var p = Profile.New(db);
-            Check(p.cats.Count == 3 && p.FloorCount == 1 && p.Get("coins") == 2000, "Starter profile and wallet");
+            Check(p.cats.Count == 3 && p.FloorCount == 1 && p.Get(ResourceId.Coins) == 2000, "Starter profile and wallet");
             Check(Battle.RatingDelta(1000, 1000, true) == 16 && Battle.RatingDelta(1000, 1000, false) == -16, "Arena Elo at equal ratings");
             var petProfile = Profile.New(db);
             petProfile.GainPet("beast-5", db);
             var petStats = petProfile.PetStats(petProfile.pets[0], db);
             Check(petProfile.pets[0].ivs.Length == 4 && petProfile.pets[0].ivs.All(iv => iv >= 0 && iv <= 15) && petStats["atk"] >= 44, "Companion four IVs and stat calculation");
             var withPet = new Battle(db, petProfile);
-            Check(withPet.units.Any(u => u.role == "companion") && Mathf.Abs(withPet.maxHp - 13056) < .1f, "Companion roster and species HP passive");
+            Check(withPet.units.Any(u => u.role == UnitRole.Companion) && Mathf.Abs(withPet.maxHp - 13056) < .1f, "Companion roster and species HP passive");
             var arenaBattle = new Battle(db, p, 5, false, true, 2);
-            Check(arenaBattle.opponent.name == "Mực Ống" && !arenaBattle.waves[0].boss && arenaBattle.waves[0].types.All(t => (string)t != "beast-8") && db.stages[4].waves[0].boss, "Arena wave isolation and boss removal");
-            Check(!p.Spend(("coins", 3000), ("gem", 1)) && p.Get("gem") == 300 && p.Get("coins") == 2000, "Spending is atomic");
+            Check(arenaBattle.opponent.name == "Mực Ống" && !arenaBattle.waves[0].boss && arenaBattle.waves[0].types.All(t => (string)t != MonsterId.Boss) && db.stages[4].waves[0].boss, "Arena wave isolation and boss removal");
+            Check(!p.Spend(("coins", 3000), ("gem", 1)) && p.Get(ResourceId.Gem) == 300 && p.Get(ResourceId.Coins) == 2000, "Spending is atomic");
             p.lastIdle = Profile.Now - 90000;
             var idle = p.Idle(Profile.Now);
             p.lastIdle = Profile.Now - 43200;
@@ -186,8 +186,8 @@ namespace CatTanks.Editor
             var battle = new Battle(db, p);
             Check(battle.units.Count == 6 && battle.energy == Mathf.Round(600 * db.B("loadoutEnergy.startFrac")) && battle.maxHp == 12800, "Campaign loadout starter values");
             float energy = battle.energy;
-            Check(battle.UseSkill("heal") && battle.energy == energy - 80, "Skill energy cost");
-            Check(!battle.UseSkill("heal"), "Skill cooldown rejects duplicate activation");
+            Check(battle.UseSkill(SkillId.Heal) && battle.energy == energy - 80, "Skill energy cost");
+            Check(!battle.UseSkill(SkillId.Heal), "Skill cooldown rejects duplicate activation");
             var wolf = battle.Spawn("beast-0", 800);
             Check(Mathf.Abs(wolf.maxHp - db.Monster("beast-0").hp * db.stages[0].waves[0].enemyHpMult) < .1f, "Stage-1 enemy health multiplier");
             var shell = db.Weapon("turret-0").Copy();
@@ -200,30 +200,30 @@ namespace CatTanks.Editor
             classic.time = 11;
             classic.Step(.01f);
             Check(classic.units[0].weapon.id == "turret-5", "Classic weapon rotation every 10 seconds");
-            p.Add("moonCage", 3);
-            p.Add("beastCage", 10);
+            p.Add(ResourceId.MoonCage, 3);
+            p.Add(ResourceId.BeastCage, 10);
             var capture = new Battle(db, p);
             Check(capture.cages == 2 && capture.moonCages == 3, "Capture loadout caps five total cages and prioritizes moon cages");
-            int cageCount = p.Get("beastCage");
-            Check(!capture.Catch(false) && p.Get("beastCage") == cageCount, "Capture without a selected enemy never spends a cage");
+            int cageCount = p.Get(ResourceId.BeastCage);
+            Check(!capture.Catch(false) && p.Get(ResourceId.BeastCage) == cageCount, "Capture without a selected enemy never spends a cage");
             var candidate = capture.Spawn("bug-0", 800);
             capture.targetId = candidate.id;
-            Check(!capture.Catch(false) && p.Get("beastCage") == cageCount, "Healthy targets cannot consume cages");
+            Check(!capture.Catch(false) && p.Get(ResourceId.BeastCage) == cageCount, "Healthy targets cannot consume cages");
             try
             {
                 Profile.TestSavePath = Path.GetFullPath("Library/PortValidation/profile.json");
                 var diskProfile = Profile.New(db);
                 diskProfile.Save();
-                diskProfile.Add("coins", 1);
+                diskProfile.Add(ResourceId.Coins, 1);
                 diskProfile.Save();
-                Check(Profile.Load(db).Get("coins") == 2001 && File.Exists(Profile.SavePath + ".bak"), "Atomic disk save and backup reload");
+                Check(Profile.Load(db).Get(ResourceId.Coins) == 2001 && File.Exists(Profile.SavePath + ".bak"), "Atomic disk save and backup reload");
                 var resultProfile = Profile.New(db);
                 var result = new Battle(db, resultProfile);
                 result.state = BattleState.Won;
                 result.Finish();
-                int awarded = resultProfile.Get("coins");
+                int awarded = resultProfile.Get(ResourceId.Coins);
                 result.Finish();
-                Check(resultProfile.Get("coins") == awarded && resultProfile.clears["stage-1"] == 1, "Battle result settles once without duplicate rewards");
+                Check(resultProfile.Get(ResourceId.Coins) == awarded && resultProfile.clears["stage-1"] == 1, "Battle result settles once without duplicate rewards");
                 var escapedProfile = Profile.New(db);
                 var escaped = new Battle(db, escapedProfile);
                 escaped.caught.Add("bug-0");
@@ -232,7 +232,7 @@ namespace CatTanks.Editor
                 Check(escapedProfile.pets.Count == 0, "Captured monsters escape after a lost battle");
                 candidate.hp = candidate.maxHp * .1f;
                 capture.Catch(false);
-                Check(p.Get("beastCage") == cageCount - 1 && capture.throwsUsed == 1, "Valid capture spends exactly one cage and persists it");
+                Check(p.Get(ResourceId.BeastCage) == cageCount - 1 && capture.throwsUsed == 1, "Valid capture spends exactly one cage and persists it");
             }
             finally
             {

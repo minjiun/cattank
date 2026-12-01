@@ -69,7 +69,7 @@ namespace CatTanks.Editor
                 {
                     game.page = pages[i];
                     game.tab = tabs[i];
-                    game.modal = "";
+                    game.modal = ModalId.None;
                     await Capture(game, pages[i] + (pages[i] == "barracks" || pages[i] == "town" ? "-" + tabs[i] : ""));
                 }
 
@@ -86,7 +86,7 @@ namespace CatTanks.Editor
                     await Capture(game, modal);
                 }
 
-                game.modal = "";
+                game.modal = ModalId.None;
                 game.StartBattle();
                 await Capture(game, "battle");
                 game.paused = true;
@@ -107,9 +107,9 @@ namespace CatTanks.Editor
                 CatTanksGame.UnlockAllFeatures = false;
                 game.profile = saved;
                 Profile.TestSavePath = savedPath;
-                game.page = "march";
-                game.tab = "cats";
-                game.modal = "";
+                game.page = PageId.March;
+                game.tab = TabId.Cats;
+                game.modal = ModalId.None;
                 game.paused = false;
                 typeof(CatTanksGame).GetMethod("Preview", Private).Invoke(game, null);
                 await Show(game);
@@ -152,31 +152,31 @@ namespace CatTanks.Editor
                 Profile.TestSavePath = Path.GetFullPath("Logs/ui-smoke-profile.json");
                 CatTanksGame.UnlockAllFeatures = true;
                 game.profile = Profile.New(game.db);
-                game.page = "march";
-                game.tab = "cats";
-                game.modal = "";
+                game.page = PageId.March;
+                game.tab = TabId.Cats;
+                game.modal = ModalId.None;
                 await Show(game);
                 check(game.UiReady, "Game theme and native Canvas loaded");
                 if (!game.inBattle)
                     await PlayModeReadiness.ValidateTitle(game, checks);
                 check(!(bool)typeof(CatTanksGame).GetField("authoringUi", Private).GetValue(game) && game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Any(b => b.authored), "Runtime uses the authored Canvas and widget templates");
                 check(game.CanvasRoot.GetComponentsInChildren<StudioUIView>(true).Count(v => v.layer == "popup" && v.key != "map" && v.key != "afk" && v.key != "title") == 6, "Six separate popup prefab instances are present");
-                game.page = "barracks";
-                game.tab = "cats";
+                game.page = PageId.Barracks;
+                game.tab = TabId.Cats;
                 await Show(game);
                 // Danh sách mèo dùng view tạo lúc chạy (toạ độ theo code) thay cho prefab tab MÈO cũ.
                 check(game.CanvasRoot.GetComponentsInChildren<Text>().Any(t => t.text == "Những người giữ pháo đài"), "Barracks opens on the cat roster");
-                game.tab = "cat";
+                game.tab = TabId.Cat;
                 await Show(game);
                 check(game.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "NÂNG CẤP"), "Cat detail page renders the level-up button");
-                game.tab = "cats";
+                game.tab = TabId.Cats;
                 await Show(game);
                 check(game.CanvasRoot.GetComponent<Canvas>() != null, "Native Canvas present");
                 var activeTheme = game.CanvasRoot.theme ? game.CanvasRoot.theme : Resources.Load<StudioUITheme>("StudioUITheme");
                 check(activeTheme.assets.All(a => a.sprite), "All active theme references resolve");
                 Click("Doanh trại");
                 await Show(game);
-                check(game.page == "barracks", "Home buttons navigate through real button commands");
+                check(game.page == PageId.Barracks, "Home buttons navigate through real button commands");
                 foreach (string tab in new[]
                 {
                     "cats",
@@ -197,7 +197,7 @@ namespace CatTanks.Editor
                 }
 
                 // Đội hình: chạm ô bộ binh 1 rồi "Gỡ khỏi ô".
-                game.tab = "squad";
+                game.tab = TabId.Squad;
                 await Show(game);
                 var slot = ActiveButtons().FirstOrDefault(b => b.TryGetComponent<StudioWidgetBinding>(out var w) && w.id == "button::810:226");
                 check(slot != null, "Formation infantry slot present");
@@ -207,16 +207,16 @@ namespace CatTanks.Editor
                 await Show(game);
                 check(game.profile.squad[0] == "", "Formation slot can be cleared");
                 // Popup chọn (module pháo) chặn thao tác phía sau.
-                game.tab = "fortress";
+                game.tab = TabId.Fortress;
                 await Show(game);
                 Click("Chim 1");
                 await Show(game);
-                check(game.modal == "choice", "Explicit module picker opens");
+                check(game.modal == ModalId.Choice, "Explicit module picker opens");
                 check(!ActiveButtons().First(b => b.GetComponentInChildren<Text>().text == "‹").interactable, "Modal blocks background controls");
                 Click("Gỡ chim");
                 await Show(game);
-                check(game.modal == "" && game.profile.turrets[0].modules[0] == "", "Picker applies selected module");
-                game.page = "town";
+                check(game.modal == ModalId.None && game.profile.turrets[0].modules[0] == "", "Picker applies selected module");
+                game.page = PageId.Town;
                 foreach (string tab in new[]
                 {
                     "hub",
@@ -250,26 +250,26 @@ namespace CatTanks.Editor
                 CatTanksGame.UnlockAllFeatures = false;
                 int clearedBefore = game.profile.highestCleared;
                 game.profile.highestCleared = 0;
-                game.page = "town";
-                game.tab = "hub";
+                game.page = PageId.Town;
+                game.tab = TabId.Hub;
                 await Show(game);
-                check(game.page == "march", "Locked town returns to the home screen");
-                game.page = "barracks";
-                game.tab = "skills";
+                check(game.page == PageId.March, "Locked town returns to the home screen");
+                game.page = PageId.Barracks;
+                game.tab = TabId.Skills;
                 await Show(game);
-                check(game.page == "barracks" && game.tab == "cats", "Locked barracks section returns to the roster");
-                game.modal = "book";
+                check(game.page == PageId.Barracks && game.tab == TabId.Cats, "Locked barracks section returns to the roster");
+                game.modal = ModalId.Book;
                 await Show(game);
-                check(game.modal == "", "Locked encyclopedia does not open");
+                check(game.modal == ModalId.None, "Locked encyclopedia does not open");
                 game.profile.highestCleared = clearedBefore;
                 CatTanksGame.UnlockAllFeatures = true;
-                game.page = "march";
-                game.tab = "cats";
+                game.page = PageId.March;
+                game.tab = TabId.Cats;
                 await Show(game);
-                game.modal = "settings";
+                game.modal = ModalId.Settings;
                 await Show(game);
                 check(UnityEngine.Object.FindObjectsOfType<InputField>().Any(i => i.isActiveAndEnabled), "Editable commander name present");
-                game.modal = "book";
+                game.modal = ModalId.Book;
                 for (int i = 0; i < 5; i++)
                 {
                     game.bookTab = i;
@@ -277,11 +277,11 @@ namespace CatTanks.Editor
                     check(UnityEngine.Object.FindObjectsOfType<ScrollRect>().Any(s => s.isActiveAndEnabled), "Encyclopedia scroll view: " + i);
                 }
 
-                game.modal = "prebattle";
+                game.modal = ModalId.Prebattle;
                 await Show(game);
                 check(ActiveButtons().Any(b => b.interactable && b.GetComponentInChildren<Text>().text == "XUẤT KÍCH"), "Deploy confirmation available");
-                game.modal = "";
-                game.page = "march";
+                game.modal = ModalId.None;
+                game.page = PageId.March;
                 await Show(game);
                 int before = game.CanvasRoot.GetComponentsInChildren<RectTransform>(true).Length;
                 for (int i = 0; i < 5; i++)
@@ -315,9 +315,9 @@ namespace CatTanks.Editor
                 CatTanksGame.UnlockAllFeatures = false;
                 game.profile = savedProfile;
                 Profile.TestSavePath = savedPath;
-                game.page = "march";
-                game.tab = "cats";
-                game.modal = "";
+                game.page = PageId.March;
+                game.tab = TabId.Cats;
+                game.modal = ModalId.None;
                 game.paused = false;
                 typeof(CatTanksGame).GetMethod("Preview", Private).Invoke(game, null);
                 await Show(game);

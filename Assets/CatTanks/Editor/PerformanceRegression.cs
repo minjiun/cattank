@@ -12,7 +12,7 @@ namespace CatTanks.Editor
         {
             if (!Application.isBatchMode || Profile.TestSavePath == null)
                 throw new Exception("Use an isolated test editor.");
-            game.modal = "";
+            game.modal = ModalId.None;
             game.StartBattle();
             game.enabled = false;
             var random = new System.Random(9021);
@@ -24,7 +24,7 @@ namespace CatTanks.Editor
             int targetCases = 0;
             for (int i = 0; i < 200; i++)
             {
-                unit.weapon.kind = i % 2 == 0 ? "sniper" : "gun";
+                unit.weapon.kind = i % 2 == 0 ? WeaponKind.Sniper : WeaponKind.Gun;
                 battle.targetId = i % 3 == 0 ? battle.enemies[i % battle.enemies.Count].id : -1;
                 foreach (var enemy in battle.enemies)
                 {
@@ -36,7 +36,7 @@ namespace CatTanks.Editor
                 var candidates = battle.enemies.Where(e => !e.dead && e.position.x > -100 && e.position.x < 1720 && Vector2.Distance(e.position, unit.position) < unit.weapon.range);
                 var expected = candidates.FirstOrDefault(e => e.id == battle.targetId);
                 if (expected == null)
-                    expected = unit.weapon.kind == "sniper" ? candidates.OrderByDescending(e => (e.def.boss ? 900 : 0) + (e.def.armor > 0 ? 200 : 0)).ThenBy(e => e.hp).FirstOrDefault() : candidates.OrderBy(e => Vector2.Distance(e.position, unit.position)).FirstOrDefault();
+                    expected = unit.weapon.kind == WeaponKind.Sniper ? candidates.OrderByDescending(e => (e.def.boss ? 900 : 0) + (e.def.armor > 0 ? 200 : 0)).ThenBy(e => e.hp).FirstOrDefault() : candidates.OrderBy(e => Vector2.Distance(e.position, unit.position)).FirstOrDefault();
                 if (battle.Target(unit) != expected)
                     throw new Exception("Target selection changed in case " + i);
                 targetCases++;
@@ -50,7 +50,7 @@ namespace CatTanks.Editor
             {
                 battle.effects.Clear();
                 for (int slot = 0; slot < 64; slot++)
-                    battle.effects.Add(new BattleEffect { kind = "text", position = new Vector2(600 + slot * 8 + frame * .1f, 300 + frame * .3f), life = .4f, maxLife = 1, text = (frame + slot).ToString(), color = Color.white });
+                    battle.effects.Add(new BattleEffect { kind = FxKind.Text, position = new Vector2(600 + slot * 8 + frame * .1f, 300 + frame * .3f), life = .4f, maxLife = 1, text = (frame + slot).ToString(), color = Color.white });
                 game.RefreshCanvas();
                 if (frame == 20)
                     warmed = game.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>(true).Length;

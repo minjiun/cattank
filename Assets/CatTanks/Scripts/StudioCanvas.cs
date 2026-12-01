@@ -293,9 +293,9 @@ namespace CatTanks
         void RenderPass()
         {
             // Trang Rương AFK cũ giờ là popup trên màn chính.
-            if (page == "chest")
+            if (page == PageId.Chest)
             {
-                page = "march";
+                page = PageId.March;
                 modal = ChestModal;
             }
 
@@ -303,10 +303,10 @@ namespace CatTanks
             if (!dispatchOnly)
                 guideTargets.Clear();
             TutorialTick();
-            string key = inBattle ? "battle" : page == "march" ? HomeView : page == "barracks" ? NormalizeBarracksTab() : page == "town" ? NormalizeTownTab() : page == "quests" ? QuestView : page;
+            string key = inBattle ? "battle" : page == PageId.March ? HomeView : page == PageId.Barracks ? NormalizeBarracksTab() : page == PageId.Town ? NormalizeTownTab() : page == PageId.Quests ? QuestView : page;
             bool title = titleScreen && !inBattle;
             SelectView(key, "screen");
-            uiInputAllowed = modal == "" && !title && (!inBattle || (!paused && !resolved));
+            uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
             // Màn mở đầu chỉ để lại cảnh ải làm nền, chưa vẽ giao diện màn chính.
             if (inBattle)
             {
@@ -315,16 +315,16 @@ namespace CatTanks
             }
             else if (!title)
                 HubUI();
-            if (modal != "")
+            if (modal != ModalId.None)
             {
-                BeginPopup(modal, modal is "settings" or "book" or "prebattle" or "choice" or MapView or ChestModal);
-                if (modal == "book")
+                BeginPopup(modal, modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or MapView or ChestModal);
+                if (modal == ModalId.Book)
                     Book();
-                else if (modal == "settings")
+                else if (modal == ModalId.Settings)
                     Settings();
-                else if (modal == "prebattle")
+                else if (modal == ModalId.Prebattle)
                     Prebattle();
-                else if (modal == "choice")
+                else if (modal == ModalId.Choice)
                     ChoiceModal();
                 else if (modal == MapView)
                     MapPopup();
@@ -365,7 +365,7 @@ namespace CatTanks
             if (closable)
             {
                 if (ScrimButton())
-                    modal = "";
+                    modal = ModalId.None;
             }
             else
                 Scrim();
@@ -375,14 +375,14 @@ namespace CatTanks
         {
             // Trả về key view; tab "gear" cũ đã gộp vào trang chi tiết mèo.
             if (Array.IndexOf(BarracksTabs, tab) < 0)
-                tab = "cats";
+                tab = TabId.Cats;
             return BarracksViewKey();
         }
 
         string NormalizeTownTab()
         {
             if (Array.IndexOf(TownTabs, tab) < 0)
-                tab = "hub";
+                tab = TabId.Hub;
             return TownViewKey();
         }
 

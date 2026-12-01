@@ -78,9 +78,9 @@ namespace CatTanks.Editor
                         )
                             game.profile.gear.Add(new Gear { id = id });
                         game.profile.artifacts.Add(new Artifact { id = "preview-artifact", name = "Di vật ánh trăng" });
-                        game.profile.Add("coins", 100000);
-                        game.profile.Add("catXp", 10000);
-                        game.profile.Add("skillCore", 30);
+                        game.profile.Add(ResourceId.Coins, 100000);
+                        game.profile.Add(ResourceId.CatXp, 10000);
+                        game.profile.Add(ResourceId.SkillCore, 30);
                     }
 
                     string[] pages =
@@ -121,17 +121,17 @@ namespace CatTanks.Editor
                     {
                         game.page = pages[i];
                         game.tab = tabs[i];
-                        game.modal = "";
+                        game.modal = ModalId.None;
                         await Show(game);
                     }
 
-                    game.modal = "settings";
+                    game.modal = ModalId.Settings;
                     await Show(game);
-                    game.modal = "prebattle";
+                    game.modal = ModalId.Prebattle;
                     await Show(game);
-                    game.modal = "map";
+                    game.modal = ModalId.Map;
                     await Show(game);
-                    game.modal = "book";
+                    game.modal = ModalId.Book;
                     for (int i = 0; i < 5; i++)
                     {
                         game.bookTab = i;
@@ -144,7 +144,7 @@ namespace CatTanks.Editor
                     await Show(game);
                 }
 
-                game.modal = "";
+                game.modal = ModalId.None;
                 game.StartBattle();
                 game.paused = true;
                 await Show(game);
@@ -159,9 +159,9 @@ namespace CatTanks.Editor
                 typeof(CatTanksGame).GetMethod("Notify", Private).Invoke(game, new object[] { "Đã lưu thay đổi" });
                 await Show(game);
                 game.profile = Profile.New(game.db);
-                game.page = "march";
-                game.tab = "cats";
-                game.modal = "";
+                game.page = PageId.March;
+                game.tab = TabId.Cats;
+                game.modal = ModalId.None;
                 await Show(game);
                 Export(game.CanvasRoot);
                 SessionState.SetBool("CatTanks.InstallCanvas", true);

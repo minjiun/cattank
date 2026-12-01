@@ -133,14 +133,14 @@ namespace CatTanks.VfxKit
         {
             switch (effect.kind)
             {
-                case "flash":
-                case "impact":
-                case "explosion":
-                case "lightning":
-                case "beam":
-                case "web":
+                case FxKind.Flash:
+                case FxKind.Impact:
+                case FxKind.Explosion:
+                case FxKind.Lightning:
+                case FxKind.Beam:
+                case FxKind.Web:
                     return true;
-                case "ring":
+                case FxKind.Ring:
                     return effect.visual == "heal" || effect.visual == "web-aura";
                 default:
                     return false;
@@ -157,40 +157,40 @@ namespace CatTanks.VfxKit
             if (painted)
             {
                 // The painted body replaces the shape; a glow underneath keeps it readable on the night sky.
-                bool energy = kind == "plasma" || kind == "gravity" || kind == "poison" || kind == "ice" || kind == "drone" || kind == "flame";
-                flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == "plasma" ? 102 : energy ? 72 : 46), tint);
+                bool energy = kind == WeaponKind.Plasma || kind == WeaponKind.Gravity || kind == WeaponKind.Poison || kind == WeaponKind.Ice || kind == WeaponKind.Drone || kind == WeaponKind.Flame;
+                flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == WeaponKind.Plasma ? 102 : energy ? 72 : 46), tint);
             }
             else
                 switch (kind)
                 {
-                    case "rocket":
-                    case "arrow":
+                    case WeaponKind.Rocket:
+                    case WeaponKind.Arrow:
                         break;
-                    case "saw":
+                    case WeaponKind.Saw:
                         flight.Add(Shape.Saw, pos, Vector2.one * 52, Metal, shot.angle + shot.age * 20);
                         flight.Add(Shape.Disk, pos, Vector2.one * 20, SawCore);
                         break;
-                    case "mortar":
-                    case "bomb":
+                    case WeaponKind.Mortar:
+                    case WeaponKind.Bomb:
                         flight.Add(Shape.Disk, pos, Vector2.one * 40, Mortar);
                         flightGlow.Add(Shape.Glow, pos, Vector2.one * 78, tint);
                         break;
-                    case "plasma":
-                    case "gravity":
-                    case "poison":
-                    case "ice":
-                    case "drone":
-                        flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == "plasma" ? 102 : 68), tint);
+                    case WeaponKind.Plasma:
+                    case WeaponKind.Gravity:
+                    case WeaponKind.Poison:
+                    case WeaponKind.Ice:
+                    case WeaponKind.Drone:
+                        flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == WeaponKind.Plasma ? 102 : 68), tint);
                         flight.Add(Shape.Disk, pos, Vector2.one * 20, tint);
                         break;
                     default:
-                        bool flame = kind == "flame";
-                        flight.Add(Shape.Solid, pos, new Vector2(flame ? 44 : kind == "enemy" ? 36 : 40, flame ? 24 : 8), tint, shot.angle);
+                        bool flame = kind == WeaponKind.Flame;
+                        flight.Add(Shape.Solid, pos, new Vector2(flame ? 44 : kind == WeaponKind.Enemy ? 36 : 40, flame ? 24 : 8), tint, shot.angle);
                         flightGlow.Add(Shape.Glow, pos, Vector2.one * (flame ? 110 : 50), tint);
                         break;
                 }
 
-            if ((kind == "mortar" || kind == "bomb") && shot.flight - shot.age < .45f)
+            if ((kind == WeaponKind.Mortar || kind == WeaponKind.Bomb) && shot.flight - shot.age < .45f)
             {
                 // Landing mark: a flat ring on the ground that tightens as the shell comes down.
                 float close = Mathf.Clamp01((shot.flight - shot.age) / .45f);
@@ -201,16 +201,16 @@ namespace CatTanks.VfxKit
             if (Motes)
             {
                 var tail = pos - Axis(shot.angle) * 25;
-                if (kind == "rocket" && Chance(24))
+                if (kind == WeaponKind.Rocket && Chance(24))
                     Painted(tail, 0, 4, 1, 16, 42, .55f, time);
-                else if (kind == "plasma" && Chance(26))
+                else if (kind == WeaponKind.Plasma && Chance(26))
                     Painted(tail, 10, 1, 1, 40, 20, .35f, time);
-                else if (kind == "flame" && Chance(30))
+                else if (kind == WeaponKind.Flame && Chance(30))
                     Painted(tail, 7, 1, 1, 45, 20, .35f, time);
-                else if (kind == "poison" && Chance(22))
+                else if (kind == WeaponKind.Poison && Chance(22))
                     Painted(tail, 9, 1, 1, 35, 18, .45f, time);
             }
-            else if ((kind == "rocket" || kind == "plasma" || kind == "flame" || kind == "poison") && Chance(45))
+            else if ((kind == WeaponKind.Rocket || kind == WeaponKind.Plasma || kind == WeaponKind.Flame || kind == WeaponKind.Poison) && Chance(45))
                 Burst(pos - Axis(shot.angle) * 25, tint, 2, 45, 42, .4f, time);
         }
 
@@ -232,12 +232,12 @@ namespace CatTanks.VfxKit
             var p = effect.position;
             switch (effect.kind)
             {
-                case "flash":
+                case FxKind.Flash:
                     var direction = p - effect.end;
                     Layered(Shape.Glow, p, new Vector2(100 + Next() * 60, 65 + Next() * 45), effect.color, start, .12f, angle: Mathf.Atan2(direction.y, direction.x));
-                    Burst(p, effect.color, effect.weaponKind == "rapid" ? 4 : 9, 150, 28, .3f, start);
+                    Burst(p, effect.color, effect.weaponKind == WeaponKind.Rapid ? 4 : 9, 150, 28, .3f, start);
                     break;
-                case "impact":
+                case FxKind.Impact:
                     if (effect.visual == "web-freeze")
                         Freeze(p, start);
                     else if (effect.size > 40 && (!PaintedImpacts || effect.visual == "blast"))
@@ -251,7 +251,7 @@ namespace CatTanks.VfxKit
                     }
 
                     break;
-                case "explosion":
+                case FxKind.Explosion:
                     bool boss = effect.visual == "web-boss";
                     // A fireball suits the boss; ordinary monsters go out in the painted puff with a ring of their own colour.
                     if (boss || !PaintedImpacts)
@@ -261,13 +261,13 @@ namespace CatTanks.VfxKit
                     Burst(p, effect.color, 24, 240, 30, .9f, start);
                     shake = Mathf.Max(shake, boss ? 16 : 4);
                     break;
-                case "beam":
+                case FxKind.Beam:
                     Beam(effect, start);
                     break;
-                case "lightning":
+                case FxKind.Lightning:
                     Lightning(effect, start);
                     break;
-                case "ring":
+                case FxKind.Ring:
                     if (effect.visual == "heal")
                         Heal(p.x, start);
                     else
@@ -277,7 +277,7 @@ namespace CatTanks.VfxKit
                     }
 
                     break;
-                case "web":
+                case FxKind.Web:
                     Auxiliary(effect, start);
                     break;
             }
@@ -379,7 +379,7 @@ namespace CatTanks.VfxKit
 
         void Continuous(Battle current)
         {
-            if (current.Buff("shield") > 0)
+            if (current.Buff(BuffId.Shield) > 0)
             {
                 var point = new Vector2(current.playerX, 440);
                 shield.Add(Shape.Disk, point, new Vector2(410, 660), WithAlpha(Shield, .06f + Mathf.Sin(time * 8) * .025f));
@@ -387,7 +387,7 @@ namespace CatTanks.VfxKit
                     shield.Add(Shape.Ring, point, new Vector2(410, 660), WithAlpha(Shield, .6f), inner: .985f);
             }
 
-            support.enabled = current.Buff("drone") > 0;
+            support.enabled = current.Buff(BuffId.Drone) > 0;
             if (support.enabled)
             {
                 var point = new Vector2(current.playerX + 190, 660 + Mathf.Sin(time * 4) * 14);

@@ -35,7 +35,7 @@ namespace CatTanks
         };
         string rosterRole = "";
         int rosterPage;
-        string BarracksViewKey() => tab == "cat" ? CatView : BarracksSectionView();
+        string BarracksViewKey() => tab == TabId.Cat ? CatView : BarracksSectionView();
         static string RoleName(string role) => role switch
         {
             "TANK" => "Đỡ đòn",
@@ -56,12 +56,12 @@ namespace CatTanks
         };
         string BarracksTitle => tab switch
         {
-            "cat" => profile.cats.Count > 0 ? db.Cat(profile.cats[Mathf.Clamp(selectedCat, 0, profile.cats.Count - 1)].id).name : "Doanh trại",
-            "fortress" => "Pháo đài",
-            "squad" or "presets" => "Đội hình",
-            "skills" => "Kỹ năng",
-            "monsters" => "Quái thú",
-            "nexus" => "Cộng hưởng",
+            TabId.Cat => profile.cats.Count > 0 ? db.Cat(profile.cats[Mathf.Clamp(selectedCat, 0, profile.cats.Count - 1)].id).name : "Doanh trại",
+            TabId.Fortress => "Pháo đài",
+            TabId.Squad or TabId.Presets => "Đội hình",
+            TabId.Skills => "Kỹ năng",
+            TabId.Monsters => "Quái thú",
+            TabId.Nexus => "Cộng hưởng",
             _ => "Doanh trại"
         };
 
@@ -112,7 +112,7 @@ namespace CatTanks
                 if (IllustratedButton(x, y, 196, 244, def.name, c.id, content: StudioButtonLayout.Content.Tile, selected: selectedCat == i))
                 {
                     selectedCat = i;
-                    tab = "cat";
+                    tab = TabId.Cat;
                 }
 
                 if (!dispatchOnly && selectedCat != i)
@@ -178,7 +178,7 @@ namespace CatTanks
         {
             if (profile.cats.Count == 0)
             {
-                tab = "cats";
+                tab = TabId.Cats;
                 return;
             }
 
@@ -230,7 +230,7 @@ namespace CatTanks
             int rank = Array.IndexOf(tiers, cat.tier);
             int copies = rank < 11 ? (int)db.balance["ascension"]["needSelf"][rank] : 0;
             int essence = 10 + rank * 15;
-            Text(966, 432, 515, $"Bản sao {cat.copies}/{copies}  ·  Tinh chất {N(profile.Get("soulEssence"))}/{essence}  ·  Di vật {cat.relic}/10", subtitle, 38, size: 19);
+            Text(966, 432, 515, $"Bản sao {cat.copies}/{copies}  ·  Tinh chất {N(profile.Get(ResourceId.SoulEssence))}/{essence}  ·  Di vật {cat.relic}/10", subtitle, 38, size: 19);
             if (Button(957, 476, 255, 63, "Thăng bậc", rank < tiers.Length - 1))
             {
                 if (cat.copies < copies)
@@ -259,19 +259,19 @@ namespace CatTanks
                     if (at == 1)
                     {
                         cat.copies--;
-                        profile.Add("soulEssence", 20);
+                        profile.Add(ResourceId.SoulEssence, 20);
                         Changed("+20 tinh chất");
                     }
                 });
             // Khối nâng cấp: giá ngay trên nút NÂNG CẤP lớn.
             int goldCost = Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f)), xpCost = Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
             Surface(945, 617, 554, 182, Color.white, catsFrame: "Ink");
-            Art(968, 633, 44, 44, RewardIcon("coins"));
+            Art(968, 633, 44, 44, RewardIcon(ResourceId.Coins));
             Text(1018, 633, 120, N(goldCost), subtitle, 44, align: TextAnchor.MiddleLeft, size: 24);
             Art(1142, 633, 40, 44, "item-catXp");
             Text(1187, 633, 105, N(xpCost), subtitle, 44, align: TextAnchor.MiddleLeft, size: 24);
             Text(1298, 633, 181, $"Cấp {cat.level} › {cat.level + 1}", subtitle, 44, align: TextAnchor.MiddleRight, size: 22);
-            if (Button(963, 685, 518, 100, "NÂNG CẤP", profile.Get("coins") >= goldCost && profile.Get("catXp") >= xpCost, true))
+            if (Button(963, 685, 518, 100, "NÂNG CẤP", profile.Get(ResourceId.Coins) >= goldCost && profile.Get(ResourceId.CatXp) >= xpCost, true))
             {
                 if (profile.LevelCat(cat, db))
                     Changed("Mèo đã lên cấp");

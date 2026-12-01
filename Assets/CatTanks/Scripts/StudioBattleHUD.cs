@@ -15,7 +15,7 @@ namespace CatTanks
             if (IllustratedButton(20, 12, 70, 64, "II", BattleIcon("IconPause", "Pause"), content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
                 paused = !paused;
             BattleFrame(lastButton, "PauseGold");
-            Art(106, 16, 56, 56, RewardIcon("coins"));
+            Art(106, 16, 56, 56, RewardIcon(ResourceId.Coins));
             Text(170, 12, 190, N(battle.coins) + " xu", subtitle);
             Text(170, 44, 190, battle.kills + " mục tiêu bị hạ", small, 25);
             // Dải tên ải, một dòng, ba ô: tên ải, thời gian, số quái đã xuất hiện.
@@ -53,7 +53,7 @@ namespace CatTanks
             {
                 var skill = battle.skills[i];
                 float x = slotX + i * (slotW + slotGap), cd = battle.Cooldown(skill.id);
-                bool available = cd <= 0 && battle.energy >= skill.cost && !paused && modal == "";
+                bool available = cd <= 0 && battle.energy >= skill.cost && !paused && modal == ModalId.None;
                 if (Button(x, slotY, slotW, slotH, "", available))
                     battle.UseSkill(skill.id);
                 GuideButton("skill-" + skill.id);
@@ -115,7 +115,7 @@ namespace CatTanks
             int floating = 0;
             foreach (var fx in battle.effects)
             {
-                if (fx.kind != "text")
+                if (fx.kind != FxKind.Text)
                     continue;
                 var p = Camera.main.WorldToScreenPoint(fx.position + Vector2.up * (1 - fx.life / fx.maxLife) * 50);
                 var ui = ToUI(new Vector2(p.x, Screen.height - p.y));
@@ -182,10 +182,10 @@ namespace CatTanks
 
         static string SkillFrame(string id) => id switch
         {
-            "heal" or "rally" => "SkillGold",
-            "barrage" or "orbital" or "kamikaze" => "SkillRed",
-            "shield" or "decoy" => "SkillCyan",
-            "freeze" or "magnet" => "SkillViolet",
+            SkillId.Heal or SkillId.Rally => "SkillGold",
+            SkillId.Barrage or SkillId.Orbital or SkillId.Kamikaze => "SkillRed",
+            SkillId.Shield or SkillId.Decoy => "SkillCyan",
+            SkillId.Freeze or SkillId.Magnet => "SkillViolet",
             _ => "SkillBlue"
         };
         string CaptureHint(Actor target)
@@ -213,7 +213,7 @@ namespace CatTanks
                 paused = false;
             Enlarge(26);
             if (IllustratedButton(520, 578, 270, 66, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue"))
-                modal = "settings";
+                modal = ModalId.Settings;
             if (Button(810, 578, 270, 66, "Rút lui"))
                 ReturnFromBattle();
         }

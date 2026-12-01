@@ -162,7 +162,7 @@ namespace CatTanks
             profile.tutorialStep = (int)Guide.Done;
             guideShowing = false;
             // Rương AFK đã được giới thiệu trong hướng dẫn, không báo lại bằng popup.
-            if (FeatureOpen("afk") && !SeenFeatures.Contains("afk"))
+            if (FeatureOpen(FeatureId.Afk) && !SeenFeatures.Contains("afk"))
                 SeenFeatures.Add("afk");
             profile.Save();
             if (message != null)
@@ -196,7 +196,7 @@ namespace CatTanks
                         if (inBattle)
                             Step = Guide.BattleFort;
                         else
-                            Step = modal == "prebattle" ? Guide.Prebattle : Guide.Deploy;
+                            Step = modal == ModalId.Prebattle ? Guide.Prebattle : Guide.Deploy;
                         break;
                     case Guide.BattleFort:
                     case Guide.BattleWait:
@@ -246,7 +246,7 @@ namespace CatTanks
                     case Guide.ToBarracks:
                         if (!hub)
                             break;
-                        if (page == "barracks")
+                        if (page == PageId.Barracks)
                             Step = Guide.PickCat;
                         else if (!profile.cats.Any(CanLevelCat))
                             Step = Guide.Afk;
@@ -254,9 +254,9 @@ namespace CatTanks
                     case Guide.PickCat:
                         if (!hub)
                             break;
-                        if (page != "barracks")
+                        if (page != PageId.Barracks)
                             Step = Guide.ToBarracks;
-                        else if (tab == "cat")
+                        else if (tab == TabId.Cat)
                         {
                             guideLevelSum = profile.cats.Sum(c => c.level);
                             Step = Guide.LevelUp;
@@ -267,9 +267,9 @@ namespace CatTanks
                     case Guide.LevelUp:
                         if (!hub)
                             break;
-                        if (page != "barracks")
+                        if (page != PageId.Barracks)
                             Step = Guide.ToBarracks;
-                        else if (tab != "cat")
+                        else if (tab != TabId.Cat)
                             Step = Guide.PickCat;
                         else
                         {
@@ -284,17 +284,17 @@ namespace CatTanks
                     case Guide.BackToRoster:
                         if (!hub)
                             break;
-                        if (page != "barracks")
+                        if (page != PageId.Barracks)
                             Step = Guide.Afk;
-                        else if (tab != "cat")
+                        else if (tab != TabId.Cat)
                             Step = Guide.ToMarch;
                         break;
                     case Guide.ToMarch:
-                        if (hub && page != "barracks")
+                        if (hub && page != PageId.Barracks)
                             Step = Guide.Afk;
                         break;
                     case Guide.Afk:
-                        if (!FeatureOpen("afk"))
+                        if (!FeatureOpen(FeatureId.Afk))
                             Step = Guide.Farewell;
                         break;
                     case Guide.Done:
@@ -329,8 +329,8 @@ namespace CatTanks
         // Trả về valid=false khi màn hình hiện tại không phải chỗ của bước này: lúc đó không vẽ, không khóa gì.
         GuideView CurrentGuide()
         {
-            bool home = !inBattle && page == "march" && modal == "";
-            bool fighting = inBattle && !resolved && !paused && modal == "";
+            bool home = !inBattle && page == PageId.March && modal == ModalId.None;
+            bool fighting = inBattle && !resolved && !paused && modal == ModalId.None;
             switch (Step)
             {
                 case Guide.Welcome:
@@ -342,7 +342,7 @@ namespace CatTanks
                         break;
                     return Point("deploy", "Chạm XUẤT KÍCH để vào ải đầu tiên nào!");
                 case Guide.Prebattle:
-                    if (inBattle || modal != "prebattle")
+                    if (inBattle || modal != ModalId.Prebattle)
                         break;
                     return Point("prebattle-go", "Bên trái là đội của bạn, bên phải là lũ quái sẽ gặp. Sẵn sàng rồi thì XUẤT KÍCH!");
                 case Guide.BattleFort:
@@ -376,7 +376,7 @@ namespace CatTanks
                         valid = true
                     };
                 case Guide.ResultHome:
-                    if (!inBattle || !resolved || modal != "")
+                    if (!inBattle || !resolved || modal != ModalId.None)
                         break;
                     return Point("result-home", battle.state == BattleState.Won ? "Thắng rồi! Phần thưởng đã về túi. Giờ về màn chính để nâng cấp mèo nhé." : "Đừng lo! Về màn chính nâng cấp mèo cho mạnh hơn rồi thử lại.");
                 case Guide.ToBarracks:
@@ -384,19 +384,19 @@ namespace CatTanks
                         break;
                     return Point("nav3", "Xu và XP mèo dùng để nâng cấp đội. Vào Doanh trại nào!");
                 case Guide.PickCat:
-                    if (inBattle || page != "barracks" || tab != "cats" || modal != "")
+                    if (inBattle || page != PageId.Barracks || tab != TabId.Cats || modal != ModalId.None)
                         break;
                     return Point("cat", "Đây là các bạn mèo giữ pháo đài. Chọn bạn mèo có chấm đỏ: bạn ấy đang nâng cấp được.");
                 case Guide.LevelUp:
-                    if (inBattle || page != "barracks" || tab != "cat" || modal != "")
+                    if (inBattle || page != PageId.Barracks || tab != TabId.Cat || modal != ModalId.None)
                         break;
                     return Point("levelup", "Chạm NÂNG CẤP. Mèo lên cấp thì lực chiến cả đội tăng theo.");
                 case Guide.BackToRoster:
-                    if (inBattle || page != "barracks" || tab != "cat" || modal != "")
+                    if (inBattle || page != PageId.Barracks || tab != TabId.Cat || modal != ModalId.None)
                         break;
                     return Point("back", "Tuyệt, đội đã mạnh hơn! Chạm ‹ để quay lại.");
                 case Guide.ToMarch:
-                    if (inBattle || page != "barracks" || modal != "")
+                    if (inBattle || page != PageId.Barracks || modal != ModalId.None)
                         break;
                     return Point("nav2", "Về Hành quân để tiếp tục chiến dịch.");
                 case Guide.Afk:

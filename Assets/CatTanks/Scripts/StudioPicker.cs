@@ -45,7 +45,7 @@ namespace CatTanks
             choiceInfos = infos?.ToArray();
             choiceHeader = header;
             choiceAction = accept;
-            modal = "choice";
+            modal = ModalId.Choice;
             scroll = Vector2.zero;
         }
 
@@ -70,7 +70,7 @@ namespace CatTanks
                     Enlarge(18);
                 if (picked)
                 {
-                    modal = "";
+                    modal = ModalId.None;
                     choiceAction?.Invoke(i);
                 }
             }

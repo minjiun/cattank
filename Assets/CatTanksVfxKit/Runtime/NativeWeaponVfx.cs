@@ -206,7 +206,7 @@ namespace CatTanks.VfxKit
                 shots.Add(shot.id, view);
             }
 
-            float size = kind == "rapid" ? 68 : kind == "rocket" ? 108 : 112;
+            float size = kind == WeaponKind.Rapid ? 68 : kind == WeaponKind.Rocket ? 108 : 112;
             size *= Mathf.Lerp(.75f, 1, Mathf.Clamp01(shot.age / .09f));
             var axis = new Vector2(Mathf.Cos(shot.angle), Mathf.Sin(shot.angle));
             view.body.sprite = poses[kind];
@@ -229,9 +229,9 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < view.count; i++)
                 line.SetPosition(i, view.points[i]);
             line.startWidth = .4f;
-            line.endWidth = kind == "rapid" ? 4 : 9;
+            line.endWidth = kind == WeaponKind.Rapid ? 4 : 9;
             line.startColor = Color.clear;
-            line.endColor = kind == "rocket" ? new Color(1, .41f, .19f, .67f) : new Color(1, .71f, .28f, .72f);
+            line.endColor = kind == WeaponKind.Rocket ? new Color(1, .41f, .19f, .67f) : new Color(1, .71f, .28f, .72f);
             return true;
         }
 
@@ -239,12 +239,12 @@ namespace CatTanks.VfxKit
         {
             if (!Battle.HasWeaponEffects(effect.weaponKind) || effect.maxLife <= 0)
                 return false;
-            bool flash = effect.kind == "flash";
-            bool impact = effect.kind == "impact";
+            bool flash = effect.kind == FxKind.Flash;
+            bool impact = effect.kind == FxKind.Impact;
             if (!flash && !impact)
                 return false;
-            bool rapid = effect.weaponKind == "rapid";
-            bool rocket = effect.weaponKind == "rocket";
+            bool rapid = effect.weaponKind == WeaponKind.Rapid;
+            bool rocket = effect.weaponKind == WeaponKind.Rocket;
             if (!bursts.TryGetValue(effect.id, out var view))
             {
                 if (freeBursts.Count > 0)

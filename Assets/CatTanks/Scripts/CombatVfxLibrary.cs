@@ -47,7 +47,7 @@ namespace CatTanks
         {
             string key = effect.visual;
             if (string.IsNullOrEmpty(key))
-                key = effect.kind == "flash" ? "muzzle" : effect.kind == "explosion" ? "death" : effect.kind == "lightning" ? "electric" : effect.kind == "impact" ? "impact" : effect.kind == "ring" ? "buff" : null;
+                key = effect.kind == FxKind.Flash ? "muzzle" : effect.kind == FxKind.Explosion ? "death" : effect.kind == FxKind.Lightning ? "electric" : effect.kind == FxKind.Impact ? "impact" : effect.kind == FxKind.Ring ? "buff" : null;
             return key == null ? null : Find(key) ?? Find("impact");
         }
     }
