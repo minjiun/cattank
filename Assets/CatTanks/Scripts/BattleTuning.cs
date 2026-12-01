@@ -1,0 +1,87 @@
+namespace CatTanks
+{
+    // Các số cân bằng của trận đấu gom về một chỗ. Số nào lấy từ catalog.json (balance) thì vẫn đọc ở đó;
+    // đây là các số trước giờ viết thẳng trong công thức. Tools/BalanceSim (JS) có bản sao của vài số này,
+    // đổi ở đây thì nhớ đổi bên đó.
+    public static class BattleTuning
+    {
+        // ---- Giới hạn chung ----
+        public const int EnergyCap = 600;
+        // Số lồng mang vào và số lần ném tối đa mỗi trận.
+        public const int MaxCagesPerBattle = 5;
+        // Số hiệu ứng tồn tại cùng lúc; vượt thì bỏ cái cũ nhất.
+        public const int EffectLimit = 350;
+        // Bước mô phỏng dài nhất (giây), để một khung hình giật không làm đạn xuyên qua quái.
+        public const float MaxStep = .05f;
+
+        // ---- Thử thách cổ điển ----
+        public const int ClassicFortressHp = 48000;
+        public const int ClassicUnitHp = 1000;
+        public const int ClassicEnergyRegen = 9;
+        public const int ClassicWaveHeal = 1600;
+        public const int ClassicHealSkill = 9000;
+
+        // ---- Pháo trên các tầng ----
+        public const float TurretDamagePerLevel = .08f;
+        public const float TurretDamagePerStar = .14f;
+        // Pháo không có mèo vận hành chỉ còn 70% sát thương.
+        public const float UnmannedTurretDamage = .7f;
+        // Công của mèo vận hành: cứ 50 điểm công thêm 50% sát thương pháo, cộng thêm 15% điểm công.
+        public const int OperatorAtkStep = 50;
+        public const float OperatorAtkBonus = .5f;
+        public const float OperatorFlatAtk = .15f;
+        // Tốc độ của mèo vận hành: cứ 100 điểm bắn nhanh hơn 25%, tối đa 30%.
+        public const int OperatorSpeedStep = 100;
+        public const float OperatorSpeedBonus = .25f;
+        public const float OperatorSpeedCap = .3f;
+        // Không vũ khí nào bắn nhanh hơn mức này (giây mỗi phát).
+        public const float MinFireInterval = .15f;
+        public const int EmptySlotHp = 240;
+        public const int ModuleHp = 300;
+
+        // ---- Bộ binh ----
+        public const float EmptyInfantryDamage = .75f;
+        public const int InfantryAtkStep = 50;
+        public const int InfantrySpeedStep = 500;
+
+        // ---- Đồng hành ----
+        public const float FortressDefenseCap = .08f;
+        public const float CompanionHpCap = 1.08f;
+        public const float EnergyRegenCap = 16.8f;
+
+        // ---- Cấp kỹ năng ----
+        public const float SkillCostPerLevel = .06f;
+        public const float SkillMinCostFraction = .55f;
+        public const float SkillCooldownPerLevel = .25f;
+        public const int SkillMinCooldown = 5;
+        public const float SkillPowerPerLevel = .1f;
+
+        // ---- Sát thương nhận vào ----
+        // Giáp giảm sát thương theo 80 / (80 + giáp).
+        public const int DefenseScale = 80;
+        // Khiên chỉ cho 6% sát thương đi qua.
+        public const float ShieldDamageTaken = .06f;
+        // Sát thương mỗi giây tối thiểu của cháy và độc.
+        public const int BurnDps = 24;
+        public const int PoisonDps = 30;
+
+        // ---- Phần thưởng trong trận ----
+        public const int WaveClearEnergy = 90;
+        public const int KillEnergy = 12;
+        public const int ClassicKillEnergy = 6;
+        public const int HealerUnitEnergy = 15;
+
+        // ---- Đấu trường ----
+        // Chênh 800 điểm hạng thì quái mạnh gấp 10; không yếu hơn 40%.
+        public const float ArenaRatingSpan = 800f;
+        public const float ArenaMinScale = .4f;
+        public const int ArenaEnergyRegen = 16;
+        public const int ArenaDecoyHp = 800;
+        public const float EloSpan = 400f;
+        public const int EloK = 32;
+        public const int ArenaDailyTokenCap = 40;
+        public const int ArenaWinTokens = 8;
+        public const int ArenaLossTokens = 2;
+        public const int DecoyHp = 800;
+    }
+}
