@@ -309,83 +309,6 @@ namespace CatTanks
             }
         }
 
-        void RenderPass()
-        {
-            // Trang Rương AFK cũ giờ là popup trên màn chính.
-            if (page == PageId.Chest)
-            {
-                page = PageId.March;
-                modal = ChestModal;
-            }
-
-            GuardNavigation();
-            if (!dispatchOnly)
-                guideTargets.Clear();
-            TutorialTick();
-            string key = inBattle
-                ? "battle"
-                : page == PageId.March
-                ? HomeView
-                : page == PageId.Barracks
-                ? NormalizeBarracksTab()
-                : page == PageId.Town
-                ? NormalizeTownTab()
-                : page == PageId.Quests
-                ? QuestView
-                : page;
-            bool title = titleScreen && !inBattle;
-            SelectView(key, "screen");
-            uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
-            // Màn mở đầu chỉ để lại cảnh ải làm nền, chưa vẽ giao diện màn chính.
-            if (inBattle)
-            {
-                useCodeGeometry = true;
-                BattleHUD();
-            }
-            else if (!title)
-                HubUI();
-            if (modal != ModalId.None)
-            {
-                BeginPopup(modal, modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or MapView or ChestModal);
-                if (modal == ModalId.Book)
-                    Book();
-                else if (modal == ModalId.Settings)
-                    Settings();
-                else if (modal == ModalId.Prebattle)
-                    Prebattle();
-                else if (modal == ModalId.Choice)
-                    ChoiceModal();
-                else if (modal == MapView)
-                    MapPopup();
-                else if (modal == ChestModal)
-                    ChestPopup();
-                else if (modal == UnlockModal)
-                    UnlockPopup();
-            }
-            else if (inBattle && resolved)
-            {
-                BeginPopup("result");
-                Result();
-            }
-            else if (inBattle && paused)
-            {
-                BeginPopup("pause");
-                PausePopup();
-            }
-
-            if (title)
-                TitleOverlay();
-            // Lớp hướng dẫn tân thủ nằm trên mọi màn và popup, chỉ dưới toast.
-            TutorialOverlay();
-            if (Time.unscaledTime < toastUntil)
-            {
-                SelectView("toast", "notification");
-                Surface(438, 806, 870, 64, C("#183e53"));
-                Icon(454, 820, 32, "Check");
-                Text(500, 822, 780, toast, label, 40);
-            }
-        }
-
         void BeginPopup(string key, bool closable = false)
         {
             SelectView(key, "popup");
@@ -398,21 +321,6 @@ namespace CatTanks
             }
             else
                 Scrim();
-        }
-
-        string NormalizeBarracksTab()
-        {
-            // Trả về key view; tab "gear" cũ đã gộp vào trang chi tiết mèo.
-            if (Array.IndexOf(BarracksTabs, tab) < 0)
-                tab = TabId.Cats;
-            return BarracksViewKey();
-        }
-
-        string NormalizeTownTab()
-        {
-            if (Array.IndexOf(TownTabs, tab) < 0)
-                tab = TabId.Hub;
-            return TownViewKey();
         }
 
         void SelectView(string key, string layer)
@@ -1213,5 +1121,101 @@ namespace CatTanks
             hudText = new StudioTextStyle(16, Color.white, FontStyle.Bold);
             hudMeta = new StudioTextStyle(15, C("#e8f4ff"));
         }
+
+        Font font;
+        StudioTextStyle label, title, subtitle, small;
+        readonly Color ink = Catalog.Color("#d9f2ff"), cyan = Catalog.Color("#61e3f4"), gold = Catalog.Color("#ffcf75");
+
+
+        static string CompactNumber(int n) => n >= 1000000 ? (n / 1000000f).ToString("0.#") + "M" : n >= 10000 ? (n / 1000) + "K" : n.ToString("N0");
+        // Nút lớn ở màn chính cần chữ to hơn mức mặc định của nút.
+        void Enlarge(int size)
+        {
+            if (dispatchOnly || lastButton == null)
+                return;
+            lastButton.text.fontSize = size;
+            if (lastButton.layout)
+                lastButton.layout.fontSize = size;
+        }
+
+        // ---- Khung popup kiểu game: bảng tím, băng tiêu đề giữa mép trên, nút X ở góc, chạm nền mờ để đóng ----
+        static readonly Color ScrimColor = new Color(.025f, .035f, .075f, .82f);
+        bool ScrimButton()
+        {
+            bool clicked = Button(-500, -500, 2600, 1900, "");
+            if (dispatchOnly)
+                return clicked;
+            var item = lastButton;
+            item.image.sprite = null;
+            item.image.type = UnityEngine.UI.Image.Type.Simple;
+            item.image.color = ScrimColor;
+            item.text.text = "";
+            item.button.transition = UnityEngine.UI.Selectable.Transition.None;
+            focusable.Remove(item.button);
+            if (item.layout)
+                activeLayouts.Remove(item.layout);
+            return clicked;
+        }
+
+        void PopupFrame(float x, float y, float w, float h, string heading, bool closable)
+        {
+            Panel(x, y, w, h);
+            float bw = Mathf.Clamp(heading.Length * 24 + 90, 360, w - 150);
+            Surface(x + (w - bw) / 2, y - 34, bw, 76, Color.white, catsFrame: "Violet");
+            Text(x + (w - bw) / 2, y - 34, bw, heading, title, 76, align: TextAnchor.MiddleCenter);
+            if (closable
+                && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
+                modal = ModalId.None;
+            if (closable)
+                Enlarge(30);
+        }
+
+        // Một dòng cài đặt: khung tối, icon, nhãn; phần điều khiển đặt ở bên phải (x≥920).
+        void SettingRow(float y, string name, string icon)
+        {
+            Surface(470, y, 660, 74, Color.white, catsFrame: "Ink");
+            Art(488, y + 13, 48, 48, icon);
+            Text(550, y + 18, 330, name, subtitle, 38);
+        }
+
+        bool TogglePill(float y, bool on)
+        {
+            bool clicked = Button(930, y + 10, 184, 54, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
+            Enlarge(22);
+            return clicked;
+        }
+
+        string MascotArt(string key) => UiArt(key) ? key : "cat-0";
+        static string RewardIcon(string key) => key switch
+        {
+            ResourceId.AccountXp => "mascot_commander",
+            ResourceId.Coins => "Interface/Cats/CoinIcon",
+            ResourceId.Gem => "Interface/Cats/GemIcon",
+            ResourceId.SummonScroll => "Interface/Cats/TicketIcon",
+            ResourceId.CatXp or ResourceId.SpiritDust or ResourceId.ForgeStone or ResourceId.SoulEssence or ResourceId.SkillCore or ResourceId.BeastCage or ResourceId.MoonCage or ResourceId.MonsterChow or ResourceId.ArenaToken or ResourceId.RelicStone or ResourceId.Artifact => "item-" + key,
+            _ => null
+        };
+
+        bool TabButton(float x, float y, float w, float h, string value, bool selected, string artKey = null)
+        {
+            bool clicked = artKey == null ? Button(x, y, w, h, value) : IllustratedButton(x, y, w, h, value, artKey);
+            if (dispatchOnly)
+                return clicked;
+            var item = lastButton;
+            if (selected)
+            {
+                bool useCyan = renderViewKey == "book" || (UsesManagementArt && !drawingHubChrome);
+                SetButtonSprite(item, useCyan ? "cats-tab-selected" : "selected");
+                if (drawingHubChrome)
+                {
+                    item.text.color = C("#241333");
+                    MarchLettering(item.text, 0);
+                }
+            }
+
+            return clicked;
+        }
+
+        Widget lastWidget;
     }
 }

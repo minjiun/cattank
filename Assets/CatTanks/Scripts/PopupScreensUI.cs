@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace CatTanks
@@ -141,6 +144,66 @@ namespace CatTanks
             else
                 page = PageId.March;
             scroll = Vector2.zero;
+        }
+
+
+        void ToggleSound()
+        {
+            muted = !muted;
+            PlayerPrefs.SetInt("CatTanks.Muted", muted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        void Settings()
+        {
+            PopupFrame(430, 120, 740, 620, "Cài đặt", true);
+            SettingRow(170, "Tên chỉ huy", MascotArt("mascot_commander"));
+            NameInput(740, 182, 374, 50);
+            SettingRow(256, "Âm thanh", "UI/music");
+            if (TogglePill(256, !muted))
+                ToggleSound();
+            SettingRow(342, "Toàn màn hình", "Setting");
+            if (TogglePill(342, Screen.fullScreen))
+                Screen.fullScreen = !Screen.fullScreen;
+            SettingRow(428, "Giảm chuyển động", "Interface/Cats/Speed");
+            if (TogglePill(428, reduceMotion))
+            {
+                reduceMotion = !reduceMotion;
+                PlayerPrefs.SetInt("CatTanks.ReducedMotion", reduceMotion ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+
+            if (!inBattle
+                && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue")
+                && FeatureGate(FeatureId.Classic))
+                StartBattle(true);
+            // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
+            if (inBattle && IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))
+                modal = ModalId.Book;
+            if (Button(810, 526, 320, 64, "Xuất hồ sơ JSON"))
+            {
+                profile.Save();
+                string path = Path.Combine(Application.persistentDataPath, "cattanks-export-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
+                File.WriteAllText(path, JsonConvert.SerializeObject(profile, Formatting.Indented));
+                Notify("Đã xuất: " + path);
+            }
+
+            Text(470, 598, 660, "Tiến trình tự lưu trên máy  ·  Esc hoặc chạm ra ngoài để đóng", small, 28, align: TextAnchor.UpperCenter);
+            if (Button(470, 638, 660, 80, "LƯU & ĐÓNG", true, true))
+            {
+                profile.Save();
+                modal = ModalId.None;
+            }
+
+            Enlarge(26);
+        }
+
+        void ToggleBook()
+        {
+            if (modal == ModalId.Book)
+                modal = ModalId.None;
+            else if (modal == ModalId.None && (!inBattle || (!paused && !resolved)))
+                modal = ModalId.Book;
         }
     }
 }

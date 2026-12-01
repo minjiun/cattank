@@ -337,5 +337,63 @@ namespace CatTanks
                 return u.index < profile.squad.Length && !string.IsNullOrEmpty(profile.squad[u.index]) ? db.Cat(u.asset).name : "Dân quân";
             return u.weapon.name;
         }
+
+        void Result()
+        {
+            bool won = battle.state == BattleState.Won;
+            PopupFrame(280, 160, 1040, 580, won ? "Chiến thắng!" : "Thất bại", false);
+            Art(326, 200, 270, 196, won ? "Screens/victory" : "Screens/defeat");
+            ResultMvp(306, 406);
+            Text(640, 214, 650, won ? "Pháo đài trụ vững dưới trăng!" : "Pháo đài cần tiếp viện…", subtitle, 40);
+            ResultStat(0, "Interface/Cats/Sword", N(battle.kills), "quái bị hạ");
+            // Thời gian dùng cùng hình đồng hồ với HUD trong trận.
+            ResultStat(1, BattleIcon("IconClock", "Interface/Cats/Speed"), N(battle.time) + " giây", "thời gian");
+            ResultStat(2, "item-beastCage", N(battle.caught.Count), "quái bắt được");
+            Surface(640, 362, 650, 180, Color.white, catsFrame: "Roster");
+            Text(662, 374, 300, "PHẦN THƯỞNG", small, 26);
+            var rewards = (receipt ?? new Dictionary<string, int>()).Where(v => v.Value > 0).Take(6).ToList();
+            if (rewards.Count == 0)
+                Text(662, 420, 600, "Không có phần thưởng lần này.", label, 36);
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                float x = 662 + i % 3 * 208, y = 410 + i / 3 * 62;
+                string icon = RewardIcon(rewards[i].Key);
+                if (icon != null)
+                    Art(x, y, 46, 46, icon);
+                Text(x + 54, y + 2, 150, "+" + N(rewards[i].Value), subtitle, 30);
+                Text(x + 54, y + 30, 150, Currency(rewards[i].Key), small, 24);
+            }
+
+            string unlockedLine = UnlockedSummary();
+            if (unlockedLine != null)
+                Text(640, 546, 650, unlockedLine, subtitle, 36, richText: true, size: 24);
+            if (Button(310, 594, 430, 86, battle.arena ? "VỀ ĐẤU TRƯỜNG" : "VỀ MÀN CHÍNH", normalSpriteKey: "blue"))
+                ReturnFromBattle();
+            Enlarge(24);
+            GuideButton("result-home");
+            if (Button(770, 588, 520, 98, won
+                && !battle.classic
+                && !battle.arena
+                && profile.selected < db.stages.Count
+                ? "ẢI TIẾP THEO"
+                : "THỬ LẠI", true, true))
+            {
+                bool classic = battle.classic, arena = battle.arena;
+                if (battle.state == BattleState.Won && !classic && !arena && profile.selected < db.stages.Count)
+                    profile.selected++;
+                StartBattle(classic, arena);
+            }
+
+            Enlarge(30);
+        }
+
+        void ResultStat(int i, string icon, string value, string caption)
+        {
+            float x = 640 + i * 222;
+            Surface(x, 256, 206, 92, Color.white, catsFrame: "Ink");
+            Art(x + 14, 276, 48, 48, icon);
+            Text(x + 72, 262, 126, value, subtitle, 36);
+            Text(x + 72, 300, 126, caption, small, 26);
+        }
     }
 }

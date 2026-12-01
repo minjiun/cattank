@@ -88,7 +88,6 @@ namespace CatTanks
             },
         };
         readonly Dictionary<string, RectTransform> guideTargets = new Dictionary<string, RectTransform>();
-        Widget lastWidget;
         Guide? shownStep;
         int guidePage, guideLevelSum = -1;
         bool guideBattleSeen, guideShowing, guideHold;

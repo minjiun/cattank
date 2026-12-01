@@ -527,5 +527,14 @@ namespace CatTanks
                     : $"ĐANG ĐEO   {artifact.name}      HP +{N(wornHp)}      ATK +{N(wornAtk)}");
             }
         }
+
+
+        string NormalizeBarracksTab()
+        {
+            // Trả về key view; tab "gear" cũ đã gộp vào trang chi tiết mèo.
+            if (Array.IndexOf(BarracksTabs, tab) < 0)
+                tab = TabId.Cats;
+            return BarracksViewKey();
+        }
     }
 }

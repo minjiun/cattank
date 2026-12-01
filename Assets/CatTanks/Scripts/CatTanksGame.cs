@@ -27,9 +27,6 @@ namespace CatTanks
         AudioSource audioSource;
         AudioClip shot, boom;
         Vector2 scroll;
-        Font font;
-        StudioTextStyle label, title, subtitle, small;
-        readonly Color ink = Catalog.Color("#d9f2ff"), cyan = Catalog.Color("#61e3f4"), gold = Catalog.Color("#ffcf75");
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureGame()
         {
@@ -211,9 +208,9 @@ namespace CatTanks
                 if (Input.GetMouseButtonDown(0))
                 {
                     Vector2 mouse = Input.mousePosition;
-                    Vector2 ui = ToUI(new Vector2(mouse.x, Screen.height - mouse.y));
-                    if (ui.y > 90
-                        && ui.y < 735
+                    Vector2 uiPoint = ToUI(new Vector2(mouse.x, Screen.height - mouse.y));
+                    if (uiPoint.y > 90
+                        && uiPoint.y < 735
                         && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
                     {
                         Vector2 world = Camera.main.ScreenToWorldPoint(mouse);
@@ -355,121 +352,83 @@ namespace CatTanks
 
         string Rewards(Dictionary<string, int> values) => string.Join("    ",
             values.Where(v => v.Value > 0).Select(v => "+" + N(v.Value) + " " + Currency(v.Key)));
-        void Result()
+
+
+        void RenderPass()
         {
-            bool won = battle.state == BattleState.Won;
-            PopupFrame(280, 160, 1040, 580, won ? "Chiến thắng!" : "Thất bại", false);
-            Art(326, 200, 270, 196, won ? "Screens/victory" : "Screens/defeat");
-            ResultMvp(306, 406);
-            Text(640, 214, 650, won ? "Pháo đài trụ vững dưới trăng!" : "Pháo đài cần tiếp viện…", subtitle, 40);
-            ResultStat(0, "Interface/Cats/Sword", N(battle.kills), "quái bị hạ");
-            // Thời gian dùng cùng hình đồng hồ với HUD trong trận.
-            ResultStat(1, BattleIcon("IconClock", "Interface/Cats/Speed"), N(battle.time) + " giây", "thời gian");
-            ResultStat(2, "item-beastCage", N(battle.caught.Count), "quái bắt được");
-            Surface(640, 362, 650, 180, Color.white, catsFrame: "Roster");
-            Text(662, 374, 300, "PHẦN THƯỞNG", small, 26);
-            var rewards = (receipt ?? new Dictionary<string, int>()).Where(v => v.Value > 0).Take(6).ToList();
-            if (rewards.Count == 0)
-                Text(662, 420, 600, "Không có phần thưởng lần này.", label, 36);
-            for (int i = 0; i < rewards.Count; i++)
+            // Trang Rương AFK cũ giờ là popup trên màn chính.
+            if (page == PageId.Chest)
             {
-                float x = 662 + i % 3 * 208, y = 410 + i / 3 * 62;
-                string icon = RewardIcon(rewards[i].Key);
-                if (icon != null)
-                    Art(x, y, 46, 46, icon);
-                Text(x + 54, y + 2, 150, "+" + N(rewards[i].Value), subtitle, 30);
-                Text(x + 54, y + 30, 150, Currency(rewards[i].Key), small, 24);
+                page = PageId.March;
+                modal = ChestModal;
             }
 
-            string unlockedLine = UnlockedSummary();
-            if (unlockedLine != null)
-                Text(640, 546, 650, unlockedLine, subtitle, 36, richText: true, size: 24);
-            if (Button(310, 594, 430, 86, battle.arena ? "VỀ ĐẤU TRƯỜNG" : "VỀ MÀN CHÍNH", normalSpriteKey: "blue"))
-                ReturnFromBattle();
-            Enlarge(24);
-            GuideButton("result-home");
-            if (Button(770, 588, 520, 98, won
-                && !battle.classic
-                && !battle.arena
-                && profile.selected < db.stages.Count
-                ? "ẢI TIẾP THEO"
-                : "THỬ LẠI", true, true))
+            GuardNavigation();
+            if (!dispatchOnly)
+                guideTargets.Clear();
+            TutorialTick();
+            string key = inBattle
+                ? "battle"
+                : page == PageId.March
+                ? HomeView
+                : page == PageId.Barracks
+                ? NormalizeBarracksTab()
+                : page == PageId.Town
+                ? NormalizeTownTab()
+                : page == PageId.Quests
+                ? QuestView
+                : page;
+            bool title = titleScreen && !inBattle;
+            SelectView(key, "screen");
+            uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
+            // Màn mở đầu chỉ để lại cảnh ải làm nền, chưa vẽ giao diện màn chính.
+            if (inBattle)
             {
-                bool classic = battle.classic, arena = battle.arena;
-                if (battle.state == BattleState.Won && !classic && !arena && profile.selected < db.stages.Count)
-                    profile.selected++;
-                StartBattle(classic, arena);
+                useCodeGeometry = true;
+                BattleHUD();
+            }
+            else if (!title)
+                HubUI();
+            if (modal != ModalId.None)
+            {
+                BeginPopup(modal, modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or MapView or ChestModal);
+                if (modal == ModalId.Book)
+                    Book();
+                else if (modal == ModalId.Settings)
+                    Settings();
+                else if (modal == ModalId.Prebattle)
+                    Prebattle();
+                else if (modal == ModalId.Choice)
+                    ChoiceModal();
+                else if (modal == MapView)
+                    MapPopup();
+                else if (modal == ChestModal)
+                    ChestPopup();
+                else if (modal == UnlockModal)
+                    UnlockPopup();
+            }
+            else if (inBattle && resolved)
+            {
+                BeginPopup("result");
+                Result();
+            }
+            else if (inBattle && paused)
+            {
+                BeginPopup("pause");
+                PausePopup();
             }
 
-            Enlarge(30);
-        }
-
-        void ResultStat(int i, string icon, string value, string caption)
-        {
-            float x = 640 + i * 222;
-            Surface(x, 256, 206, 92, Color.white, catsFrame: "Ink");
-            Art(x + 14, 276, 48, 48, icon);
-            Text(x + 72, 262, 126, value, subtitle, 36);
-            Text(x + 72, 300, 126, caption, small, 26);
-        }
-
-        void ToggleSound()
-        {
-            muted = !muted;
-            PlayerPrefs.SetInt("CatTanks.Muted", muted ? 1 : 0);
-            PlayerPrefs.Save();
-        }
-
-        void Settings()
-        {
-            PopupFrame(430, 120, 740, 620, "Cài đặt", true);
-            SettingRow(170, "Tên chỉ huy", MascotArt("mascot_commander"));
-            NameInput(740, 182, 374, 50);
-            SettingRow(256, "Âm thanh", "UI/music");
-            if (TogglePill(256, !muted))
-                ToggleSound();
-            SettingRow(342, "Toàn màn hình", "Setting");
-            if (TogglePill(342, Screen.fullScreen))
-                Screen.fullScreen = !Screen.fullScreen;
-            SettingRow(428, "Giảm chuyển động", "Interface/Cats/Speed");
-            if (TogglePill(428, reduceMotion))
+            if (title)
+                TitleOverlay();
+            // Lớp hướng dẫn tân thủ nằm trên mọi màn và popup, chỉ dưới toast.
+            TutorialOverlay();
+            if (Time.unscaledTime < toastUntil)
             {
-                reduceMotion = !reduceMotion;
-                PlayerPrefs.SetInt("CatTanks.ReducedMotion", reduceMotion ? 1 : 0);
-                PlayerPrefs.Save();
+                SelectView("toast", "notification");
+                Surface(438, 806, 870, 64, C("#183e53"));
+                Icon(454, 820, 32, "Check");
+                Text(500, 822, 780, toast, label, 40);
             }
-
-            if (!inBattle
-                && IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue")
-                && FeatureGate(FeatureId.Classic))
-                StartBattle(true);
-            // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
-            if (inBattle && IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))
-                modal = ModalId.Book;
-            if (Button(810, 526, 320, 64, "Xuất hồ sơ JSON"))
-            {
-                profile.Save();
-                string path = Path.Combine(Application.persistentDataPath, "cattanks-export-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
-                File.WriteAllText(path, JsonConvert.SerializeObject(profile, Formatting.Indented));
-                Notify("Đã xuất: " + path);
-            }
-
-            Text(470, 598, 660, "Tiến trình tự lưu trên máy  ·  Esc hoặc chạm ra ngoài để đóng", small, 28, align: TextAnchor.UpperCenter);
-            if (Button(470, 638, 660, 80, "LƯU & ĐÓNG", true, true))
-            {
-                profile.Save();
-                modal = ModalId.None;
-            }
-
-            Enlarge(26);
-        }
-
-        void ToggleBook()
-        {
-            if (modal == ModalId.Book)
-                modal = ModalId.None;
-            else if (modal == ModalId.None && (!inBattle || (!paused && !resolved)))
-                modal = ModalId.Book;
         }
     }
 }

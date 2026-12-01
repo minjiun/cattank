@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -403,6 +404,14 @@ namespace CatTanks
                     tab = TabId.Cats;
                     break;
             }
+        }
+
+
+        string NormalizeTownTab()
+        {
+            if (Array.IndexOf(TownTabs, tab) < 0)
+                tab = TabId.Hub;
+            return TownViewKey();
         }
     }
 }
