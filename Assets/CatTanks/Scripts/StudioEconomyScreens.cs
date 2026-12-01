@@ -11,7 +11,9 @@ namespace CatTanks
         // Nhận rương AFK: dùng chung cho trang Rương AFK và ô rương trên màn chính.
         void ClaimIdle()
         {
-            profile.ClaimIdle(Profile.Now);profile.Track("idle");Changed("Đã nhận chiến lợi phẩm AFK");
+            profile.ClaimIdle(Profile.Now);
+            profile.Track("idle");
+            Changed("Đã nhận chiến lợi phẩm AFK");
         }
     }
 }

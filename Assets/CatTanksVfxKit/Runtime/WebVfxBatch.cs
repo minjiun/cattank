@@ -8,7 +8,16 @@ namespace CatTanks.VfxKit
 {
     sealed class WebVfxBatch : IDisposable
     {
-        internal enum Shape { Solid, Disk, Glow, Smoke, Ring, Particle, Saw }
+        internal enum Shape
+        {
+            Solid,
+            Disk,
+            Glow,
+            Smoke,
+            Ring,
+            Particle,
+            Saw
+        }
 
         readonly List<Vector3> vertices;
         readonly List<Color32> colors;
@@ -18,7 +27,6 @@ namespace CatTanks.VfxKit
         readonly GameObject root;
         readonly Material material;
         readonly int capacity;
-
         public int Count => vertices.Count / 4;
 
         public WebVfxBatch(Transform parent, Shader shader, string label, int order, int capacity, bool additive)
@@ -31,7 +39,10 @@ namespace CatTanks.VfxKit
             indices = new List<int>(capacity * 6);
             root = new GameObject(label, typeof(MeshFilter), typeof(MeshRenderer));
             root.transform.SetParent(parent, false);
-            mesh = new Mesh { name = label };
+            mesh = new Mesh
+            {
+                name = label
+            };
             mesh.MarkDynamic();
             root.GetComponent<MeshFilter>().sharedMesh = mesh;
             material = new Material(shader);
@@ -54,7 +65,8 @@ namespace CatTanks.VfxKit
 
         public void Add(Shape shape, Vector2 center, Vector2 size, Color32 color, float angle = 0, float inner = .88f)
         {
-            if (color.a == 0 || Count == capacity) return;
+            if (color.a == 0 || Count == capacity)
+                return;
             var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             var right = direction * (size.x * .5f);
             var up = new Vector2(-direction.y, direction.x) * (size.y * .5f);
@@ -63,9 +75,12 @@ namespace CatTanks.VfxKit
             Vertex(center - right + up, new Vector2(-1, 1));
             Vertex(center + right + up, new Vector2(1, 1));
             Vertex(center + right - up, new Vector2(1, -1));
-            indices.Add(v); indices.Add(v + 1); indices.Add(v + 2);
-            indices.Add(v); indices.Add(v + 2); indices.Add(v + 3);
-
+            indices.Add(v);
+            indices.Add(v + 1);
+            indices.Add(v + 2);
+            indices.Add(v);
+            indices.Add(v + 2);
+            indices.Add(v + 3);
             void Vertex(Vector2 position, Vector2 uv)
             {
                 vertices.Add(position);
@@ -78,7 +93,8 @@ namespace CatTanks.VfxKit
         public void Upload()
         {
             mesh.Clear(true);
-            if (vertices.Count == 0) return;
+            if (vertices.Count == 0)
+                return;
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0, uvs);

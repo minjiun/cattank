@@ -12,7 +12,6 @@ namespace CatTanks.VfxKit
         const string Path = "CatTanksVfxKit/";
         public const int ParticleLimit = 2400;
         const int TransientLimit = 2048;
-
         struct Layer
         {
             public Shape shape;
@@ -31,19 +30,7 @@ namespace CatTanks.VfxKit
             public int cell, frames;
         }
 
-        static readonly Color Hot = Catalog.Color("#fff2be"), Fire = Catalog.Color("#ff5a18"),
-            Soot = Catalog.Color("#28313c"), Ember = Catalog.Color("#ff922f"),
-            Spark = Catalog.Color("#ffe6a1"), Kill = Catalog.Color("#ffad37"),
-            Repair = Catalog.Color("#83ffb0"), RepairParticle = Catalog.Color("#9bffb1"),
-            Ice = Catalog.Color("#a2f6ff"), IceParticle = Catalog.Color("#c2ffff"),
-            Dust = Catalog.Color("#d3cbb1"), Warning = Catalog.Color("#ff685f"),
-            Burn = Catalog.Color("#ff7b24"), Aura = Catalog.Color("#9bffc0"),
-            AuraParticle = Catalog.Color("#bbffac"), SpawnRing = Catalog.Color("#a18aff"),
-            SpawnParticle = Catalog.Color("#9eafff"), Casing = Catalog.Color("#ffcf70"),
-            WhiteCore = Catalog.Color("#efffff"), Mortar = Catalog.Color("#30374a"),
-            Metal = Catalog.Color("#c3d8df"), SawCore = Catalog.Color("#ffce70"),
-            Shield = Catalog.Color("#79efff"), DroneGlow = Catalog.Color("#66eaff");
-
+        static readonly Color Hot = Catalog.Color("#fff2be"), Fire = Catalog.Color("#ff5a18"), Soot = Catalog.Color("#28313c"), Ember = Catalog.Color("#ff922f"), Spark = Catalog.Color("#ffe6a1"), Kill = Catalog.Color("#ffad37"), Repair = Catalog.Color("#83ffb0"), RepairParticle = Catalog.Color("#9bffb1"), Ice = Catalog.Color("#a2f6ff"), IceParticle = Catalog.Color("#c2ffff"), Dust = Catalog.Color("#d3cbb1"), Warning = Catalog.Color("#ff685f"), Burn = Catalog.Color("#ff7b24"), Aura = Catalog.Color("#9bffc0"), AuraParticle = Catalog.Color("#bbffac"), SpawnRing = Catalog.Color("#a18aff"), SpawnParticle = Catalog.Color("#9eafff"), Casing = Catalog.Color("#ffcf70"), WhiteCore = Catalog.Color("#efffff"), Mortar = Catalog.Color("#30374a"), Metal = Catalog.Color("#c3d8df"), SawCore = Catalog.Color("#ffce70"), Shield = Catalog.Color("#79efff"), DroneGlow = Catalog.Color("#66eaff");
         readonly WebVfxBatch shield, flightGlow, flight, smoke, effects, sparks;
         readonly Sprite rocket, arrow, drone;
         readonly SpriteRenderer support;
@@ -56,7 +43,6 @@ namespace CatTanks.VfxKit
         float time, frame, shake;
         int lastEvent;
         bool changed;
-
         public Vector2 CameraKick { get; private set; }
         // Set when painted impact frames are drawn on top, so the shapes here only add light and particles.
         public bool PaintedImpacts { get; set; }
@@ -65,6 +51,7 @@ namespace CatTanks.VfxKit
         public bool PaintedShield { get; set; }
         // Painted particles (smoke, casings, dust, shards) are simulated here and drawn through this renderer.
         public BattleArtVfx Art { get; set; }
+
         bool Motes => Art != null && Art.HasParticles;
         public int ParticleCount => particles.Count;
         public int DrawnQuads => shield.Count + flightGlow.Count + flight.Count + smoke.Count + effects.Count + sparks.Count;
@@ -77,7 +64,15 @@ namespace CatTanks.VfxKit
             smoke = new WebVfxBatch(parent, shader, "Web VFX smoke", 42, TransientLimit, false);
             effects = new WebVfxBatch(parent, shader, "Web VFX flashes and rings", 46, TransientLimit, true);
             sparks = new WebVfxBatch(parent, shader, "Web VFX particles", 48, ParticleLimit, true);
-            batches = new[] { shield, flightGlow, flight, smoke, effects, sparks };
+            batches = new[]
+            {
+                shield,
+                flightGlow,
+                flight,
+                smoke,
+                effects,
+                sparks
+            };
             this.rocket = CreateSprite(rocket);
             this.arrow = CreateSprite(arrow);
             this.drone = CreateSprite(drone);
@@ -98,12 +93,9 @@ namespace CatTanks.VfxKit
             return shader && shader.isSupported && rocket && arrow && drone ? new WebCombatVfx(parent, shader, rocket, arrow, drone) : null;
         }
 
-        static Sprite CreateSprite(Texture2D texture) => Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-            Vector2.one * .5f, texture.width, 0, SpriteMeshType.FullRect, Vector4.zero, false);
-
+        static Sprite CreateSprite(Texture2D texture) => Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f, texture.width, 0, SpriteMeshType.FullRect, Vector4.zero, false);
         public Sprite ProjectileArt(string kind) => kind == "rocket" ? rocket : kind == "arrow" ? arrow : null;
         public static float ProjectileWidth(string kind) => kind == "rocket" ? 62 : 78;
-
         public bool Begin(Battle current)
         {
             bool reset = battle != current || current.time < time;
@@ -117,17 +109,22 @@ namespace CatTanks.VfxKit
                 lastEvent = 0;
                 shake = 0;
             }
+
             frame = current.time - time;
             time = current.time;
             changed = reset || frame > 0;
             foreach (var effect in current.effects)
             {
-                if (effect.id <= lastEvent || !Handles(effect)) continue;
+                if (effect.id <= lastEvent || !Handles(effect))
+                    continue;
                 Event(effect, time - Mathf.Max(0, effect.maxLife - effect.life));
                 changed = true;
             }
-            if (!changed) return false;
-            foreach (var batch in batches) batch.Clear();
+
+            if (!changed)
+                return false;
+            foreach (var batch in batches)
+                batch.Clear();
             Continuous(current);
             return true;
         }
@@ -152,7 +149,8 @@ namespace CatTanks.VfxKit
 
         public void Projectile(Projectile shot, bool painted = false)
         {
-            if (!changed) return;
+            if (!changed)
+                return;
             var kind = shot.weapon.kind;
             var pos = shot.position;
             var tint = WeaponColor(shot.weapon.color);
@@ -162,34 +160,36 @@ namespace CatTanks.VfxKit
                 bool energy = kind == "plasma" || kind == "gravity" || kind == "poison" || kind == "ice" || kind == "drone" || kind == "flame";
                 flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == "plasma" ? 102 : energy ? 72 : 46), tint);
             }
-            else switch (kind)
-            {
-                case "rocket":
-                case "arrow":
-                    break;
-                case "saw":
-                    flight.Add(Shape.Saw, pos, Vector2.one * 52, Metal, shot.angle + shot.age * 20);
-                    flight.Add(Shape.Disk, pos, Vector2.one * 20, SawCore);
-                    break;
-                case "mortar":
-                case "bomb":
-                    flight.Add(Shape.Disk, pos, Vector2.one * 40, Mortar);
-                    flightGlow.Add(Shape.Glow, pos, Vector2.one * 78, tint);
-                    break;
-                case "plasma":
-                case "gravity":
-                case "poison":
-                case "ice":
-                case "drone":
-                    flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == "plasma" ? 102 : 68), tint);
-                    flight.Add(Shape.Disk, pos, Vector2.one * 20, tint);
-                    break;
-                default:
-                    bool flame = kind == "flame";
-                    flight.Add(Shape.Solid, pos, new Vector2(flame ? 44 : kind == "enemy" ? 36 : 40, flame ? 24 : 8), tint, shot.angle);
-                    flightGlow.Add(Shape.Glow, pos, Vector2.one * (flame ? 110 : 50), tint);
-                    break;
-            }
+            else
+                switch (kind)
+                {
+                    case "rocket":
+                    case "arrow":
+                        break;
+                    case "saw":
+                        flight.Add(Shape.Saw, pos, Vector2.one * 52, Metal, shot.angle + shot.age * 20);
+                        flight.Add(Shape.Disk, pos, Vector2.one * 20, SawCore);
+                        break;
+                    case "mortar":
+                    case "bomb":
+                        flight.Add(Shape.Disk, pos, Vector2.one * 40, Mortar);
+                        flightGlow.Add(Shape.Glow, pos, Vector2.one * 78, tint);
+                        break;
+                    case "plasma":
+                    case "gravity":
+                    case "poison":
+                    case "ice":
+                    case "drone":
+                        flightGlow.Add(Shape.Glow, pos, Vector2.one * (kind == "plasma" ? 102 : 68), tint);
+                        flight.Add(Shape.Disk, pos, Vector2.one * 20, tint);
+                        break;
+                    default:
+                        bool flame = kind == "flame";
+                        flight.Add(Shape.Solid, pos, new Vector2(flame ? 44 : kind == "enemy" ? 36 : 40, flame ? 24 : 8), tint, shot.angle);
+                        flightGlow.Add(Shape.Glow, pos, Vector2.one * (flame ? 110 : 50), tint);
+                        break;
+                }
+
             if ((kind == "mortar" || kind == "bomb") && shot.flight - shot.age < .45f)
             {
                 // Landing mark: a flat ring on the ground that tightens as the shell comes down.
@@ -197,13 +197,18 @@ namespace CatTanks.VfxKit
                 float radius = Mathf.Max(60, shot.weapon.splash) * (1 + close * .5f);
                 effects.Add(Shape.Ring, shot.end, new Vector2(radius * 2, radius * .7f), WithAlpha(tint, .75f * (1 - close)), inner: .86f);
             }
+
             if (Motes)
             {
                 var tail = pos - Axis(shot.angle) * 25;
-                if (kind == "rocket" && Chance(24)) Painted(tail, 0, 4, 1, 16, 42, .55f, time);
-                else if (kind == "plasma" && Chance(26)) Painted(tail, 10, 1, 1, 40, 20, .35f, time);
-                else if (kind == "flame" && Chance(30)) Painted(tail, 7, 1, 1, 45, 20, .35f, time);
-                else if (kind == "poison" && Chance(22)) Painted(tail, 9, 1, 1, 35, 18, .45f, time);
+                if (kind == "rocket" && Chance(24))
+                    Painted(tail, 0, 4, 1, 16, 42, .55f, time);
+                else if (kind == "plasma" && Chance(26))
+                    Painted(tail, 10, 1, 1, 40, 20, .35f, time);
+                else if (kind == "flame" && Chance(30))
+                    Painted(tail, 7, 1, 1, 45, 20, .35f, time);
+                else if (kind == "poison" && Chance(22))
+                    Painted(tail, 9, 1, 1, 35, 18, .45f, time);
             }
             else if ((kind == "rocket" || kind == "plasma" || kind == "flame" || kind == "poison") && Chance(45))
                 Burst(pos - Axis(shot.angle) * 25, tint, 2, 45, 42, .4f, time);
@@ -211,12 +216,14 @@ namespace CatTanks.VfxKit
 
         public void End()
         {
-            if (!changed) return;
+            if (!changed)
+                return;
             DrawLayers();
             DrawParticles();
             shake = Mathf.Max(0, shake - frame * 20);
             CameraKick = new Vector2((Next() - .5f) * shake, (Next() - .5f) * shake * .6f);
-            foreach (var batch in batches) batch.Upload();
+            foreach (var batch in batches)
+                batch.Upload();
         }
 
         void Event(BattleEffect effect, float start)
@@ -227,39 +234,52 @@ namespace CatTanks.VfxKit
             {
                 case "flash":
                     var direction = p - effect.end;
-                    Layered(Shape.Glow, p, new Vector2(100 + Next() * 60, 65 + Next() * 45), effect.color,
-                        start, .12f, angle: Mathf.Atan2(direction.y, direction.x));
+                    Layered(Shape.Glow, p, new Vector2(100 + Next() * 60, 65 + Next() * 45), effect.color, start, .12f, angle: Mathf.Atan2(direction.y, direction.x));
                     Burst(p, effect.color, effect.weaponKind == "rapid" ? 4 : 9, 150, 28, .3f, start);
                     break;
                 case "impact":
-                    if (effect.visual == "web-freeze") Freeze(p, start);
-                    else if (effect.size > 40 && (!PaintedImpacts || effect.visual == "blast")) Explosion(p, effect.size * 1.65f, effect.color, start);
+                    if (effect.visual == "web-freeze")
+                        Freeze(p, start);
+                    else if (effect.size > 40 && (!PaintedImpacts || effect.visual == "blast"))
+                        Explosion(p, effect.size * 1.65f, effect.color, start);
                     else
                     {
                         Burst(p, effect.color, 14, 190, 32, .5f, start);
-                        if (Motes && (effect.visual == "impact" || effect.visual == null)) Painted(p, 15, 1, 3, 200, 24, .32f, start);
+                        if (Motes && (effect.visual == "impact" || effect.visual == null))
+                            Painted(p, 15, 1, 3, 200, 24, .32f, start);
                         Layered(Shape.Glow, p, Vector2.one * effect.size * 4, effect.color, start, .18f, 2);
                     }
+
                     break;
                 case "explosion":
                     bool boss = effect.visual == "web-boss";
                     // A fireball suits the boss; ordinary monsters go out in the painted puff with a ring of their own colour.
-                    if (boss || !PaintedImpacts) Explosion(p, Mathf.Max(65, effect.size), Kill, start);
-                    else Ring(p, Mathf.Max(50, effect.size * .6f), effect.color, .35f, start);
+                    if (boss || !PaintedImpacts)
+                        Explosion(p, Mathf.Max(65, effect.size), Kill, start);
+                    else
+                        Ring(p, Mathf.Max(50, effect.size * .6f), effect.color, .35f, start);
                     Burst(p, effect.color, 24, 240, 30, .9f, start);
                     shake = Mathf.Max(shake, boss ? 16 : 4);
                     break;
-                case "beam": Beam(effect, start); break;
-                case "lightning": Lightning(effect, start); break;
+                case "beam":
+                    Beam(effect, start);
+                    break;
+                case "lightning":
+                    Lightning(effect, start);
+                    break;
                 case "ring":
-                    if (effect.visual == "heal") Heal(p.x, start);
+                    if (effect.visual == "heal")
+                        Heal(p.x, start);
                     else
                     {
                         Ring(p, 140, Aura, .8f, start);
                         Burst(p, AuraParticle, 15, 70, 28, 1, start);
                     }
+
                     break;
-                case "web": Auxiliary(effect, start); break;
+                case "web":
+                    Auxiliary(effect, start);
+                    break;
             }
         }
 
@@ -269,20 +289,27 @@ namespace CatTanks.VfxKit
             switch (effect.visual)
             {
                 case "casing":
-                    if (Motes) Painted(pos, 4, 1, 1, 70, 16, .55f, start);
-                    else Burst(pos, Casing, 2, 65, 5, .5f, start);
+                    if (Motes)
+                        Painted(pos, 4, 1, 1, 70, 16, .55f, start);
+                    else
+                        Burst(pos, Casing, 2, 65, 5, .5f, start);
                     break;
                 case "spawn":
                     Ring(pos, 85, SpawnRing, .8f, start);
                     Burst(pos + Vector2.up * 5, SpawnParticle, 25, 100, 24, .9f, start);
                     break;
-                case "repair": Heal(pos.x, start); break;
+                case "repair":
+                    Heal(pos.x, start);
+                    break;
                 case "melee":
-                case "ram": Burst(pos, effect.color, 12, 130, 20, .5f, start); break;
+                case "ram":
+                    Burst(pos, effect.color, 12, 130, 20, .5f, start);
+                    break;
                 case "shake":
                     shake = Mathf.Max(shake, effect.size);
                     // Size 1 marks a hit soaked by the shield: a few hexagon shards fly off the dome.
-                    if (Motes && effect.size <= 1 && battle != null) Painted(new Vector2(battle.playerX + 190, 430), 12, 1, 4, 150, 26, .5f, start);
+                    if (Motes && effect.size <= 1 && battle != null)
+                        Painted(new Vector2(battle.playerX + 190, 430), 12, 1, 4, 150, 26, .5f, start);
                     break;
             }
         }
@@ -291,14 +318,16 @@ namespace CatTanks.VfxKit
         {
             Ring(new Vector2(x, 370), 200, Repair, .9f, start);
             Burst(new Vector2(x, 350), RepairParticle, 50, 220, 26, 1.3f, start);
-            if (Motes) Painted(new Vector2(x, 350), 11, 1, 8, 200, 20, 1.1f, start);
+            if (Motes)
+                Painted(new Vector2(x, 350), 11, 1, 8, 200, 20, 1.1f, start);
         }
 
         void Freeze(Vector2 pos, float start)
         {
             Ring(pos, 100, Ice, .6f, start);
             Burst(pos, IceParticle, Motes ? 10 : 20, 160, 20, .8f, start);
-            if (Motes) Painted(pos, 8, 1, 6, 170, 22, .7f, start);
+            if (Motes)
+                Painted(pos, 8, 1, 6, 170, 22, .7f, start);
         }
 
         void Explosion(Vector2 point, float radius, Color tint, float start)
@@ -308,14 +337,14 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < 4; i++)
             {
                 var offset = new Vector2((Next() - .5f) * radius * .75f, (Next() - .5f) * radius * .5f);
-                Layered(Shape.Glow, point + offset, Vector2.one * radius * (1.1f + Next() * .6f),
-                    i % 2 == 0 ? tint : Fire, start, .45f + Next() * .3f, 1.2f, 45 + i * 15, fire: true);
-                Layered(Shape.Smoke, point + offset + Vector2.up * radius * .2f, new Vector2(radius * 1.2f, radius),
-                    WithAlpha(Soot, .6f), start, .95f + Next() * .45f, .65f, 65, Next() * 6);
+                Layered(Shape.Glow, point + offset, Vector2.one * radius * (1.1f + Next() * .6f), i % 2 == 0 ? tint : Fire, start, .45f + Next() * .3f, 1.2f, 45 + i * 15, fire: true);
+                Layered(Shape.Smoke, point + offset + Vector2.up * radius * .2f, new Vector2(radius * 1.2f, radius), WithAlpha(Soot, .6f), start, .95f + Next() * .45f, .65f, 65, Next() * 6);
             }
+
             Burst(point, Ember, 36, radius * 2.1f, 42, .85f, start);
             Burst(point, Spark, 22, radius * 3, 15, .8f, start);
-            if (Motes) Painted(point, 14, 1, 4, radius * 2.4f, 22, .7f, start);
+            if (Motes)
+                Painted(point, 14, 1, 4, radius * 2.4f, 22, .7f, start);
             shake = Mathf.Max(shake, Mathf.Min(12, radius * .065f));
         }
 
@@ -329,6 +358,7 @@ namespace CatTanks.VfxKit
                 Segment(effect.position, effect.end, width, WithAlpha(effect.color, .65f), start, life);
                 Segment(effect.position, effect.end, sniper ? 2 : width * .375f, WhiteCore, start, life);
             }
+
             Layered(Shape.Glow, effect.position, Vector2.one * 150, effect.color, start, life);
         }
 
@@ -338,10 +368,12 @@ namespace CatTanks.VfxKit
             for (int i = 1; i <= 12 && !PaintedBeams; i++)
             {
                 var point = Vector2.Lerp(effect.position, effect.end, i / 12f);
-                if (i < 12) point += new Vector2((Next() - .5f) * 28, (Next() - .5f) * 30);
+                if (i < 12)
+                    point += new Vector2((Next() - .5f) * 28, (Next() - .5f) * 30);
                 Segment(previous, point, 1.45f, effect.color, start, .22f);
                 previous = point;
             }
+
             Burst(effect.end, effect.color, 12, 90, 18, .35f, start);
         }
 
@@ -351,8 +383,10 @@ namespace CatTanks.VfxKit
             {
                 var point = new Vector2(current.playerX, 440);
                 shield.Add(Shape.Disk, point, new Vector2(410, 660), WithAlpha(Shield, .06f + Mathf.Sin(time * 8) * .025f));
-                if (!PaintedShield) shield.Add(Shape.Ring, point, new Vector2(410, 660), WithAlpha(Shield, .6f), inner: .985f);
+                if (!PaintedShield)
+                    shield.Add(Shape.Ring, point, new Vector2(410, 660), WithAlpha(Shield, .6f), inner: .985f);
             }
+
             support.enabled = current.Buff("drone") > 0;
             if (support.enabled)
             {
@@ -360,6 +394,7 @@ namespace CatTanks.VfxKit
                 support.transform.localPosition = point;
                 shield.Add(Shape.Glow, point - Vector2.up * 25, Vector2.one * 80, DroneGlow);
             }
+
             foreach (var enemy in current.enemies)
             {
                 float size = enemy.def.size;
@@ -369,33 +404,33 @@ namespace CatTanks.VfxKit
                 {
                     var seat = enemy.position + new Vector2((Next() - .5f) * size * .65f, -size * .15f);
                     Burst(seat, Burn, Motes ? 1 : 3, 100, 64, .7f, time);
-                    if (Motes) Painted(seat, 7, 1, 2, 90, 22, .6f, time);
+                    if (Motes)
+                        Painted(seat, 7, 1, 2, 90, 22, .6f, time);
                 }
             }
+
             if (Chance(14))
             {
                 var wheel = new Vector2(current.playerX - 125, 189);
-                if (Motes) Painted(wheel, Next() < .5f ? 5 : 6, 1, 1, 30, 26, .8f, time);
-                else Burst(wheel, Dust, 2, 34, 28, .8f, time);
+                if (Motes)
+                    Painted(wheel, Next() < .5f ? 5 : 6, 1, 1, 30, 26, .8f, time);
+                else
+                    Burst(wheel, Dust, 2, 34, 28, .8f, time);
             }
         }
 
-        void Ring(Vector2 point, float radius, Color tint, float life, float start) =>
-            Layered(Shape.Ring, point, Vector2.one * radius * 2, tint, start, life, 2);
-
+        void Ring(Vector2 point, float radius, Color tint, float life, float start) => Layered(Shape.Ring, point, Vector2.one * radius * 2, tint, start, life, 2);
         void Segment(Vector2 from, Vector2 to, float width, Color tint, float start, float life)
         {
             var delta = to - from;
-            Layered(Shape.Solid, (from + to) * .5f, new Vector2(delta.magnitude + .5f, width),
-                tint, start, life, angle: Mathf.Atan2(delta.y, delta.x));
+            Layered(Shape.Solid, (from + to) * .5f, new Vector2(delta.magnitude + .5f, width), tint, start, life, angle: Mathf.Atan2(delta.y, delta.x));
         }
 
-        void Layered(Shape shape, Vector2 point, Vector2 size, Color tint, float start, float life,
-            float expand = 0, float rise = 0, float angle = 0, bool fire = false)
+        void Layered(Shape shape, Vector2 point, Vector2 size, Color tint, float start, float life, float expand = 0, float rise = 0, float angle = 0, bool fire = false)
         {
-            if (layers.Count == TransientLimit) return;
-            layers.Add(new Layer { shape = shape, point = point, size = size, color = tint, birth = start,
-                life = life, expand = expand, rise = rise, angle = angle, fire = fire });
+            if (layers.Count == TransientLimit)
+                return;
+            layers.Add(new Layer { shape = shape, point = point, size = size, color = tint, birth = start, life = life, expand = expand, rise = rise, angle = angle, fire = fire });
         }
 
         void Burst(Vector2 point, Color tint, int count, float force, float size, float life, float start)
@@ -403,8 +438,7 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < count && particles.Count < ParticleLimit; i++)
             {
                 float angle = Next() * Mathf.PI * 2, speed = force * (.15f + Next());
-                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f,
-                    birth = start, life = life * (.5f + Next()), maxLife = life, size = size * (.3f + Next()), color = tint });
+                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f, birth = start, life = life * (.5f + Next()), maxLife = life, size = size * (.3f + Next()), color = tint });
             }
         }
 
@@ -413,9 +447,7 @@ namespace CatTanks.VfxKit
             for (int i = 0; i < count && particles.Count < ParticleLimit; i++)
             {
                 float angle = Next() * Mathf.PI * 2, speed = force * (.15f + Next());
-                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f,
-                    birth = start, life = life * (.6f + Next() * .7f), maxLife = life, size = size * (.8f + Next() * .4f),
-                    color = Color.white, cell = cell + 1, frames = frames, spin = frames > 1 ? 0 : (Next() - .5f) * 14 });
+                particles.Add(new Particle { point = point, velocity = Axis(angle) * speed + Vector2.up * force * .2f, birth = start, life = life * (.6f + Next() * .7f), maxLife = life, size = size * (.8f + Next() * .4f), color = Color.white, cell = cell + 1, frames = frames, spin = frames > 1 ? 0 : (Next() - .5f) * 14 });
             }
         }
 
@@ -426,7 +458,8 @@ namespace CatTanks.VfxKit
             {
                 var layer = layers[i];
                 float age = time - layer.birth;
-                if (age >= layer.life) continue;
+                if (age >= layer.life)
+                    continue;
                 layers[keep++] = layer;
                 float alpha = 1 - age / layer.life;
                 var color = layer.fire ? new Color(1, .12f + alpha * .48f, .015f + alpha * .08f) : layer.color;
@@ -434,7 +467,9 @@ namespace CatTanks.VfxKit
                 var size = layer.size * Mathf.Pow(1 + layer.expand / 60, age * 60);
                 batch.Add(layer.shape, layer.point + Vector2.up * (layer.rise * age), size, WithAlpha(color, alpha), layer.angle);
             }
-            if (keep < layers.Count) layers.RemoveRange(keep, layers.Count - keep);
+
+            if (keep < layers.Count)
+                layers.RemoveRange(keep, layers.Count - keep);
         }
 
         void DrawParticles()
@@ -444,7 +479,8 @@ namespace CatTanks.VfxKit
             {
                 var particle = particles[i];
                 float age = time - particle.birth;
-                if (age >= particle.life) continue;
+                if (age >= particle.life)
+                    continue;
                 particles[keep++] = particle;
                 var point = particle.point + particle.velocity * age - Vector2.up * (75 * age * Mathf.Max(0, age - 1f / 60));
                 if (particle.cell > 0)
@@ -456,28 +492,40 @@ namespace CatTanks.VfxKit
                     Art?.Particle(particle.cell - 1 + frame, point, particle.size * grow, Mathf.Clamp01((1 - progress) * 3), particle.spin * age);
                     continue;
                 }
+
                 sparks.Add(Shape.Particle, point, Vector2.one * particle.size, WithAlpha(particle.color, (particle.life - age) / particle.maxLife));
             }
-            if (keep < particles.Count) particles.RemoveRange(keep, particles.Count - keep);
+
+            if (keep < particles.Count)
+                particles.RemoveRange(keep, particles.Count - keep);
         }
 
         Color WeaponColor(string key)
         {
-            if (string.IsNullOrEmpty(key)) return Casing;
-            if (!colors.TryGetValue(key, out var tint)) colors.Add(key, tint = Catalog.Color(key));
+            if (string.IsNullOrEmpty(key))
+                return Casing;
+            if (!colors.TryGetValue(key, out var tint))
+                colors.Add(key, tint = Catalog.Color(key));
             return tint;
         }
 
         float Next() => (float)random.NextDouble();
         bool Chance(float rate) => frame > 0 && Next() < frame * rate;
         static Vector2 Axis(float angle) => new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-        static Color WithAlpha(Color color, float alpha) { color.a *= Mathf.Clamp01(alpha); return color; }
+        static Color WithAlpha(Color color, float alpha)
+        {
+            color.a *= Mathf.Clamp01(alpha);
+            return color;
+        }
 
         public void Dispose()
         {
-            foreach (var batch in batches) batch.Dispose();
+            foreach (var batch in batches)
+                batch.Dispose();
             Object.Destroy(support.gameObject);
-            Object.Destroy(rocket); Object.Destroy(arrow); Object.Destroy(drone);
+            Object.Destroy(rocket);
+            Object.Destroy(arrow);
+            Object.Destroy(drone);
         }
     }
 }

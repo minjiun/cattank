@@ -16,7 +16,6 @@ namespace CatTanks
         Battle smokeBattle;
         float nextSmokeSample;
         Vector2 weaponShake;
-
         struct SmokePuff
         {
             public Vector2 position;
@@ -25,7 +24,8 @@ namespace CatTanks
 
         Sprite[] WeaponSheet(string name, int columns = 4, int rows = 4)
         {
-            if (weaponSheets.TryGetValue(name, out var sprites)) return sprites;
+            if (weaponSheets.TryGetValue(name, out var sprites))
+                return sprites;
             var texture = Resources.Load<Texture2D>("WeaponVFX/" + name);
             int width = texture.width / columns;
             int height = texture.height / rows;
@@ -35,29 +35,33 @@ namespace CatTanks
                 var rect = new Rect(i % columns * width, (rows - 1 - i / columns) * height, width, height);
                 sprites[i] = UnityEngine.Sprite.Create(texture, rect, Vector2.one * .5f, width, 0, SpriteMeshType.FullRect);
             }
+
             weaponSheets.Add(name, sprites);
             return sprites;
         }
 
-        static Sprite Frame(Sprite[] frames, float progress, int first, int count) =>
-            frames[first + Mathf.Clamp(Mathf.FloorToInt(progress * count), 0, count - 1)];
-
+        static Sprite Frame(Sprite[] frames, float progress, int first, int count) => frames[first + Mathf.Clamp(Mathf.FloorToInt(progress * count), 0, count - 1)];
         Sprite Streak()
         {
-            if (streak) return streak;
+            if (streak)
+                return streak;
             const int size = 48;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-                { name = "Weapon Streak", wrapMode = TextureWrapMode.Clamp };
+            {
+                name = "Weapon Streak",
+                wrapMode = TextureWrapMode.Clamp
+            };
             var pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float along = (x + .5f) / size;
-                float across = Mathf.Abs((y + .5f) / size * 2 - 1);
-                float halfWidth = Mathf.Max(0, Mathf.Min(along * 1.25f, (1 - along) * 4));
-                float alpha = Mathf.Clamp01((halfWidth - across) * 16) * Mathf.Clamp01(along * 2);
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
-            }
+                for (int x = 0; x < size; x++)
+                {
+                    float along = (x + .5f) / size;
+                    float across = Mathf.Abs((y + .5f) / size * 2 - 1);
+                    float halfWidth = Mathf.Max(0, Mathf.Min(along * 1.25f, (1 - along) * 4));
+                    float alpha = Mathf.Clamp01((halfWidth - across) * 16) * Mathf.Clamp01(along * 2);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+                }
+
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             streak = UnityEngine.Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size);
@@ -92,7 +96,9 @@ namespace CatTanks
                 nextSmokeSample = 0;
                 smokeBattle = battle;
             }
-            if (battle.time < nextSmokeSample) return false;
+
+            if (battle.time < nextSmokeSample)
+                return false;
             nextSmokeSample = battle.time + RocketSmokeInterval;
             return true;
         }
@@ -115,13 +121,9 @@ namespace CatTanks
                     FxSprite("Rocket exhaust core", Streak(), shot.position - direction * 21, new Vector2(flicker * .6f, 9), HotCore, angle, 34);
                     if (emitSmoke && rocketSmoke.Count < MaxRocketSmoke)
                     {
-                        rocketSmoke.Add(new SmokePuff
-                        {
-                            position = shot.position - direction * 23,
-                            birth = nextSmokeSample - RocketSmokeInterval,
-                            angle = angle + (shot.id % 7 - 3) * 17
-                        });
+                        rocketSmoke.Add(new SmokePuff { position = shot.position - direction * 23, birth = nextSmokeSample - RocketSmokeInterval, angle = angle + (shot.id % 7 - 3) * 17 });
                     }
+
                     break;
             }
         }
@@ -130,8 +132,10 @@ namespace CatTanks
         {
             const float duration = .34f;
             int expired = 0;
-            while (expired < rocketSmoke.Count && time - rocketSmoke[expired].birth >= duration) expired++;
-            if (expired > 0) rocketSmoke.RemoveRange(0, expired);
+            while (expired < rocketSmoke.Count && time - rocketSmoke[expired].birth >= duration)
+                expired++;
+            if (expired > 0)
+                rocketSmoke.RemoveRange(0, expired);
             foreach (var puff in rocketSmoke)
             {
                 float progress = Mathf.Clamp01((time - puff.birth) / duration);
@@ -171,7 +175,6 @@ namespace CatTanks
             var blastFrames = WeaponSheet(rocket ? "rocket-blast" : "cannon-blast");
             var blast = age <= .05f ? blastFrames[0] : Frame(blastFrames, Mathf.InverseLerp(.05f, effect.maxLife, age), 1, 13);
             FxSprite(rocket ? "Rocket explosion" : "Cannon explosion", blast, effect.position, diameter, Color.white, 46);
-
             float shock = Mathf.Clamp01(age / .18f);
             if (shock < 1)
             {
@@ -179,7 +182,8 @@ namespace CatTanks
                 var color = rocket ? new Color(1f, .65f, .36f, .65f * (1 - shock)) : new Color(1f, .84f, .54f, .55f * (1 - shock));
                 FxSprite("Blast pressure ring", ring, effect.position, width, color, 45);
                 Vector2 shake = new Vector2(Mathf.Cos(age * 68), Mathf.Sin(age * 83)) * ((rocket ? 4f : 2.7f) * (1 - shock));
-                if (shake.sqrMagnitude > weaponShake.sqrMagnitude) weaponShake = shake;
+                if (shake.sqrMagnitude > weaponShake.sqrMagnitude)
+                    weaponShake = shake;
                 DrawSparks(effect, angle, shock, rocket ? 6 : 5, diameter * .48f);
             }
 
@@ -198,8 +202,7 @@ namespace CatTanks
             {
                 int frame = (effect.id + Mathf.FloorToInt(progress * 2)) % 8;
                 var color = new Color(1, 1, 1, 1 - .75f * progress);
-                FxSprite("Gatling muzzle", WeaponSheet("gatling-muzzle", 4, 2)[frame],
-                    effect.position + direction * 10, new Vector2(43, 34), color, angle, 36);
+                FxSprite("Gatling muzzle", WeaponSheet("gatling-muzzle", 4, 2)[frame], effect.position + direction * 10, new Vector2(43, 34), color, angle, 36);
                 return;
             }
 
@@ -207,8 +210,7 @@ namespace CatTanks
             {
                 var frames = WeaponSheet("cannon-muzzle", 4, 2);
                 var flash = progress <= .2f ? frames[0] : Frame(frames, Mathf.InverseLerp(.2f, 1, progress), 1, 7);
-                FxSprite("Cannon muzzle", flash,
-                    effect.position + direction * 13, Vector2.one * 91, Color.white, angle, 36);
+                FxSprite("Cannon muzzle", flash, effect.position + direction * 13, Vector2.one * 91, Color.white, angle, 36);
                 return;
             }
 
@@ -218,8 +220,8 @@ namespace CatTanks
                 var color = new Color(HotGold.r, HotGold.g, HotGold.b, flare);
                 FxSprite("Rocket ignition", Streak(), effect.position + direction * 6, new Vector2(63, 31), color, angle, 36);
             }
-            DrawSmoke("Rocket backblast", effect.position - direction * (7 + progress * 30),
-                progress, Mathf.Lerp(38, 68, progress), angle, .65f, 34);
+
+            DrawSmoke("Rocket backblast", effect.position - direction * (7 + progress * 30), progress, Mathf.Lerp(38, 68, progress), angle, .65f, 34);
         }
 
         void DrawSparks(BattleEffect effect, float angle, float progress, int count, float reach)
@@ -239,9 +241,10 @@ namespace CatTanks
         void DisposeWeaponEffects()
         {
             foreach (var sheet in weaponSheets.Values)
-            foreach (var sprite in sheet)
-                Object.Destroy(sprite);
-            if (!streak) return;
+                foreach (var sprite in sheet)
+                    Object.Destroy(sprite);
+            if (!streak)
+                return;
             Object.Destroy(streak.texture);
             Object.Destroy(streak);
         }

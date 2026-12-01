@@ -14,7 +14,6 @@ namespace CatTanks.Editor
         const int Height = 900;
         const int MinimumSize = 8;
         const int Schema = 1;
-
         [Serializable]
         sealed class Draft
         {
@@ -39,6 +38,7 @@ namespace CatTanks.Editor
         {
             public float x, y, width, height;
             public Rect Rect => new Rect(x, y, width, height);
+
             public Geometry(Rect rect)
             {
                 x = rect.x;
@@ -62,7 +62,6 @@ namespace CatTanks.Editor
             readonly RectTransform rect;
             readonly Vector2 min, max, pivot, size;
             readonly Vector3 position, scale;
-
             public RectState(RectTransform rect)
             {
                 this.rect = rect;
@@ -87,7 +86,8 @@ namespace CatTanks.Editor
 
         readonly List<Widget> widgets = new List<Widget>();
         readonly Dictionary<string, Edit> edits = new Dictionary<string, Edit>();
-        [SerializeField] List<Edit> savedEdits = new List<Edit>();
+        [SerializeField]
+        List<Edit> savedEdits = new List<Edit>();
         readonly Vector3[] corners = new Vector3[4];
         RenderTexture preview;
         Vector2 listScroll;
@@ -95,7 +95,6 @@ namespace CatTanks.Editor
         bool dragging, resizing, refreshQueued;
         Vector2 dragOrigin;
         Rect dragRect;
-
         [MenuItem("CatTanks/UI/Layout Workshop")]
         static void Open()
         {
@@ -108,7 +107,8 @@ namespace CatTanks.Editor
             foreach (var edit in savedEdits)
                 edits[edit.view + "/" + edit.widgetId] = edit;
             EditorApplication.playModeStateChanged += PlayModeChanged;
-            if (EditorApplication.isPlaying) QueuePreview();
+            if (EditorApplication.isPlaying)
+                QueuePreview();
         }
 
         void OnDisable()
@@ -119,7 +119,8 @@ namespace CatTanks.Editor
 
         void PlayModeChanged(PlayModeStateChange state)
         {
-            if (state == PlayModeStateChange.ExitingPlayMode) ClearPreview();
+            if (state == PlayModeStateChange.ExitingPlayMode)
+                ClearPreview();
         }
 
         void ClearPreview()
@@ -128,7 +129,8 @@ namespace CatTanks.Editor
             refreshQueued = false;
             dragging = false;
             widgets.Clear();
-            if (preview) DestroyImmediate(preview);
+            if (preview)
+                DestroyImmediate(preview);
         }
 
         void OnGUI()
@@ -136,20 +138,24 @@ namespace CatTanks.Editor
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
                 using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
-                    if (GUILayout.Button("Chụp UI đang mở", EditorStyles.toolbarButton)) QueuePreview();
-                if (GUILayout.Button("Mở JSON", EditorStyles.toolbarButton)) OpenDraft();
+                    if (GUILayout.Button("Chụp UI đang mở", EditorStyles.toolbarButton))
+                        QueuePreview();
+                if (GUILayout.Button("Mở JSON", EditorStyles.toolbarButton))
+                    OpenDraft();
                 using (new EditorGUI.DisabledScope(edits.Count == 0))
-                    if (GUILayout.Button("Xuất JSON", EditorStyles.toolbarButton)) SaveDraft();
+                    if (GUILayout.Button("Xuất JSON", EditorStyles.toolbarButton))
+                        SaveDraft();
                 GUILayout.FlexibleSpace();
                 GUILayout.Label($"{edits.Count} mục đã đánh dấu", EditorStyles.miniLabel);
             }
+
             if (!EditorApplication.isPlaying)
                 EditorGUILayout.HelpBox("Mở Main.unity, nhấn Play, vào màn cần chỉnh rồi bấm Chụp UI đang mở.", MessageType.Info);
             if (!string.IsNullOrEmpty(message))
                 EditorGUILayout.HelpBox(message, MessageType.Info);
-            if (!preview || !EditorApplication.isPlaying) return;
+            if (!preview || !EditorApplication.isPlaying)
+                return;
             widgets.RemoveAll(w => !w.Binding);
-
             using (new EditorGUILayout.HorizontalScope())
             {
                 var area = GUILayoutUtility.GetRect(400, 320, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
@@ -162,22 +168,22 @@ namespace CatTanks.Editor
         void DrawInspector()
         {
             string[] views = widgets.Select(w => w.View).Distinct().ToArray();
-            if (views.Length == 0) return;
+            if (views.Length == 0)
+                return;
             int index = Mathf.Max(0, Array.IndexOf(views, view));
             view = views[EditorGUILayout.Popup("Màn / popup", index, views)];
             filter = EditorGUILayout.TextField("Tìm nút hoặc ID", filter);
             using (var scroll = new EditorGUILayout.ScrollViewScope(listScroll, GUILayout.Height(156)))
             {
                 listScroll = scroll.scrollPosition;
-                foreach (var widget in widgets.Where(w => w.View == view &&
-                    (w.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    w.Binding.id.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)))
+                foreach (var widget in widgets.Where(w => w.View == view && (w.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || w.Binding.id.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)))
                     if (GUILayout.Toggle(selected == widget.Key, widget.Label, EditorStyles.miniButton))
                         selected = widget.Key;
             }
 
             var selectedWidget = Selection();
-            if (selectedWidget == null) return;
+            if (selectedWidget == null)
+                return;
             EditorGUILayout.LabelField("ID", selectedWidget.Binding.id);
             var rect = Current(selectedWidget);
             EditorGUI.BeginChangeCheck();
@@ -188,6 +194,7 @@ namespace CatTanks.Editor
                 GUILayout.Label("Y", GUILayout.Width(18));
                 rect.y = EditorGUILayout.FloatField(rect.y);
             }
+
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label("Rộng", GUILayout.Width(42));
@@ -195,7 +202,9 @@ namespace CatTanks.Editor
                 GUILayout.Label("Cao", GUILayout.Width(34));
                 rect.height = EditorGUILayout.FloatField(rect.height);
             }
-            if (EditorGUI.EndChangeCheck()) ChangeRect(selectedWidget, rect);
+
+            if (EditorGUI.EndChangeCheck())
+                ChangeRect(selectedWidget, rect);
             string note = edits.TryGetValue(selectedWidget.Key, out var edit) ? edit.note : "";
             if (Artwork(selectedWidget))
             {
@@ -209,9 +218,11 @@ namespace CatTanks.Editor
                     QueuePreview();
                 }
             }
+
             EditorGUILayout.LabelField("Ghi chú hình ảnh hoặc nội dung");
             string updated = EditorGUILayout.TextArea(note ?? "", GUILayout.Height(58));
-            if (updated != (note ?? "")) EditFor(selectedWidget).note = updated;
+            if (updated != (note ?? ""))
+                EditFor(selectedWidget).note = updated;
             using (new EditorGUI.DisabledScope(!edits.ContainsKey(selectedWidget.Key)))
             {
                 if (GUILayout.Button("Khôi phục mục này"))
@@ -226,7 +237,8 @@ namespace CatTanks.Editor
         void DrawPreview(Rect area)
         {
             float scale = Mathf.Min(area.width / Width, area.height / Height);
-            if (scale <= 0) return;
+            if (scale <= 0)
+                return;
             var board = new Rect(area.center.x - Width * scale / 2, area.center.y - Height * scale / 2, Width * scale, Height * scale);
             GUI.DrawTexture(board, preview, ScaleMode.StretchToFill, false);
             var selectedWidget = Selection();
@@ -252,8 +264,7 @@ namespace CatTanks.Editor
             if (input.type == EventType.MouseDown && input.button == 0 && board.Contains(input.mousePosition))
             {
                 resizing = selectedWidget != null && handle.Contains(input.mousePosition);
-                var hit = resizing ? selectedWidget : widgets.LastOrDefault(w => w.View == view &&
-                    DisplayRect(w.Visible, board, scale).Contains(input.mousePosition));
+                var hit = resizing ? selectedWidget : widgets.LastOrDefault(w => w.View == view && DisplayRect(w.Visible, board, scale).Contains(input.mousePosition));
                 if (hit != null)
                 {
                     selected = hit.Key;
@@ -263,6 +274,7 @@ namespace CatTanks.Editor
                     input.Use();
                 }
             }
+
             if (dragging && selectedWidget != null && input.type == EventType.MouseDrag)
             {
                 var delta = (input.mousePosition - dragOrigin) / scale;
@@ -278,17 +290,18 @@ namespace CatTanks.Editor
                         rect.size = dragRect.size * Mathf.Max(ratio, MinimumSize / Mathf.Min(dragRect.width, dragRect.height));
                     }
                 }
-                else rect.position += delta;
+                else
+                    rect.position += delta;
                 ChangeRect(selectedWidget, rect);
                 input.Use();
             }
+
             if (dragging && (input.rawType == EventType.MouseUp || input.type == EventType.Ignore))
                 dragging = false;
         }
 
         Widget Selection() => widgets.Find(w => w.View == view && w.Key == selected);
         Rect Current(Widget widget) => edits.TryGetValue(widget.Key, out var edit) ? edit.after.Rect : widget.Local;
-
         static Rect DisplayRect(Rect frame, Rect board, float scale)
         {
             return new Rect(board.x + frame.x * scale, board.y + frame.y * scale, frame.width * scale, frame.height * scale);
@@ -296,16 +309,22 @@ namespace CatTanks.Editor
 
         Edit EditFor(Widget widget)
         {
-            if (edits.TryGetValue(widget.Key, out var edit)) return edit;
+            if (edits.TryGetValue(widget.Key, out var edit))
+                return edit;
             var graphic = Artwork(widget);
             var parent = widget.Binding.transform.parent.GetComponentInParent<StudioWidgetBinding>();
             edit = new Edit
             {
-                view = widget.View, widgetId = widget.Binding.id, kind = widget.Binding.kind, label = widget.Label,
+                view = widget.View,
+                widgetId = widget.Binding.id,
+                kind = widget.Binding.kind,
+                label = widget.Label,
                 prefab = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(widget.Binding.gameObject),
                 parentWidgetId = parent ? parent.id : "",
                 sprite = graphic && graphic.sprite ? AssetDatabase.GetAssetPath(graphic.sprite) : "",
-                before = new Geometry(widget.Local), after = new Geometry(widget.Local), note = ""
+                before = new Geometry(widget.Local),
+                after = new Geometry(widget.Local),
+                note = ""
             };
             edits.Add(widget.Key, edit);
             savedEdits.Add(edit);
@@ -320,8 +339,8 @@ namespace CatTanks.Editor
 
         static Sprite Replacement(Edit edit)
         {
-            if (edit == null || string.IsNullOrEmpty(edit.replacementId) ||
-                !GlobalObjectId.TryParse(edit.replacementId, out var id)) return null;
+            if (edit == null || string.IsNullOrEmpty(edit.replacementId) || !GlobalObjectId.TryParse(edit.replacementId, out var id))
+                return null;
             return GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as Sprite;
         }
 
@@ -332,7 +351,8 @@ namespace CatTanks.Editor
             rect.width = Mathf.Max(MinimumSize, Mathf.Round(rect.width));
             rect.height = Mathf.Max(MinimumSize, Mathf.Round(rect.height));
             var geometry = new Geometry(rect);
-            if (!Valid(geometry)) return;
+            if (!Valid(geometry))
+                return;
             EditFor(widget).after = geometry;
             QueuePreview();
         }
@@ -343,10 +363,10 @@ namespace CatTanks.Editor
         }
 
         static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
-
         void QueuePreview()
         {
-            if (refreshQueued) return;
+            if (refreshQueued)
+                return;
             refreshQueued = true;
             EditorApplication.delayCall += RefreshPreview;
         }
@@ -354,7 +374,8 @@ namespace CatTanks.Editor
         void RefreshPreview()
         {
             refreshQueued = false;
-            if (!this || !EditorApplication.isPlaying) return;
+            if (!this || !EditorApplication.isPlaying)
+                return;
             var game = FindObjectOfType<CatTanksGame>();
             if (!game || !game.CanvasRoot || !Camera.main)
             {
@@ -362,6 +383,7 @@ namespace CatTanks.Editor
                 Repaint();
                 return;
             }
+
             try
             {
                 game.RefreshCanvas();
@@ -372,6 +394,7 @@ namespace CatTanks.Editor
             {
                 message = error.Message;
             }
+
             Repaint();
         }
 
@@ -380,15 +403,20 @@ namespace CatTanks.Editor
             rect.GetWorldCorners(corners);
             var topLeft = parent.InverseTransformPoint(corners[1]);
             var bottomRight = parent.InverseTransformPoint(corners[3]);
-            return Rect.MinMaxRect(topLeft.x - parent.rect.xMin, parent.rect.yMax - topLeft.y,
-                bottomRight.x - parent.rect.xMin, parent.rect.yMax - bottomRight.y);
+            return Rect.MinMaxRect(topLeft.x - parent.rect.xMin, parent.rect.yMax - topLeft.y, bottomRight.x - parent.rect.xMin, parent.rect.yMax - bottomRight.y);
         }
 
         void Capture(StudioUIRoot ui, Camera main)
         {
             if (!preview)
-                preview = new RenderTexture(960, 540, 24) { hideFlags = HideFlags.HideAndDontSave };
-            var cameraObject = new GameObject("CatTanks Layout Camera", typeof(Camera)) { hideFlags = HideFlags.HideAndDontSave };
+                preview = new RenderTexture(960, 540, 24)
+                {
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+            var cameraObject = new GameObject("CatTanks Layout Camera", typeof(Camera))
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
             var camera = cameraObject.GetComponent<Camera>();
             var canvas = ui.GetComponent<Canvas>();
             var previousMode = canvas.renderMode;
@@ -420,33 +448,37 @@ namespace CatTanks.Editor
                 ui.viewport.localScale = Vector3.one;
                 ui.viewport.anchoredPosition = Vector2.zero;
                 Canvas.ForceUpdateCanvases();
-
                 widgets.Clear();
                 foreach (var screen in ui.Views.Where(v => v.isActiveAndEnabled))
                 {
                     foreach (var binding in screen.GetComponentsInChildren<StudioWidgetBinding>())
                     {
                         var rect = (RectTransform)binding.transform;
-                        if (binding.layoutOwner || !(rect.parent is RectTransform parent) || string.IsNullOrEmpty(binding.id)) continue;
+                        if (binding.layoutOwner || !(rect.parent is RectTransform parent) || string.IsNullOrEmpty(binding.id))
+                            continue;
                         var local = InParent(rect, parent);
-                        if (local.width <= 0 || local.height <= 0) continue;
+                        if (local.width <= 0 || local.height <= 0)
+                            continue;
                         var text = binding.GetComponentInChildren<Text>();
                         string label = text && !string.IsNullOrWhiteSpace(text.text) ? text.text.Replace('\n', ' ') : binding.id;
                         widgets.Add(new Widget { View = screen.key, Binding = binding, Label = label, Local = local });
                     }
                 }
+
                 if (!widgets.Any(w => w.View == view))
                     view = widgets.LastOrDefault()?.View ?? "";
-
                 foreach (var widget in widgets)
                 {
-                    if (!edits.TryGetValue(widget.Key, out var edit)) continue;
+                    if (!edits.TryGetValue(widget.Key, out var edit))
+                        continue;
                     if (Replacement(edit) is Sprite replacement && Artwork(widget) is Image image)
                     {
                         sprites.Add((image, image.sprite));
                         image.sprite = replacement;
                     }
-                    if (edit.before.Rect == edit.after.Rect) continue;
+
+                    if (edit.before.Rect == edit.after.Rect)
+                        continue;
                     var rect = (RectTransform)widget.Binding.transform;
                     modified.Add(new RectState(rect));
                     rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
@@ -460,6 +492,7 @@ namespace CatTanks.Editor
                         layout.Apply();
                     }
                 }
+
                 Canvas.ForceUpdateCanvases();
                 foreach (var widget in widgets)
                 {
@@ -468,21 +501,26 @@ namespace CatTanks.Editor
                     widget.Visible = widget.Frame;
                     for (var ancestor = rect.parent; ancestor && ancestor != ui.viewport; ancestor = ancestor.parent)
                     {
-                        if (!(ancestor is RectTransform clip) || !clip.GetComponent<RectMask2D>()) continue;
+                        if (!(ancestor is RectTransform clip) || !clip.GetComponent<RectMask2D>())
+                            continue;
                         widget.Visible = Intersect(widget.Visible, InParent(clip, ui.viewport));
                     }
                 }
+
                 camera.Render();
             }
             finally
             {
-                foreach (var (image, original) in sprites) image.sprite = original;
-                for (int i = modified.Count - 1; i >= 0; i--) modified[i].Restore();
+                foreach (var(image, original)in sprites)
+                    image.sprite = original;
+                for (int i = modified.Count - 1; i >= 0; i--)
+                    modified[i].Restore();
                 canvas.renderMode = previousMode;
                 canvas.worldCamera = previousCamera;
                 rootState.Restore();
                 viewportState.Restore();
-                foreach (var layout in layouts) layout.Apply();
+                foreach (var layout in layouts)
+                    layout.Apply();
                 Canvas.ForceUpdateCanvases();
                 RenderTexture.active = activeTexture;
                 DestroyImmediate(cameraObject);
@@ -499,29 +537,31 @@ namespace CatTanks.Editor
         void OpenDraft()
         {
             string path = EditorUtility.OpenFilePanel("Mở bố cục CatTanks", "", "json");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+                return;
             try
             {
                 var draft = JsonUtility.FromJson<Draft>(File.ReadAllText(path));
-                if (draft == null || draft.version != Schema || draft.project != "CatTanks" || draft.coordinates != "parent-top-left" ||
-                    draft.width != Width || draft.height != Height || draft.edits == null)
+                if (draft == null || draft.version != Schema || draft.project != "CatTanks" || draft.coordinates != "parent-top-left" || draft.width != Width || draft.height != Height || draft.edits == null)
                     throw new InvalidDataException("File bố cục CatTanks không tương thích.");
                 var imported = new Dictionary<string, Edit>();
                 foreach (var edit in draft.edits)
                 {
-                    if (edit == null || string.IsNullOrWhiteSpace(edit.view) || string.IsNullOrWhiteSpace(edit.widgetId)
-                        || !Valid(edit.before) || !Valid(edit.after))
+                    if (edit == null || string.IsNullOrWhiteSpace(edit.view) || string.IsNullOrWhiteSpace(edit.widgetId) || !Valid(edit.before) || !Valid(edit.after))
                         throw new InvalidDataException("File có một mục thiếu ID hoặc tọa độ không hợp lệ.");
                     imported.Add(edit.view + "/" + edit.widgetId, edit);
                 }
+
                 if (edits.Count > 0 && !EditorUtility.DisplayDialog("Mở bố cục", "Thay bản nháp hiện tại bằng file vừa chọn?", "Mở file", "Quay lại"))
                     return;
                 edits.Clear();
                 savedEdits.Clear();
-                foreach (var item in imported) edits.Add(item.Key, item.Value);
+                foreach (var item in imported)
+                    edits.Add(item.Key, item.Value);
                 savedEdits.AddRange(imported.Values);
                 message = "Đã mở " + Path.GetFileName(path);
-                if (EditorApplication.isPlaying) QueuePreview();
+                if (EditorApplication.isPlaying)
+                    QueuePreview();
             }
             catch (Exception error)
             {
@@ -532,10 +572,14 @@ namespace CatTanks.Editor
         void SaveDraft()
         {
             string path = EditorUtility.SaveFilePanel("Xuất bố cục CatTanks", "", "CatTanks-UI-Layout", "json");
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+                return;
             try
             {
-                var draft = new Draft { edits = edits.Values.OrderBy(e => e.view).ThenBy(e => e.widgetId).ToList() };
+                var draft = new Draft
+                {
+                    edits = edits.Values.OrderBy(e => e.view).ThenBy(e => e.widgetId).ToList()
+                };
                 File.WriteAllText(path, JsonUtility.ToJson(draft, true));
                 message = "Đã xuất " + path;
             }

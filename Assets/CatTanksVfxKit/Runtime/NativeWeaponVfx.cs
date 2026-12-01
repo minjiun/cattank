@@ -13,9 +13,19 @@ namespace CatTanks.VfxKit
         const int MaxShots = 48;
         const int MaxBursts = 24;
         const int MaxTrailPoints = 10;
+        [Serializable]
+        sealed class PoseSheet
+        {
+            public int width, height;
+            public Pose[] poses;
+        }
 
-        [Serializable] sealed class PoseSheet { public int width, height; public Pose[] poses; }
-        [Serializable] sealed class Pose { public string key; public int x, y, w, h; }
+        [Serializable]
+        sealed class Pose
+        {
+            public string key;
+            public int x, y, w, h;
+        }
 
         sealed class ShotView
         {
@@ -51,7 +61,6 @@ namespace CatTanks.VfxKit
         Battle battle;
         int madeShots, madeBursts;
         Vector2 cameraKick;
-
         public Vector2 CameraKick => cameraKick;
         public int CreatedShots => madeShots;
         public int CreatedBursts => madeBursts;
@@ -60,9 +69,7 @@ namespace CatTanks.VfxKit
         {
             this.parent = Child("Native weapon VFX pool", parent).transform;
             foreach (var pose in data.poses)
-                poses.Add(pose.key, Sprite(sheet, new Rect(
-                    pose.x, sheet.height - pose.y - pose.h, pose.w, pose.h)));
-
+                poses.Add(pose.key, Sprite(sheet, new Rect(pose.x, sheet.height - pose.y - pose.h, pose.w, pose.h)));
             alpha = Material(shader, Texture2D.whiteTexture, false);
             additive = Material(shader, Texture2D.whiteTexture, true);
             atlasAlpha = Material(shader, atlas, false);
@@ -71,11 +78,18 @@ namespace CatTanks.VfxKit
             radial.SetFloat("_Radial", 1);
             lightSprite = Sprite(Texture2D.whiteTexture, new Rect(0, 0, 1, 1));
             muzzle = new Sprite[24];
-            for (int i = 0; i < muzzle.Length; i++) muzzle[i] = AtlasSprite(atlas, i);
+            for (int i = 0; i < muzzle.Length; i++)
+                muzzle[i] = AtlasSprite(atlas, i);
             ring = AtlasSprite(atlas, 218);
             dust = new Sprite[8];
-            for (int i = 0; i < dust.Length; i++) dust[i] = AtlasSprite(atlas, 152 + i);
-            grains = new[] { AtlasSprite(atlas, 200), AtlasSprite(atlas, 201), AtlasSprite(atlas, 202) };
+            for (int i = 0; i < dust.Length; i++)
+                dust[i] = AtlasSprite(atlas, 152 + i);
+            grains = new[]
+            {
+                AtlasSprite(atlas, 200),
+                AtlasSprite(atlas, 201),
+                AtlasSprite(atlas, 202)
+            };
         }
 
         public static NativeWeaponVfx Create(Transform parent)
@@ -84,15 +98,21 @@ namespace CatTanks.VfxKit
             var sheet = Resources.Load<Texture2D>(ResourcePath + "CombatPoses");
             var json = Resources.Load<TextAsset>(ResourcePath + "CombatPoses");
             var shader = Resources.Load<Shader>(ResourcePath + "NativeCombatFx");
-            if (!atlas || !sheet || !json || !shader || !shader.isSupported) return null;
+            if (!atlas || !sheet || !json || !shader || !shader.isSupported)
+                return null;
             var data = JsonUtility.FromJson<PoseSheet>(json.text);
-            if (data == null || data.poses == null || data.width != sheet.width || data.height != sheet.height) return null;
+            if (data == null || data.poses == null || data.width != sheet.width || data.height != sheet.height)
+                return null;
             return new NativeWeaponVfx(parent, shader, sheet, data, atlas);
         }
 
         static Material Material(Shader shader, Texture texture, bool glow)
         {
-            var material = new Material(shader) { name = glow ? "Combat FX Additive" : "Combat FX Alpha", mainTexture = texture };
+            var material = new Material(shader)
+            {
+                name = glow ? "Combat FX Additive" : "Combat FX Alpha",
+                mainTexture = texture
+            };
             material.SetInt("_DstBlend", (int)(glow ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
             return material;
         }
@@ -118,6 +138,7 @@ namespace CatTanks.VfxKit
                 shot.root.SetActive(false);
                 freeShots.Push(shot);
             }
+
             while (madeBursts < 8)
             {
                 var burst = BuildBurst();
@@ -131,9 +152,12 @@ namespace CatTanks.VfxKit
             cameraKick = Vector2.zero;
             active.Clear();
             if (battle == current)
-                foreach (var shot in current.bullets) active.Add(shot.id);
+                foreach (var shot in current.bullets)
+                    active.Add(shot.id);
             retired.Clear();
-            foreach (int id in shots.Keys) if (!active.Contains(id)) retired.Add(id);
+            foreach (int id in shots.Keys)
+                if (!active.Contains(id))
+                    retired.Add(id);
             foreach (int id in retired)
             {
                 var view = shots[id];
@@ -141,11 +165,15 @@ namespace CatTanks.VfxKit
                 shots.Remove(id);
                 freeShots.Push(view);
             }
+
             active.Clear();
             if (battle == current)
-                foreach (var effect in current.effects) active.Add(effect.id);
+                foreach (var effect in current.effects)
+                    active.Add(effect.id);
             retired.Clear();
-            foreach (int id in bursts.Keys) if (!active.Contains(id)) retired.Add(id);
+            foreach (int id in bursts.Keys)
+                if (!active.Contains(id))
+                    retired.Add(id);
             foreach (int id in retired)
             {
                 var view = bursts[id];
@@ -155,18 +183,23 @@ namespace CatTanks.VfxKit
                 bursts.Remove(id);
                 freeBursts.Push(view);
             }
+
             battle = current;
         }
 
         public bool Draw(Projectile shot)
         {
             var kind = shot.weapon.kind;
-            if (shot.enemy || !Battle.HasWeaponEffects(kind)) return false;
+            if (shot.enemy || !Battle.HasWeaponEffects(kind))
+                return false;
             if (!shots.TryGetValue(shot.id, out var view))
             {
-                if (freeShots.Count > 0) view = freeShots.Pop();
-                else if (madeShots < MaxShots) view = BuildShot();
-                else return false;
+                if (freeShots.Count > 0)
+                    view = freeShots.Pop();
+                else if (madeShots < MaxShots)
+                    view = BuildShot();
+                else
+                    return false;
                 view.count = 0;
                 view.lastAge = -1;
                 view.root.SetActive(true);
@@ -181,18 +214,20 @@ namespace CatTanks.VfxKit
             body.localPosition = shot.position - axis * (size * .21f);
             body.localScale = new Vector3(size, size, 1);
             body.localRotation = Quaternion.Euler(0, 0, shot.angle * Mathf.Rad2Deg);
-
             if (shot.age != view.lastAge)
             {
                 if (view.count == MaxTrailPoints)
                     Array.Copy(view.points, 1, view.points, 0, MaxTrailPoints - 1);
-                else view.count++;
+                else
+                    view.count++;
                 view.points[view.count - 1] = shot.position;
                 view.lastAge = shot.age;
             }
+
             var line = view.trail;
             line.positionCount = view.count;
-            for (int i = 0; i < view.count; i++) line.SetPosition(i, view.points[i]);
+            for (int i = 0; i < view.count; i++)
+                line.SetPosition(i, view.points[i]);
             line.startWidth = .4f;
             line.endWidth = kind == "rapid" ? 4 : 9;
             line.startColor = Color.clear;
@@ -202,17 +237,22 @@ namespace CatTanks.VfxKit
 
         public bool Draw(BattleEffect effect)
         {
-            if (!Battle.HasWeaponEffects(effect.weaponKind) || effect.maxLife <= 0) return false;
+            if (!Battle.HasWeaponEffects(effect.weaponKind) || effect.maxLife <= 0)
+                return false;
             bool flash = effect.kind == "flash";
             bool impact = effect.kind == "impact";
-            if (!flash && !impact) return false;
+            if (!flash && !impact)
+                return false;
             bool rapid = effect.weaponKind == "rapid";
             bool rocket = effect.weaponKind == "rocket";
             if (!bursts.TryGetValue(effect.id, out var view))
             {
-                if (freeBursts.Count > 0) view = freeBursts.Pop();
-                else if (madeBursts < MaxBursts) view = BuildBurst();
-                else return false;
+                if (freeBursts.Count > 0)
+                    view = freeBursts.Pop();
+                else if (madeBursts < MaxBursts)
+                    view = BuildBurst();
+                else
+                    return false;
                 view.age = -1;
                 view.root.SetActive(true);
                 Reseed(view.sparks, effect.id);
@@ -238,10 +278,11 @@ namespace CatTanks.VfxKit
             if (view.shockwave.enabled)
             {
                 float wave = Mathf.Clamp01(age / .25f);
-                float spread = Mathf.Lerp(.30f, 1.55f, 1 - (1-wave)*(1-wave));
+                float spread = Mathf.Lerp(.30f, 1.55f, 1 - (1 - wave) * (1 - wave));
                 view.shockwave.transform.localScale = new Vector3(spread, spread * .46f, 1);
                 view.shockwave.color = new Color(1, rocket ? .44f : .71f, .30f, .65f * (1 - wave));
             }
+
             if (age != view.age)
             {
                 Advance(view.sparks, age, view.age);
@@ -249,12 +290,14 @@ namespace CatTanks.VfxKit
                     Advance(view.smoke, age, view.age);
                 view.age = age;
             }
+
             if (impact && !rapid && age < .16f)
             {
-                var kick = new Vector2(Mathf.Sin(effect.id + age * 78), Mathf.Cos(effect.id - age * 92))
-                    * ((rocket ? 4.2f : 5.2f) * (1 - age / .16f));
-                if (kick.sqrMagnitude > cameraKick.sqrMagnitude) cameraKick = kick;
+                var kick = new Vector2(Mathf.Sin(effect.id + age * 78), Mathf.Cos(effect.id - age * 92)) * ((rocket ? 4.2f : 5.2f) * (1 - age / .16f));
+                if (kick.sqrMagnitude > cameraKick.sqrMagnitude)
+                    cameraKick = kick;
             }
+
             return true;
         }
 
@@ -284,7 +327,12 @@ namespace CatTanks.VfxKit
             trail.positionCount = 0;
             trail.numCornerVertices = 1;
             var body = Renderer("Projectile core", root.transform, alpha, 36);
-            return new ShotView { root = root, body = body, trail = trail };
+            return new ShotView
+            {
+                root = root,
+                body = body,
+                trail = trail
+            };
         }
 
         BurstView BuildBurst()
@@ -322,7 +370,15 @@ namespace CatTanks.VfxKit
             var sub = sparks.subEmitters;
             sub.enabled = true;
             sub.AddSubEmitter(cinders, ParticleSystemSubEmitterType.Death, ParticleSystemSubEmitterProperties.InheritNothing);
-            return new BurstView { root = root, body = body, light = light, shockwave = shockwave, sparks = sparks, smoke = smoke };
+            return new BurstView
+            {
+                root = root,
+                body = body,
+                light = light,
+                shockwave = shockwave,
+                sparks = sparks,
+                smoke = smoke
+            };
         }
 
         ParticleSystem Particles(string name, Transform root, Sprite[] sprites, Material material, bool smoke)
@@ -343,7 +399,6 @@ namespace CatTanks.VfxKit
             main.maxParticles = smoke ? 4 : 10;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
-
             var shape = system.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Circle;
@@ -358,16 +413,14 @@ namespace CatTanks.VfxKit
             var tint = system.colorOverLifetime;
             tint.enabled = true;
             var gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(smoke ? new Color(.63f,.7f,.85f) : new Color(1,.45f,.21f), 1) },
-                new[] { new GradientAlphaKey(smoke ? .57f : 1, 0), new GradientAlphaKey(.67f, .38f), new GradientAlphaKey(0, 1) });
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(smoke ? new Color(.63f, .7f, .85f) : new Color(1, .45f, .21f), 1) }, new[] { new GradientAlphaKey(smoke ? .57f : 1, 0), new GradientAlphaKey(.67f, .38f), new GradientAlphaKey(0, 1) });
             tint.color = gradient;
-
             var sheets = system.textureSheetAnimation;
             sheets.enabled = true;
             sheets.mode = ParticleSystemAnimationMode.Sprites;
             sheets.frameOverTime = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0, 1, 1));
-            foreach (var sprite in sprites) sheets.AddSprite(sprite);
-
+            foreach (var sprite in sprites)
+                sheets.AddSprite(sprite);
             var draw = gameObject.GetComponent<ParticleSystemRenderer>();
             draw.sharedMaterial = material;
             draw.sortingOrder = smoke ? 44 : 47;
@@ -389,6 +442,7 @@ namespace CatTanks.VfxKit
                 noise.frequency = .53f;
                 noise.octaveCount = 1;
             }
+
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             return system;
         }
@@ -410,9 +464,15 @@ namespace CatTanks.VfxKit
 
         public void Dispose()
         {
-            if (parent) Object.Destroy(parent.gameObject);
-            foreach (var sprite in generated) Object.Destroy(sprite);
-            Object.Destroy(alpha); Object.Destroy(additive); Object.Destroy(atlasAlpha); Object.Destroy(atlasAdditive); Object.Destroy(radial);
+            if (parent)
+                Object.Destroy(parent.gameObject);
+            foreach (var sprite in generated)
+                Object.Destroy(sprite);
+            Object.Destroy(alpha);
+            Object.Destroy(additive);
+            Object.Destroy(atlasAlpha);
+            Object.Destroy(atlasAdditive);
+            Object.Destroy(radial);
         }
     }
 }

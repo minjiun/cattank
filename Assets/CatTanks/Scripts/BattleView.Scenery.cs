@@ -7,12 +7,26 @@ namespace CatTanks
     public sealed partial class BattleView
     {
         const float SceneryScale = 1600f / 1920f;
-        static readonly string[] LayerNames = {"Sky", "Distant Landscape", "Midground", "Road"};
-        static readonly float[] LayerMotion = {.003f, .010f, .022f, 0f};
+        static readonly string[] LayerNames =
+        {
+            "Sky",
+            "Distant Landscape",
+            "Midground",
+            "Road"
+        };
+        static readonly float[] LayerMotion =
+        {
+            .003f,
+            .010f,
+            .022f,
+            0f
+        };
         static SceneryCatalog sceneryCatalog;
-
         [Serializable]
-        sealed class SceneryCatalog { public SceneryEntry[] stages; }
+        sealed class SceneryCatalog
+        {
+            public SceneryEntry[] stages;
+        }
 
         [Serializable]
         sealed class SceneryEntry
@@ -22,28 +36,34 @@ namespace CatTanks
         }
 
         [Serializable]
-        sealed class SceneryLayer { public int sceneTop, atlasY, height; }
+        sealed class SceneryLayer
+        {
+            public int sceneTop, atlasY, height;
+        }
 
         Texture2D sceneryAtlas;
         readonly Transform[] sceneryPlanes = new Transform[4];
         readonly Sprite[] scenerySprites = new Sprite[4];
-
         bool LoadScenery(int stageIndex)
         {
-            if (stageIndex <= 0) return false;
+            if (stageIndex <= 0)
+                return false;
             if (sceneryCatalog == null)
             {
                 var data = Resources.Load<TextAsset>("Scenery/Layouts");
-                if (!data) return false;
+                if (!data)
+                    return false;
                 sceneryCatalog = JsonUtility.FromJson<SceneryCatalog>(data.text);
             }
 
-            if (sceneryCatalog?.stages == null) return false;
+            if (sceneryCatalog?.stages == null)
+                return false;
             var entry = Array.Find(sceneryCatalog.stages, stage => stage.index == stageIndex);
-            if (entry?.layers == null || entry.layers.Length != LayerNames.Length) return false;
+            if (entry?.layers == null || entry.layers.Length != LayerNames.Length)
+                return false;
             sceneryAtlas = Resources.Load<Texture2D>($"Scenery/stage-{stageIndex:00}");
-            if (!sceneryAtlas) return false;
-
+            if (!sceneryAtlas)
+                return false;
             var backdrop = new GameObject("Mockup Kit Battle Background");
             backdrop.transform.SetParent(root.transform, false);
             for (int i = 0; i < entry.layers.Length; i++)
@@ -61,12 +81,14 @@ namespace CatTanks
                 sceneryPlanes[i] = plane.transform;
                 scenerySprites[i] = art;
             }
+
             return true;
         }
 
         void ScrollScenery(float playerX)
         {
-            if (!sceneryAtlas) return;
+            if (!sceneryAtlas)
+                return;
             float travel = playerX - 290f;
             for (int i = 0; i < sceneryPlanes.Length; i++)
             {
@@ -78,8 +100,10 @@ namespace CatTanks
 
         void DisposeScenery()
         {
-            foreach (var sprite in scenerySprites) Object.Destroy(sprite);
-            if (sceneryAtlas) Resources.UnloadAsset(sceneryAtlas);
+            foreach (var sprite in scenerySprites)
+                Object.Destroy(sprite);
+            if (sceneryAtlas)
+                Resources.UnloadAsset(sceneryAtlas);
         }
     }
 }

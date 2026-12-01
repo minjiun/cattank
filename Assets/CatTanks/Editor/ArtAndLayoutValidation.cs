@@ -6,7 +6,8 @@ namespace CatTanks.Editor
     {
         public static void Run()
         {
-            if(!Application.isBatchMode)throw new System.InvalidOperationException("Run in the dedicated test editor.");
+            if (!Application.isBatchMode)
+                throw new System.InvalidOperationException("Run in the dedicated test editor.");
             MonsterAnimationImporter.ImportLatest();
             MonsterAnimationValidation.Validate();
             ProjectSetup.ValidatePort();

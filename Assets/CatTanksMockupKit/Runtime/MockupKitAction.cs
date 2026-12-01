@@ -12,7 +12,8 @@ namespace CatTanks.MockupKit
             GetComponent<Button>().onClick.AddListener(() =>
             {
                 var preview = GetComponentInParent<MockupKitPreview>();
-                if (preview) preview.Navigate(action);
+                if (preview)
+                    preview.Navigate(action);
             });
         }
     }

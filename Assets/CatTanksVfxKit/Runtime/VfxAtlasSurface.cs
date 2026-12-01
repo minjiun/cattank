@@ -11,7 +11,8 @@ namespace CatTanks.VfxKit
         public string id, label, group, mode, color;
         public int tile, frames, grain, count, priority;
         public float seconds, size;
-        [NonSerialized] public Color tint;
+        [NonSerialized]
+        public Color tint;
     }
 
     [Serializable]
@@ -28,7 +29,12 @@ namespace CatTanks.VfxKit
         public WeaponRecipe[] weapons;
     }
 
-    public enum VfxQuality { Low, Medium, High }
+    public enum VfxQuality
+    {
+        Low,
+        Medium,
+        High
+    }
 
     public sealed class VfxAtlasSurface : IDisposable
     {
@@ -48,7 +54,6 @@ namespace CatTanks.VfxKit
         Rect visible;
         int limit, ordinary;
         VfxQuality quality;
-
         public int DrawnQuads => vertices.Count / 4;
         public int DroppedQuads { get; private set; }
         public string AtlasName => material.mainTexture.name;
@@ -60,25 +65,33 @@ namespace CatTanks.VfxKit
                 recipe.tint = ColorUtility.TryParseHtmlString(recipe.color, out var color) ? color : Color.white;
                 recipes.Add(recipe.id, recipe);
             }
+
             foreach (var weapon in data.weapons)
             {
                 weapons.Add(weapon.kind, weapon);
-                if (!string.IsNullOrEmpty(weapon.muzzle)) recipes.Add(BattleVfxTags.Muzzle(weapon.kind), recipes[weapon.muzzle]);
-                if (!string.IsNullOrEmpty(weapon.impact)) recipes.Add(BattleVfxTags.Impact(weapon.kind), recipes[weapon.impact]);
+                if (!string.IsNullOrEmpty(weapon.muzzle))
+                    recipes.Add(BattleVfxTags.Muzzle(weapon.kind), recipes[weapon.muzzle]);
+                if (!string.IsNullOrEmpty(weapon.impact))
+                    recipes.Add(BattleVfxTags.Impact(weapon.kind), recipes[weapon.impact]);
             }
+
             tiles = new Rect[data.columns * data.rows];
             float halfU = .5f / atlas.width, halfV = .5f / atlas.height;
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = new Rect(i % data.columns / (float)data.columns + halfU,
-                    (data.rows - 1 - i / data.columns) / (float)data.rows + halfV,
-                    1f / data.columns - 2 * halfU, 1f / data.rows - 2 * halfV);
-
+                tiles[i] = new Rect(i % data.columns / (float)data.columns + halfU, (data.rows - 1 - i / data.columns) / (float)data.rows + halfV, 1f / data.columns - 2 * halfU, 1f / data.rows - 2 * halfV);
             root = new GameObject("CatTanks VFX Atlas", typeof(MeshFilter), typeof(MeshRenderer));
             root.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "CatTanks VFX quads" };
+            mesh = new Mesh
+            {
+                name = "CatTanks VFX quads"
+            };
             mesh.MarkDynamic();
             root.GetComponent<MeshFilter>().sharedMesh = mesh;
-            material = new Material(shader) { name = "CatTanks VFX Atlas", mainTexture = atlas };
+            material = new Material(shader)
+            {
+                name = "CatTanks VFX Atlas",
+                mainTexture = atlas
+            };
             var renderer = root.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.sortingOrder = 43;
@@ -97,7 +110,6 @@ namespace CatTanks.VfxKit
 
         public VfxRecipe Find(string id) => !string.IsNullOrEmpty(id) && recipes.TryGetValue(id, out var recipe) ? recipe : null;
         public WeaponRecipe Weapon(string kind) => !string.IsNullOrEmpty(kind) && weapons.TryGetValue(kind, out var weapon) ? weapon : null;
-
         public void Begin(Rect viewportInBattleSpace, VfxQuality detail)
         {
             quality = detail;
@@ -113,7 +125,8 @@ namespace CatTanks.VfxKit
         public bool Draw(string key, Vector2 position, Vector2 directionOrEnd, float phase, float scale, int seed)
         {
             var recipe = Find(key);
-            if (recipe == null) return false;
+            if (recipe == null)
+                return false;
             Draw(recipe, position, directionOrEnd, phase, scale, seed);
             return true;
         }
@@ -125,12 +138,15 @@ namespace CatTanks.VfxKit
             bool critical = recipe.priority >= 3;
             if (recipe.mode == "beam" || recipe.mode == "lightning")
             {
-                if (!Onscreen(position, directionOrEnd, size * 4)) return;
+                if (!Onscreen(position, directionOrEnd, size * 4))
+                    return;
                 DrawBeam(recipe, position, directionOrEnd, p, size, seed, critical);
                 Debris(recipe, directionOrEnd, size * 3, p, seed);
                 return;
             }
-            if (!Onscreen(position, position, size * 1.5f)) return;
+
+            if (!Onscreen(position, position, size * 1.5f))
+                return;
             if (recipe.mode == "particles")
             {
                 Debris(recipe, position, size, p, seed);
@@ -141,8 +157,8 @@ namespace CatTanks.VfxKit
             Vector2 extent = Vector2.one * size;
             if (recipe.mode == "aim" || recipe.mode == "trail" || recipe.mode == "spin")
                 angle = Mathf.Atan2(directionOrEnd.y, directionOrEnd.x);
-            if (recipe.mode == "spin") angle += p * Mathf.PI * 4;
-
+            if (recipe.mode == "spin")
+                angle += p * Mathf.PI * 4;
             if (recipe.mode == "trail" && directionOrEnd.sqrMagnitude > .0001f)
             {
                 var axis = directionOrEnd.normalized;
@@ -156,33 +172,39 @@ namespace CatTanks.VfxKit
                 float pulse = .5f + .5f * Mathf.Sin(p * Mathf.PI * 2);
                 opacity = .72f + .19f * pulse;
                 extent *= .95f + .10f * pulse;
-                if (recipe.id == "shield-loop") extent.y *= 1.50f;
-                if (recipe.id == "fall-shadow") extent.y *= .32f;
-                if (recipe.id == "danger-zone") angle = Mathf.Atan2(directionOrEnd.y, directionOrEnd.x);
+                if (recipe.id == "shield-loop")
+                    extent.y *= 1.50f;
+                if (recipe.id == "fall-shadow")
+                    extent.y *= .32f;
+                if (recipe.id == "danger-zone")
+                    angle = Mathf.Atan2(directionOrEnd.y, directionOrEnd.x);
             }
 
             int frame = Mathf.Min(recipe.frames - 1, (int)(p * recipe.frames));
             var tint = recipe.tint;
             tint.a *= opacity;
             Quad(recipe.tile + frame, position, extent, angle, tint, critical);
-            if (recipe.frames > 1) Debris(recipe, position, size, p, seed);
+            if (recipe.frames > 1)
+                Debris(recipe, position, size, p, seed);
         }
 
         public void DrawTrailParticle(VfxRecipe recipe, Vector2 position, float phase, int seed)
         {
-            if (recipe.grain < 0 || quality == VfxQuality.Low && recipe.id != "shot-rocket") return;
+            if (recipe.grain < 0 || quality == VfxQuality.Low && recipe.id != "shot-rocket")
+                return;
             float p = Mathf.Clamp01(phase);
             float size = recipe.size * Mathf.Lerp(.30f, .75f, p);
-            if (!Onscreen(position, position, size)) return;
+            if (!Onscreen(position, position, size))
+                return;
             var color = new Color(1, 1, 1, (.54f - .15f * Hash(seed, 9)) * (1 - p));
             Quad(recipe.grain, position + Vector2.up * (p * 12), Vector2.one * size, Hash(seed, 2) * 6.28f, color, false);
         }
 
         int TrailTile(VfxRecipe recipe)
         {
-            if (recipe.id == "shot-rocket" || recipe.id == "shot-fire") return Find("shot-fire").tile;
-            return recipe.id == "shot-arrow" || recipe.id == "shot-shell" || recipe.id == "shot-fast"
-                ? Find("shot-fast").tile : recipe.tile;
+            if (recipe.id == "shot-rocket" || recipe.id == "shot-fire")
+                return Find("shot-fire").tile;
+            return recipe.id == "shot-arrow" || recipe.id == "shot-shell" || recipe.id == "shot-fast" ? Find("shot-fast").tile : recipe.tile;
         }
 
         void DrawBeam(VfxRecipe recipe, Vector2 start, Vector2 end, float p, float size, int seed, bool critical)
@@ -216,13 +238,13 @@ namespace CatTanks.VfxKit
         void Segment(int tile, Vector2 start, Vector2 end, float width, Color color, bool critical)
         {
             var delta = end - start;
-            Quad(tile, (start + end) * .5f, new Vector2(delta.magnitude + 1.5f, width),
-                Mathf.Atan2(delta.y, delta.x), color, critical);
+            Quad(tile, (start + end) * .5f, new Vector2(delta.magnitude + 1.5f, width), Mathf.Atan2(delta.y, delta.x), color, critical);
         }
 
         void Debris(VfxRecipe recipe, Vector2 position, float size, float p, int seed)
         {
-            if (recipe.grain < 0 || p >= .95f) return;
+            if (recipe.grain < 0 || p >= .95f)
+                return;
             int count = quality == VfxQuality.Low ? recipe.count / 3 : quality == VfxQuality.Medium ? (recipe.count + 1) / 2 : recipe.count;
             for (int i = 0; i < count; i++)
             {
@@ -237,19 +259,19 @@ namespace CatTanks.VfxKit
             }
         }
 
-        bool Onscreen(Vector2 a, Vector2 b, float margin) =>
-            Mathf.Max(a.x, b.x) >= visible.xMin - margin && Mathf.Min(a.x, b.x) <= visible.xMax + margin &&
-            Mathf.Max(a.y, b.y) >= visible.yMin - margin && Mathf.Min(a.y, b.y) <= visible.yMax + margin;
-
+        bool Onscreen(Vector2 a, Vector2 b, float margin) => Mathf.Max(a.x, b.x) >= visible.xMin - margin && Mathf.Min(a.x, b.x) <= visible.xMax + margin && Mathf.Max(a.y, b.y) >= visible.yMin - margin && Mathf.Min(a.y, b.y) <= visible.yMax + margin;
         void Quad(int tile, Vector2 center, Vector2 size, float angle, Color32 color, bool critical)
         {
-            if (color.a == 0) return;
+            if (color.a == 0)
+                return;
             if (DrawnQuads >= limit || !critical && ordinary >= limit - CriticalReserve)
             {
                 DroppedQuads++;
                 return;
             }
-            if (!critical) ordinary++;
+
+            if (!critical)
+                ordinary++;
             var right = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             var up = new Vector2(-right.y, right.x) * (.5f * size.y);
             right *= .5f * size.x;
@@ -258,18 +280,28 @@ namespace CatTanks.VfxKit
             vertices.Add(center - right + up);
             vertices.Add(center + right + up);
             vertices.Add(center + right - up);
-            colors.Add(color); colors.Add(color); colors.Add(color); colors.Add(color);
+            colors.Add(color);
+            colors.Add(color);
+            colors.Add(color);
+            colors.Add(color);
             var rect = tiles[tile];
-            uv.Add(new Vector2(rect.xMin, rect.yMin)); uv.Add(new Vector2(rect.xMin, rect.yMax));
-            uv.Add(new Vector2(rect.xMax, rect.yMax)); uv.Add(new Vector2(rect.xMax, rect.yMin));
-            indices.Add(v); indices.Add(v + 1); indices.Add(v + 2);
-            indices.Add(v); indices.Add(v + 2); indices.Add(v + 3);
+            uv.Add(new Vector2(rect.xMin, rect.yMin));
+            uv.Add(new Vector2(rect.xMin, rect.yMax));
+            uv.Add(new Vector2(rect.xMax, rect.yMax));
+            uv.Add(new Vector2(rect.xMax, rect.yMin));
+            indices.Add(v);
+            indices.Add(v + 1);
+            indices.Add(v + 2);
+            indices.Add(v);
+            indices.Add(v + 2);
+            indices.Add(v + 3);
         }
 
         public void End()
         {
             mesh.Clear(true);
-            if (vertices.Count == 0) return;
+            if (vertices.Count == 0)
+                return;
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0, uv);

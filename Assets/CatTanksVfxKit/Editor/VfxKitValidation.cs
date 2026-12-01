@@ -17,7 +17,8 @@ namespace CatTanks.VfxKit.Editor
         [MenuItem("CatTanks/Combat/Validate VFX Atlas Kit")]
         public static void Run()
         {
-            if (!Application.isPlaying) throw new InvalidOperationException("Enter Play Mode first.");
+            if (!Application.isPlaying)
+                throw new InvalidOperationException("Enter Play Mode first.");
             var root = new GameObject("VFX Atlas Validation");
             var camera = root.AddComponent<Camera>();
             camera.enabled = false;
@@ -32,7 +33,8 @@ namespace CatTanks.VfxKit.Editor
             int passed = 0;
             void Check(bool ok, string message)
             {
-                if (!ok) throw new InvalidOperationException(message);
+                if (!ok)
+                    throw new InvalidOperationException(message);
                 passed++;
             }
 
@@ -45,14 +47,23 @@ namespace CatTanks.VfxKit.Editor
                     foreach (var recipe in manifest.recipes)
                     {
                         surface.Begin(bounds, VfxQuality.High);
-                        Check(surface.Draw(recipe.id, new Vector2(600, 350), new Vector2(800, 375), .4f, 1, 45),
-                            "Unknown recipe " + recipe.id);
+                        Check(surface.Draw(recipe.id, new Vector2(600, 350), new Vector2(800, 375), .4f, 1, 45), "Unknown recipe " + recipe.id);
                         surface.End();
                         Check(surface.DrawnQuads > 0, "Empty recipe " + recipe.id);
                     }
 
-                    VfxQuality[] qualities = { VfxQuality.Low, VfxQuality.Medium, VfxQuality.High };
-                    int[] limits = { 240, 400, 640 };
+                    VfxQuality[] qualities =
+                    {
+                        VfxQuality.Low,
+                        VfxQuality.Medium,
+                        VfxQuality.High
+                    };
+                    int[] limits =
+                    {
+                        240,
+                        400,
+                        640
+                    };
                     for (int tier = 0; tier < qualities.Length; tier++)
                     {
                         surface.Begin(bounds, qualities[tier]);
@@ -74,7 +85,14 @@ namespace CatTanks.VfxKit.Editor
                 var db = Catalog.Load();
                 var battle = new Battle(db, Profile.New(db));
                 battle.units.Clear();
-                battle.waves = new List<Wave> { new Wave { count = 1, bursts = new List<Burst>() } };
+                battle.waves = new List<Wave>
+                {
+                    new Wave
+                    {
+                        count = 1,
+                        bursts = new List<Burst>()
+                    }
+                };
                 var target = battle.Spawn("bug-0", 950);
                 target.stun = float.PositiveInfinity;
                 var rocket = db.Weapon("turret-2");
@@ -94,20 +112,24 @@ namespace CatTanks.VfxKit.Editor
                     filter.sharedMesh.GetVertices(next);
                     Check(first.Count > 0 && first.Count == next.Count, "Pause preserves vertex count");
                     for (int i = 0; i < first.Count; i++)
-                        if (first[i] != next[i]) throw new InvalidOperationException("Pause changed VFX geometry");
+                        if (first[i] != next[i])
+                            throw new InvalidOperationException("Pause changed VFX geometry");
                     passed++;
                     battle.Step(.033f);
                     bridge.Render(battle, camera);
                     filter.sharedMesh.GetVertices(next);
                     bool changed = first.Count != next.Count;
-                    for (int i = 0; !changed && i < first.Count; i++) changed = first[i] != next[i];
+                    for (int i = 0; !changed && i < first.Count; i++)
+                        changed = first[i] != next[i];
                     Check(changed, "Resume advances VFX");
                     battle.bullets.Clear();
                     battle.effects.Clear();
-                    for (int i = 0; i < 26; i++) battle.Step(1f / 60);
+                    for (int i = 0; i < 26; i++)
+                        battle.Step(1f / 60);
                     bridge.Render(battle, camera);
                     Check(bridge.DrawnQuads == 1, "Transient meshes expire; the stunned test target still has its status glyph");
                 }
+
                 Debug.Log("CATTANKS_VFX_KIT_PASSED " + passed);
             }
             finally

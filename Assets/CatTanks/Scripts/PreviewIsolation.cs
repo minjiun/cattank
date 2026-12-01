@@ -7,6 +7,7 @@ namespace CatTanks
     public sealed class PreviewIsolation : MonoBehaviour
     {
         public static bool IsActive => FindObjectsOfType<PreviewIsolation>(true).Length > 0;
+
         public static void RequireLiveGame()
         {
             if (IsActive)
