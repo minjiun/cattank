@@ -361,7 +361,7 @@ namespace CatTanks.Editor
             var camera = cameraObject.AddComponent<Camera>();
             camera.CopyFrom(Camera.main);
             camera.enabled = false;
-            camera.transform.SetPositionAndRotation(new Vector3(800, 450, -1000), Quaternion.identity);
+            camera.transform.SetPositionAndRotation(new Vector3(450, 800, -1000), Quaternion.identity);
             var root = (RectTransform)canvas.transform;
             var rootPosition = root.position;
             var rootScale = root.localScale;
@@ -370,30 +370,30 @@ namespace CatTanks.Editor
             var viewport = game.ui.CanvasRoot.viewport;
             var scale = viewport.localScale;
             var position = viewport.anchoredPosition;
-            var target = new RenderTexture(1600, 900, 24);
-            var texture = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            var target = new RenderTexture(900, 1600, 24);
+            var texture = new Texture2D(900, 1600, TextureFormat.RGB24, false);
             try
             {
                 camera.targetTexture = target;
                 camera.rect = new Rect(0, 0, 1, 1);
-                camera.aspect = 1600f / 900;
-                camera.orthographicSize = 450;
+                camera.aspect = 900f / 1600;
+                camera.orthographicSize = 800;
                 canvas.renderMode = RenderMode.WorldSpace;
                 canvas.worldCamera = camera;
                 root.pivot = new Vector2(.5f, .5f);
-                root.sizeDelta = new Vector2(1600, 900);
-                root.position = new Vector3(800, 450, -999);
+                root.sizeDelta = new Vector2(900, 1600);
+                root.position = new Vector3(450, 800, -999);
                 root.localScale = Vector3.one;
                 viewport.localScale = Vector3.one;
                 viewport.anchoredPosition = Vector2.zero;
                 Canvas.ForceUpdateCanvases();
                 var corners = new Vector3[4];
                 viewport.GetWorldCorners(corners);
-                Check(Mathf.Abs(camera.WorldToScreenPoint(corners[2]).x - camera.WorldToScreenPoint(corners[0]).x - 1600) < 2,
-                    key + " fills the 1600-pixel capture width");
+                Check(Mathf.Abs(camera.WorldToScreenPoint(corners[2]).x - camera.WorldToScreenPoint(corners[0]).x - 900) < 2,
+                    key + " fills the 900-pixel capture width");
                 camera.Render();
                 RenderTexture.active = target;
-                texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                texture.ReadPixels(new Rect(0, 0, 900, 1600), 0, 0);
                 texture.Apply();
                 Check(texture.GetPixels32().Where((p, i) => i % 41 == 0).Select(p => (p.r << 16) | (p.g << 8) | p.b).Distinct().Count() > 100,
                     key + " renders actual game UI");

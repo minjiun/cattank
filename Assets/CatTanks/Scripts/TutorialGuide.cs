@@ -139,13 +139,13 @@ namespace CatTanks
             guideTargets[key] = ui.lastWidget.rect;
         }
 
-        // Khung của một widget theo toạ độ 1600×900 (gốc trên trái), tính cả view bị thu phóng và layout của prefab.
+        // Khung của một widget theo toạ độ 900×1600 (gốc trên trái), tính cả view bị thu phóng và layout của prefab.
         Rect ViewRect(RectTransform rt)
         {
             var corners = new Vector3[4];
             rt.GetWorldCorners(corners);
             Vector3 a = ui.uiRoot.InverseTransformPoint(corners[0]), b = ui.uiRoot.InverseTransformPoint(corners[2]);
-            return new Rect(a.x + 800, 450 - b.y, b.x - a.x, b.y - a.y);
+            return new Rect(a.x + 450, 800 - b.y, b.x - a.x, b.y - a.y);
         }
 
         bool Target(string key, out Rect rect)
@@ -538,16 +538,16 @@ namespace CatTanks
             var shade = new Color(.03f, .02f, .10f, dim);
             if (!found)
             {
-                GuideBox(0, -500, -500, 2600, 1900, shade, blocks);
+                GuideBox(0, -500, -500, 1900, 2600, shade, blocks);
                 return;
             }
 
             const float pad = 8;
             float l = spot.xMin - pad, r = spot.xMax + pad, t = spot.yMin - pad, b = spot.yMax + pad;
-            GuideBox(0, -500, -500, 2600, t + 500, shade, blocks);
-            GuideBox(1, -500, b, 2600, 1400 - b, shade, blocks);
+            GuideBox(0, -500, -500, 1900, t + 500, shade, blocks);
+            GuideBox(1, -500, b, 1900, 2100 - b, shade, blocks);
             GuideBox(2, -500, t, l + 500, b - t, shade, blocks);
-            GuideBox(3, r, t, 2100 - r, b - t, shade, blocks);
+            GuideBox(3, r, t, 1400 - r, b - t, shade, blocks);
             // Viền vàng quanh ô sáng.
             var gold = StudioCanvas.C("#ffe461");
             const float line = 5;
@@ -580,18 +580,19 @@ namespace CatTanks
         // Khung thoại của mèo trợ lý, đặt ở nửa màn hình đối diện mục tiêu. Trả về toạ độ y của khung.
         float GuideBubble(bool found, Rect spot, string text, string hint, string heading = null)
         {
-            const float x = 330, w = 990, h = 164;
-            float y = !found ? 560 : spot.center.y > 450 ? 150 : 590;
+            // MÀN DỌC: khung thoại hẹp hơn nên cao hơn (chữ xuống ba dòng).
+            const float x = 164, w = 720, h = 204;
+            float y = !found ? 1000 : spot.center.y > 800 ? 300 : 1060;
             // Tránh đè lên ô sáng và mũi tên của nó.
             if (found && y < spot.yMax + 110 && y + h > spot.yMin - 110)
-                y = spot.center.y > 450 ? Mathf.Max(60, spot.yMin - 120 - h) : Mathf.Min(900 - h - 10, spot.yMax + 120);
+                y = spot.center.y > 800 ? Mathf.Max(60, spot.yMin - 120 - h) : Mathf.Min(1600 - h - 10, spot.yMax + 120);
             if (ui.dispatchOnly)
                 return y;
             ui.Surface(x, y, w, h, Color.white, catsFrame: "Detail");
             ui.Art(x - 150, y - 46, 230, 230, ui.MascotArt("mascot_ready"));
             ui.Surface(x + 96, y - 30, 300, 54, Color.white, catsFrame: "Violet");
             ui.Text(x + 96, y - 30, 300, heading ?? "TRỢ LÝ MÈO", ui.title, 54, align: TextAnchor.MiddleCenter, size: 26);
-            ui.Text(x + 104, y + 34, w - 134, text, ui.subtitle, 92, align: TextAnchor.UpperLeft, size: 26);
+            ui.Text(x + 104, y + 34, w - 134, text, ui.subtitle, 130, align: TextAnchor.UpperLeft, size: 26);
             if (hint != null)
                 ui.Text(x + 104, y + h - 40, w - 134, hint, ui.small, 30, align: TextAnchor.UpperRight);
             return y;
@@ -610,7 +611,7 @@ namespace CatTanks
         bool GuideSkipButton(float boxY)
         {
             bool armed = Time.unscaledTime - guideSkipArmed < 3;
-            bool clicked = ui.Button(1144, boxY - 30, 176, 54, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
+            bool clicked = ui.Button(708, boxY - 30, 176, 54, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
             ui.Enlarge(18);
             if (!clicked)
                 return false;

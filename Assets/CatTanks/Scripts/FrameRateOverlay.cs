@@ -19,7 +19,7 @@ namespace CatTanks
             canvas.sortingOrder = 1000;
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1600, 900);
+            scaler.referenceResolution = new Vector2(900, 1600);
             scaler.matchWidthOrHeight = .5f;
             var panel = new GameObject("FPS Panel", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(transform, false);

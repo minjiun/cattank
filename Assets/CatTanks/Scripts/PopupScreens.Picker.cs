@@ -54,49 +54,52 @@ namespace CatTanks
             game.scroll = Vector2.zero;
         }
 
+        // MÀN DỌC: bảng chọn cao, thẻ có chỉ số xếp 2 cột, thẻ hình 3 cột, danh sách chữ 2 cột.
         internal void ChoiceModal()
         {
-            ui.PopupFrame(286, 150, 1028, 620, choiceTitle, true);
+            ui.PopupFrame(14, 220, 872, 1160, choiceTitle, true);
             bool grid = choiceIcons != null && choiceIcons.Length == choiceLabels.Length;
             bool stats = grid && choiceInfos != null && choiceInfos.Length == choiceLabels.Length;
             if (stats)
             {
-                ui.Text(312,
-                    190,
-                    976,
+                ui.Text(30,
+                    258,
+                    840,
                     "<color=#ffe461>" + (choiceHeader ?? "Ô đang trống") + "</color>",
                     ui.small,
-                    28,
+                    52,
                     richText: true,
                     align: TextAnchor.UpperCenter,
                     size: 19);
-                ui.Text(312,
-                    218,
-                    976,
+                ui.Text(30,
+                    312,
+                    840,
                     "Mũi tên xanh, đỏ là chênh lệch so với món đang dùng · chạm ra ngoài để giữ nguyên",
                     ui.hudMeta,
                     26,
                     align: TextAnchor.UpperCenter);
             }
             else
-                ui.Text(312, 200, 976, "Chọn một mục để áp dụng · chạm ra ngoài để giữ nguyên", ui.small, 28, align: TextAnchor.UpperCenter);
-            ui.Surface(312, 246, 976, 500, Color.white, catsFrame: "Roster");
-            ui.BeginScroll(new Rect(326, 260, 948, 472), game.scroll, new Rect(0, 0, 928, grid
+                ui.Text(30, 284, 840, "Chọn một mục để áp dụng · chạm ra ngoài để giữ nguyên", ui.small, 28, align: TextAnchor.UpperCenter);
+            ui.Surface(30, 344, 840, 1016, Color.white, catsFrame: "Roster");
+            ui.BeginScroll(new Rect(44, 358, 812, 988), game.scroll, new Rect(0, 0, 804, stats
+                ? Mathf.Ceil(choiceLabels.Length / 2f) * 186
+                : grid
                 ? Mathf.Ceil(choiceLabels.Length / 3f) * 186
-                : Mathf.Ceil(choiceLabels.Length / 2f) * 80));
+                : Mathf.Ceil(choiceLabels.Length / 2f) * 84));
             for (int i = 0; i < choiceLabels.Length; i++)
             {
                 bool picked = stats
-                    ? StatCard(i % 3 * 316, i / 3 * 186, choiceLabels[i], choiceIcons[i], choiceInfos[i])
+                    ? StatCard(i % 2 * 406, i / 2 * 186, choiceLabels[i], choiceIcons[i], choiceInfos[i])
                     : grid
-                    ? ui.IllustratedButton(i % 3 * 316,
+                    ? ui.IllustratedButton(i % 3 * 270,
                         i / 3 * 186,
-                        300,
+                        262,
                         174,
                         choiceLabels[i],
                         choiceIcons[i],
                         content: StudioButtonLayout.Content.Tile)
-                    : ui.Button(i % 2 * 466, i / 2 * 80, 450, 68, choiceLabels[i], normalSpriteKey: "blue");
+                    : ui.Button(i % 2 * 406, i / 2 * 84, 396, 72, choiceLabels[i], normalSpriteKey: "blue");
                 if (grid && !stats)
                     ui.Enlarge(18);
                 if (picked)
@@ -109,25 +112,26 @@ namespace CatTanks
             ui.EndScroll();
         }
 
-        // Thẻ chọn 300×174 có chỉ số: hình bên trái, tên và tối đa ba dòng chỉ số bên phải, ghi chú ở đáy.
+        // Thẻ chọn 396×174 có chỉ số: hình bên trái, tên và tối đa ba dòng chỉ số bên phải, ghi chú ở đáy.
         bool StatCard(float x, float y, string name, string icon, PickInfo info)
         {
-            bool picked = ui.Button(x, y, 300, 174, "", normalSpriteKey: "cats-tile");
+            const float w = 396;
+            bool picked = ui.Button(x, y, w, 174, "", normalSpriteKey: "cats-tile");
             if (!ui.dispatchOnly && info.current)
                 ui.SetButtonSprite(ui.lastButton, "selected");
-            ui.Art(x + 12, y + 14, 112, 112, icon);
-            ui.Text(x + 132, y + 8, 160, name, ui.hudText, 46, size: 18);
+            ui.Art(x + 12, y + 14, 120, 120, icon);
+            ui.Text(x + 142, y + 8, w - 152, name, ui.hudText, 46, size: 19);
             for (int k = 0; k < info.rows.Count && k < 3; k++)
             {
                 var row = info.rows[k];
                 float ry = y + 58 + k * 27;
-                ui.Art(x + 128, ry, 22, 22, row.icon);
-                ui.Text(x + 154, ry - 2, 142, row.value + DeltaTag(row), ui.hudText, 26, richText: true, align: TextAnchor.MiddleLeft);
+                ui.Art(x + 140, ry, 22, 22, row.icon);
+                ui.Text(x + 168, ry - 2, w - 176, row.value + DeltaTag(row), ui.hudText, 26, richText: true, align: TextAnchor.MiddleLeft);
             }
 
             string foot = info.current ? (string.IsNullOrEmpty(info.foot) ? "ĐANG DÙNG" : "ĐANG DÙNG · " + info.foot) : info.foot;
             if (!string.IsNullOrEmpty(foot))
-                ui.Text(x + 12, y + 142, 276, "<color=" + (info.current
+                ui.Text(x + 12, y + 142, w - 24, "<color=" + (info.current
                     ? "#ffe461"
                     : "#b9c2e6") + ">" + foot + "</color>", ui.hudMeta, 24, richText: true, align: TextAnchor.MiddleCenter);
             return picked;

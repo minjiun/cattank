@@ -10,8 +10,8 @@ namespace CatTanks.Editor
 {
     public sealed class UiLayoutWorkshop : EditorWindow
     {
-        const int Width = 1600;
-        const int Height = 900;
+        const int Width = 900;
+        const int Height = 1600;
         const int MinimumSize = 8;
         const int Schema = 1;
         [Serializable]
@@ -445,12 +445,12 @@ namespace CatTanks.Editor
                 camera.aspect = (float)Width / Height;
                 camera.orthographic = true;
                 camera.orthographicSize = Height / 2f;
-                camera.transform.SetPositionAndRotation(new Vector3(800, 450, -1000), Quaternion.identity);
+                camera.transform.SetPositionAndRotation(new Vector3(450, 800, -1000), Quaternion.identity);
                 canvas.renderMode = RenderMode.WorldSpace;
                 canvas.worldCamera = camera;
                 root.pivot = Vector2.one / 2;
                 root.sizeDelta = new Vector2(Width, Height);
-                root.position = new Vector3(800, 450, -999);
+                root.position = new Vector3(450, 800, -999);
                 root.localScale = Vector3.one;
                 ui.viewport.localScale = Vector3.one;
                 ui.viewport.anchoredPosition = Vector2.zero;

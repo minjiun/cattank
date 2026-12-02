@@ -266,7 +266,7 @@ namespace CatTanks.Editor
                         if (binding.id == "image::-500:-500")
                         {
                             key = "bg_hub";
-                            Place(rect, 0, 0, 1600, 900);
+                            Place(rect, 0, 0, 900, 1600);
                         }
 
                         binding.spriteKey = key;

@@ -112,12 +112,12 @@ namespace CatTanks.Editor
         {
             PlayerSettings.companyName = "MegaTank";
             PlayerSettings.productName = "Meow Bastion - CatTanks";
-            PlayerSettings.defaultScreenWidth = 1600;
-            PlayerSettings.defaultScreenHeight = 900;
+            PlayerSettings.defaultScreenWidth = 900;
+            PlayerSettings.defaultScreenHeight = 1600;
             PlayerSettings.runInBackground = false;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.colorSpace = ColorSpace.Gamma;
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
             QualitySettings.vSyncCount = 0;
             QualitySettings.antiAliasing = 2;

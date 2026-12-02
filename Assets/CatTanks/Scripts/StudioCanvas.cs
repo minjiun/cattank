@@ -187,7 +187,7 @@ namespace CatTanks
             go.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             go.GetComponent<Canvas>().sortingOrder = 100;
             go.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            studioRoot.viewport = MakeRect("Safe Area • 1600 × 900", go.transform);
+            studioRoot.viewport = MakeRect("Safe Area • 900 × 1600", go.transform);
             studioRoot.screens = MakeRect("Screens", studioRoot.viewport);
             studioRoot.popups = MakeRect("Popups", studioRoot.viewport);
             studioRoot.notifications = MakeRect("Notifications", studioRoot.viewport);
@@ -199,7 +199,7 @@ namespace CatTanks
             }
 
             )
-                Place(layer, 0, 0, 1600, 900);
+                Place(layer, 0, 0, 900, 1600);
         }
 
         static RectTransform MakeRect(string name, Transform parent)
@@ -265,11 +265,15 @@ namespace CatTanks
                 if (resized)
                 {
                     var safe = Screen.safeArea;
-                    float scale = Mathf.Min(safe.width / 1600f, safe.height / 900f);
+                    float scale = Mathf.Min(safe.width / 900f, safe.height / 1600f);
                     uiRoot.anchorMin = uiRoot.anchorMax = uiRoot.pivot = new Vector2(.5f, .5f);
-                    uiRoot.sizeDelta = new Vector2(1600, 900);
+                    uiRoot.sizeDelta = new Vector2(900, 1600);
                     uiRoot.localScale = Vector3.one * scale;
                     uiRoot.anchoredPosition = safe.center - new Vector2(Screen.width, Screen.height) / 2;
+                    // Prefab gốc còn lưu ba lớp theo khung ngang 1600×900; ép về khung dọc.
+                    foreach (var layer in new[] { studioRoot.screens, studioRoot.popups, studioRoot.notifications })
+                        if (layer)
+                            Place(layer, 0, 0, 900, 1600);
                 }
 
                 usedWidgets.Clear();
@@ -340,7 +344,7 @@ namespace CatTanks
                 var parent = layer == "screen" ? studioRoot.screens : layer == "popup" ? studioRoot.popups : studioRoot.notifications;
                 var rt = new GameObject((layer == "popup" ? "Popup_" : "Screen_") + key, typeof(RectTransform)).GetComponent<RectTransform>();
                 rt.SetParent(parent, false);
-                Place(rt, 0, 0, 1600, 900);
+                Place(rt, 0, 0, 900, 1600);
                 view = rt.gameObject.AddComponent<StudioUIView>();
                 view.key = key;
                 view.layer = layer;
@@ -354,6 +358,20 @@ namespace CatTanks
             usedViews.Add(key);
             if (layer == "screen")
                 HubScreens.FrameView(uiParent, key);
+            else
+                PinPortrait(uiParent);
+        }
+
+        // View popup/thông báo lưu trong prefab theo khung ngang: ghim góc trên trái và đặt lại khung dọc 900×1600.
+        static void PinPortrait(RectTransform rt)
+        {
+            var corner = new Vector2(0, 1);
+            var size = new Vector2(900, 1600);
+            if (rt.anchorMin == corner && rt.anchorMax == corner && rt.pivot == corner && rt.sizeDelta == size)
+                return;
+            rt.anchorMin = rt.anchorMax = rt.pivot = corner;
+            rt.sizeDelta = size;
+            rt.anchoredPosition = Vector2.zero;
         }
 
         WidgetIdentity Identity(string kind, float x, float y)
@@ -1087,8 +1105,8 @@ namespace CatTanks
                 uiParent = (RectTransform)studioRoot.Find(renderViewKey).transform;
         }
 
-        void Scrim() => SpriteBox(-500, -500, 2600, 1900, "", new Color(.025f, .035f, .075f, .82f), false, "scrim");
-        internal void Backdrop(Color color) => SpriteBox(-500, -500, 2600, 1900, "", color, false, "scrim");
+        void Scrim() => SpriteBox(-500, -500, 1900, 2600, "", new Color(.025f, .035f, .075f, .82f), false, "scrim");
+        internal void Backdrop(Color color) => SpriteBox(-500, -500, 1900, 2600, "", color, false, "scrim");
         internal void NameInput(float x, float y, float w, float h)
         {
             if (dispatchOnly)
@@ -1154,7 +1172,7 @@ namespace CatTanks
         static readonly Color ScrimColor = new Color(.025f, .035f, .075f, .82f);
         internal bool ScrimButton()
         {
-            bool clicked = Button(-500, -500, 2600, 1900, "");
+            bool clicked = Button(-500, -500, 1900, 2600, "");
             if (dispatchOnly)
                 return clicked;
             var item = lastButton;
@@ -1182,17 +1200,17 @@ namespace CatTanks
                 Enlarge(30);
         }
 
-        // Một dòng cài đặt: khung tối, icon, nhãn; phần điều khiển đặt ở bên phải (x≥920).
+        // Một dòng cài đặt: khung tối, icon, nhãn; phần điều khiển đặt ở bên phải (x≥440).
         internal void SettingRow(float y, string name, string icon)
         {
-            Surface(470, y, 660, 74, Color.white, catsFrame: "Ink");
-            Art(488, y + 13, 48, 48, icon);
-            Text(550, y + 18, 330, name, subtitle, 38);
+            Surface(70, y, 760, 74, Color.white, catsFrame: "Ink");
+            Art(88, y + 13, 48, 48, icon);
+            Text(150, y + 18, 280, name, subtitle, 38);
         }
 
         internal bool TogglePill(float y, bool on)
         {
-            bool clicked = Button(930, y + 10, 184, 54, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
+            bool clicked = Button(630, y + 10, 184, 54, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
             Enlarge(22);
             return clicked;
         }

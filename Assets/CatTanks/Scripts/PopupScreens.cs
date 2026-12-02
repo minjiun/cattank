@@ -14,40 +14,40 @@ namespace CatTanks
         internal const string ChestModal = "afk";
         int bookPick;
         internal bool backToPrebattle;
-        // ---- Rương AFK ----
+        // ---- Rương AFK (MÀN DỌC: rương và đồng hồ ở trên, chiến lợi phẩm ở dưới) ----
         internal void ChestPopup()
         {
             float elapsed = Mathf.Clamp(Profile.Now - game.profile.lastIdle, 0, 43200);
             var rewards = game.profile.Idle(Profile.Now);
-            ui.PopupFrame(300, 150, 1000, 610, "Rương AFK", true);
-            ui.Art(340, 214, 300, 250, "item-afkChest");
-            ui.Text(320,
-                470,
+            ui.PopupFrame(30, 300, 840, 1000, "Rương AFK", true);
+            ui.Art(300, 352, 300, 250, "item-afkChest");
+            ui.Text(280,
+                604,
                 340, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
                 ui.title,
                 60,
                 align: TextAnchor.UpperCenter,
                 size: 44);
-            ui.Text(320, 530, 340, "TÍCH LŨY TỐI ĐA 12 GIỜ", ui.small, 28, align: TextAnchor.UpperCenter);
-            ui.Bar(340, 566, 300, 20, elapsed / 43200, ui.gold);
-            ui.Text(320, 600, 340, "Vượt thêm ải để tăng thu nhập.", ui.small, 30, align: TextAnchor.UpperCenter);
-            ui.Surface(680, 206, 580, 410, Color.white, catsFrame: "Roster");
-            ui.Text(700, 218, 540, "CHIẾN LỢI PHẨM ĐANG CHỜ", ui.subtitle, 36);
+            ui.Text(280, 664, 340, "TÍCH LŨY TỐI ĐA 12 GIỜ", ui.small, 28, align: TextAnchor.UpperCenter);
+            ui.Bar(200, 700, 500, 20, elapsed / 43200, ui.gold);
+            ui.Text(130, 730, 640, "Vượt thêm ải để tăng thu nhập.", ui.small, 30, align: TextAnchor.UpperCenter);
+            ui.Surface(56, 776, 788, 390, Color.white, catsFrame: "Roster");
+            ui.Text(76, 788, 748, "CHIẾN LỢI PHẨM ĐANG CHỜ", ui.subtitle, 36);
             var gains = rewards.Where(r => r.Value > 0).Take(6).ToList();
             if (gains.Count == 0)
-                ui.Text(700, 380, 540, "Chưa có gì để nhận · quay lại sau ít phút nhé!", ui.label, 40, align: TextAnchor.UpperCenter);
+                ui.Text(76, 940, 748, "Chưa có gì để nhận · quay lại sau ít phút nhé!", ui.label, 40, align: TextAnchor.UpperCenter);
             for (int i = 0; i < gains.Count; i++)
             {
-                float x = 700 + i % 2 * 276, y = 266 + i / 2 * 112;
+                float x = 76 + i % 2 * 378, y = 836 + i / 2 * 106;
                 string icon = StudioCanvas.RewardIcon(gains[i].Key);
-                ui.Surface(x, y, 262, 100, Color.white, catsFrame: "Tile");
+                ui.Surface(x, y, 366, 96, Color.white, catsFrame: "Tile");
                 if (icon != null)
-                    ui.Art(x + 12, y + 18, 64, 64, icon);
-                ui.Text(x + 86, y + 18, 166, "+" + CatTanksGame.N(gains[i].Value), ui.subtitle, 36);
-                ui.Text(x + 86, y + 54, 166, CatTanksGame.Currency(gains[i].Key), ui.small, 28);
+                    ui.Art(x + 12, y + 16, 64, 64, icon);
+                ui.Text(x + 86, y + 14, 270, "+" + CatTanksGame.N(gains[i].Value), ui.subtitle, 36);
+                ui.Text(x + 86, y + 52, 270, CatTanksGame.Currency(gains[i].Key), ui.small, 28);
             }
 
-            if (ui.IllustratedButton(680, 636, 580, 90, elapsed < 60
+            if (ui.IllustratedButton(56, 1182, 788, 96, elapsed < 60
                 ? "ĐANG TÍCH LŨY • ĐỢI 1 PHÚT"
                 : "NHẬN TOÀN BỘ", "item-afkChest", elapsed >= 60, true))
             {
@@ -55,7 +55,7 @@ namespace CatTanks
                 game.modal = ModalId.None;
             }
 
-            ui.Enlarge(26);
+            ui.Enlarge(28);
         }
 
         // ---- Bách khoa ----
@@ -76,15 +76,16 @@ namespace CatTanks
             return game.db.weapons.Where(w => w.id.StartsWith(prefix)).Select(d => new BookEntry { asset = d.asset, name = d.name, info = $"ATK {CatTanksGame.N(d.damage)} · {d.rate:0.##}s/phát\n\n{d.description}" }).ToList();
         }
 
+        // MÀN DỌC: tab ngang, lưới thẻ 5 cột ở trên, chi tiết ở dưới.
         internal void Book()
         {
-            ui.PopupFrame(98, 90, 1404, 740, "Bách khoa trăng xanh", true);
+            ui.PopupFrame(14, 150, 872, 1380, "Bách khoa trăng xanh", true);
             string[] names =
             {
-                "THÁP PHÁO",
-                "VŨ KHÍ MÈO",
-                "CHIM CHIẾN",
-                "QUÁI VẬT",
+                "PHÁO",
+                "VŨ KHÍ",
+                "CHIM",
+                "QUÁI",
                 "MÈO"
             };
             string[] icons =
@@ -96,7 +97,7 @@ namespace CatTanks
                 "cat-0"
             };
             for (int i = 0; i < 5; i++)
-                if (ui.TabButton(134 + i * 268, 165, 258, 54, names[i], game.bookTab == i, icons[i]))
+                if (ui.TabButton(30 + i * 169, 216, 164, 62, names[i], game.bookTab == i, icons[i]))
                 {
                     game.bookTab = i;
                     bookPick = 0;
@@ -104,13 +105,13 @@ namespace CatTanks
                 }
 
             var entries = BookEntries();
-            ui.Surface(124, 232, 900, 575, Color.white, catsFrame: "Roster");
-            game.scroll = ui.BeginScroll(new Rect(140, 248, 868, 543), game.scroll, new Rect(0, 0, 850, Mathf.Ceil(entries.Count / 5f) * 190));
+            ui.Surface(30, 290, 840, 640, Color.white, catsFrame: "Roster");
+            game.scroll = ui.BeginScroll(new Rect(44, 304, 812, 612), game.scroll, new Rect(0, 0, 804, Mathf.Ceil(entries.Count / 5f) * 190));
             for (int i = 0; i < entries.Count; i++)
             {
-                if (ui.IllustratedButton(i % 5 * 172,
+                if (ui.IllustratedButton(i % 5 * 162,
                     i / 5 * 190,
-                    164,
+                    154,
                     180,
                     entries[i].name,
                     entries[i].asset,
@@ -121,14 +122,14 @@ namespace CatTanks
             }
 
             ui.EndScroll();
-            ui.Surface(1040, 232, 436, 575, Color.white, catsFrame: "Detail");
+            ui.Surface(30, 940, 840, 574, Color.white, catsFrame: "Detail");
             if (entries.Count == 0)
                 return;
             bookPick = Mathf.Clamp(bookPick, 0, entries.Count - 1);
             var pick = entries[bookPick];
-            ui.Text(1062, 246, 392, pick.name, ui.title, 56, size: 34);
-            ui.Art(1070, 310, 376, 220, pick.asset);
-            ui.Text(1064, 546, 388, pick.info, ui.small, 250);
+            ui.Text(52, 954, 796, pick.name, ui.title, 56, size: 34);
+            ui.Art(52, 1020, 340, 240, pick.asset);
+            ui.Text(410, 1020, 440, pick.info, ui.small, 470);
         }
 
         // ---- Quay về sau trận: trận đấu trường về lại Đấu trường, còn lại về màn chính ----
@@ -156,17 +157,17 @@ namespace CatTanks
 
         internal void Settings()
         {
-            ui.PopupFrame(430, 120, 740, 620, "Cài đặt", true);
-            ui.SettingRow(170, "Tên chỉ huy", ui.MascotArt("mascot_commander"));
-            ui.NameInput(740, 182, 374, 50);
-            ui.SettingRow(256, "Âm thanh", "UI/music");
-            if (ui.TogglePill(256, !game.muted))
+            ui.PopupFrame(40, 330, 820, 660, "Cài đặt", true);
+            ui.SettingRow(380, "Tên chỉ huy", ui.MascotArt("mascot_commander"));
+            ui.NameInput(440, 392, 374, 50);
+            ui.SettingRow(466, "Âm thanh", "UI/music");
+            if (ui.TogglePill(466, !game.muted))
                 ToggleSound();
-            ui.SettingRow(342, "Toàn màn hình", "Setting");
-            if (ui.TogglePill(342, Screen.fullScreen))
+            ui.SettingRow(552, "Toàn màn hình", "Setting");
+            if (ui.TogglePill(552, Screen.fullScreen))
                 Screen.fullScreen = !Screen.fullScreen;
-            ui.SettingRow(428, "Giảm chuyển động", "Interface/Cats/Speed");
-            if (ui.TogglePill(428, ui.reduceMotion))
+            ui.SettingRow(638, "Giảm chuyển động", "Interface/Cats/Speed");
+            if (ui.TogglePill(638, ui.reduceMotion))
             {
                 ui.reduceMotion = !ui.reduceMotion;
                 PlayerPrefs.SetInt("CatTanks.ReducedMotion", ui.reduceMotion ? 1 : 0);
@@ -174,13 +175,13 @@ namespace CatTanks
             }
 
             if (!game.inBattle
-                && ui.IllustratedButton(470, 526, 320, 64, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue")
+                && ui.IllustratedButton(70, 736, 372, 70, "Thử thách trăng · 6 đợt", "Badge_Crown", normalSpriteKey: "blue")
                 && unlocks.FeatureGate(FeatureId.Classic))
                 game.StartBattle(true);
             // Trong trận, Bách khoa mở từ đây (nút trên HUD đã bỏ); phím B vẫn dùng được.
-            if (game.inBattle && ui.IllustratedButton(470, 526, 320, 64, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))
+            if (game.inBattle && ui.IllustratedButton(70, 736, 372, 70, "Bách khoa", "Book_1_Purple", normalSpriteKey: "blue"))
                 game.modal = ModalId.Book;
-            if (ui.Button(810, 526, 320, 64, "Xuất hồ sơ JSON"))
+            if (ui.Button(458, 736, 372, 70, "Xuất hồ sơ JSON"))
             {
                 game.profile.Save();
                 string path = Path.Combine(Application.persistentDataPath, "cattanks-export-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
@@ -188,14 +189,14 @@ namespace CatTanks
                 game.Notify("Đã xuất: " + path);
             }
 
-            ui.Text(470, 598, 660, "Tiến trình tự lưu trên máy  ·  Esc hoặc chạm ra ngoài để đóng", ui.small, 28, align: TextAnchor.UpperCenter);
-            if (ui.Button(470, 638, 660, 80, "LƯU & ĐÓNG", true, true))
+            ui.Text(70, 820, 760, "Tiến trình tự lưu trên máy  ·  chạm ra ngoài để đóng", ui.small, 28, align: TextAnchor.UpperCenter);
+            if (ui.Button(70, 862, 760, 100, "LƯU & ĐÓNG", true, true))
             {
                 game.profile.Save();
                 game.modal = ModalId.None;
             }
 
-            ui.Enlarge(26);
+            ui.Enlarge(28);
         }
 
         internal void ToggleBook()

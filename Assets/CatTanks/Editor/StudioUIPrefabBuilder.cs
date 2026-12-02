@@ -238,9 +238,9 @@ namespace CatTanks.Editor
             canvas.sortingOrder = 100;
             root.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             var config = root.GetComponent<StudioUIRoot>();
-            config.viewport = Rect("Safe Area • 1600 × 900", root.transform);
+            config.viewport = Rect("Safe Area • 900 × 1600", root.transform);
             config.viewport.anchorMin = config.viewport.anchorMax = config.viewport.pivot = new Vector2(.5f, .5f);
-            config.viewport.sizeDelta = new Vector2(1600, 900);
+            config.viewport.sizeDelta = new Vector2(900, 1600);
             config.screens = Rect("Screens", config.viewport);
             config.popups = Rect("Popups", config.viewport);
             config.notifications = Rect("Notifications", config.viewport);
@@ -266,7 +266,7 @@ namespace CatTanks.Editor
             var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
-            rt.sizeDelta = new Vector2(1600, 900);
+            rt.sizeDelta = new Vector2(900, 1600);
             return rt;
         }
 

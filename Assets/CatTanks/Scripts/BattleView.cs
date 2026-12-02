@@ -799,11 +799,15 @@ namespace CatTanks
                 lineFxPool[i].SetActive(false);
         }
 
+        public static bool PortraitHub = true;
         public void Resize()
         {
             camera.orthographic = true;
-            camera.orthographicSize = Mathf.Max(450, 800 / camera.aspect);
-            camera.transform.position = new Vector3(800 + weaponShake.x, 450 + weaponShake.y, -1000);
+            // Màn dọc 900×1600. Trận: 1 đơn vị = 1 điểm, chiến trường nằm ở dải y 170..1070, thấy x 40..940.
+            // Màn chính: phóng 1,5 lần quanh pháo đài, cảnh phủ từ dưới thanh trên (92) tới thanh điều hướng (1442).
+            float zoom = PortraitHub ? 1.55f : 1f, centerX = PortraitHub ? 550 : 490, groundPx = PortraitHub ? 1486 : 1070;
+            camera.orthographicSize = 800 / zoom;
+            camera.transform.position = new Vector3(centerX + weaponShake.x, (800 - (1600 - groundPx)) / zoom + weaponShake.y, -1000);
             camera.transform.rotation = Quaternion.identity;
         }
 

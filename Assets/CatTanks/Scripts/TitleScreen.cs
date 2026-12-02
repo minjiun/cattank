@@ -38,24 +38,25 @@ namespace CatTanks
 
             if (!ui.dispatchOnly && ui.lastButton != null && ui.lastButton.image)
                 ui.lastButton.image.color = new Color(.05f, .04f, .14f, .35f);
-            ui.Art(380, 110, 840, 210, "Interface/Cats/Brand");
-            ui.Text(300, 330, 1000, "Giữ pháo đài dưới ánh trăng xanh", ui.subtitle, 40, align: TextAnchor.UpperCenter, size: 30);
-            ui.Art(650, 390, 300, 240, ui.MascotArt("mascot_ready"));
+            // MÀN DỌC 900×1600: logo, linh vật, thanh tải, mẹo xếp theo một cột.
+            ui.Art(30, 250, 840, 210, "Interface/Cats/Brand");
+            ui.Text(20, 474, 860, "Giữ pháo đài dưới ánh trăng xanh", ui.subtitle, 40, align: TextAnchor.UpperCenter, size: 30);
+            ui.Art(250, 536, 400, 320, ui.MascotArt("mascot_ready"));
             if (progress < 1)
             {
-                ui.Bar(400, 690, 800, 24, progress, ui.gold);
-                ui.Text(400, 722, 800, $"Đang chuẩn bị pháo đài… {Mathf.RoundToInt(progress * 100)}%", ui.small, 30, align: TextAnchor.UpperCenter);
+                ui.Bar(100, 900, 700, 24, progress, ui.gold);
+                ui.Text(100, 934, 700, $"Đang chuẩn bị pháo đài… {Mathf.RoundToInt(progress * 100)}%", ui.small, 30, align: TextAnchor.UpperCenter);
             }
             else
             {
-                ui.Surface(520, 664, 560, 84, Color.white, catsFrame: "Gold");
-                ui.Text(520, 664, 560, "CHẠM ĐỂ BẮT ĐẦU", ui.title, 84, align: TextAnchor.MiddleCenter, size: 40);
+                ui.Surface(150, 872, 600, 96, Color.white, catsFrame: "Gold");
+                ui.Text(150, 872, 600, "CHẠM ĐỂ BẮT ĐẦU", ui.title, 96, align: TextAnchor.MiddleCenter, size: 40);
             }
 
             int tip = Mathf.FloorToInt((Time.unscaledTime - titleStart) / 4f) % TitleTips.Length;
-            ui.Surface(330, 780, 940, 64, Color.white, catsFrame: "Ink");
-            ui.Text(350, 792, 900, "MẸO: " + TitleTips[tip], ui.small, 40, align: TextAnchor.UpperCenter);
-            ui.Text(1380, 858, 200, "v" + Application.version, ui.small, 30, align: TextAnchor.UpperRight);
+            ui.Surface(20, 1340, 860, 96, Color.white, catsFrame: "Ink");
+            ui.Text(40, 1352, 820, "MẸO: " + TitleTips[tip], ui.small, 72, align: TextAnchor.UpperCenter);
+            ui.Text(680, 1556, 200, "v" + Application.version, ui.small, 30, align: TextAnchor.UpperRight);
         }
     }
 }

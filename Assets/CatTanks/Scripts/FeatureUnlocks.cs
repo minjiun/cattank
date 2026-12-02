@@ -253,13 +253,13 @@ namespace CatTanks
             }
 
             var f = waiting[0];
-            ui.PopupFrame(470, 170, 660, 520, "Tính năng mới", false);
-            ui.Text(500, 232, 600, "Vượt ải " + FeatureStage(f.id) + "  ·  Bạn vừa mở khóa", ui.small, 30, align: TextAnchor.UpperCenter);
-            ui.Surface(690, 276, 220, 190, Color.white, catsFrame: "Tile");
-            ui.Art(725, 296, 150, 150, f.icon);
-            ui.Text(500, 474, 600, f.label, ui.title, 64, align: TextAnchor.MiddleCenter, size: 40);
-            ui.Text(520, 540, 560, f.blurb, ui.label, 56, align: TextAnchor.UpperCenter, size: 22);
-            if (ui.Button(506, 604, 270, 70, waiting.Count > 1 ? "XEM TIẾP" : "ĐỂ SAU", normalSpriteKey: "blue"))
+            ui.PopupFrame(60, 480, 780, 580, "Tính năng mới", false);
+            ui.Text(90, 542, 720, "Vượt ải " + FeatureStage(f.id) + "  ·  Bạn vừa mở khóa", ui.small, 30, align: TextAnchor.UpperCenter);
+            ui.Surface(340, 590, 220, 190, Color.white, catsFrame: "Tile");
+            ui.Art(375, 610, 150, 150, f.icon);
+            ui.Text(90, 790, 720, f.label, ui.title, 64, align: TextAnchor.MiddleCenter, size: 40);
+            ui.Text(100, 858, 700, f.blurb, ui.label, 70, align: TextAnchor.UpperCenter, size: 22);
+            if (ui.Button(92, 950, 330, 84, waiting.Count > 1 ? "XEM TIẾP" : "ĐỂ SAU", normalSpriteKey: "blue"))
             {
                 SeenFeatures.Add(f.id);
                 game.profile.Save();
@@ -267,7 +267,7 @@ namespace CatTanks
             }
 
             ui.Enlarge(24);
-            if (ui.Button(800, 598, 294, 80, "ĐI NGAY", true, true))
+            if (ui.Button(440, 944, 368, 96, "ĐI NGAY", true, true))
             {
                 // Các tính năng còn chờ vẫn có chấm đỏ ở lối vào, nên không bật thêm popup đè lên màn vừa tới.
                 foreach (var other in waiting)
@@ -281,9 +281,9 @@ namespace CatTanks
 
             ui.Enlarge(28);
             if (waiting.Count > 1)
-                ui.Text(470,
-                    700,
-                    660,
+                ui.Text(60,
+                    1074,
+                    780,
                     "Còn " + (waiting.Count - 1) + " tính năng mới nữa  ·  tiếp theo: " + waiting[1].label,
                     ui.small,
                     30,

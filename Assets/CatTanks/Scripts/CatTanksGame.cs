@@ -149,6 +149,7 @@ namespace CatTanks
         internal void RebuildHubScene()
         {
             view?.Dispose();
+            BattleView.PortraitHub = !inBattle;
             view = new BattleView(Camera.main, db.stages[Mathf.Clamp(profile.selected, 1, db.stages.Count) - 1].Art);
             Preview();
         }
@@ -174,6 +175,7 @@ namespace CatTanks
                 : profile.selected, classic, arena, selectedOpponent);
             battle.onFire = PlayShot;
             view.Dispose();
+            BattleView.PortraitHub = false;
             view = new BattleView(Camera.main, classic ? 1 : battle.stage.Art, useNativeWeaponVfx, useWebWeaponVfx);
             profile.Save();
             view.Render(battle);
@@ -187,6 +189,7 @@ namespace CatTanks
 
         void TickGame()
         {
+            BattleView.PortraitHub = !inBattle;
             if (UnityEngine.EventSystems.EventSystem.current
                 && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject
                 && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() is UnityEngine.UI.InputField input
@@ -229,6 +232,15 @@ namespace CatTanks
                     || Input.GetKey(KeyCode.LeftArrow)
                     ? 1
                     : 0);
+                // MÀN DỌC: giữ nút ‹ / › ở hai góc dưới của HUD (BattleScreens.Hud) để lùi / tiến pháo đài.
+                if (battle.move == 0 && Input.GetMouseButton(0))
+                {
+                    Vector2 held = Input.mousePosition;
+                    Vector2 at = ToUI(new Vector2(held.x, Screen.height - held.y));
+                    if (at.y >= 1418 && at.y <= 1586)
+                        battle.move = at.x >= 16 && at.x <= 166 ? -1 : at.x >= 734 && at.x <= 884 ? 1 : 0;
+                }
+
                 for (int i = 0; i < battle.skills.Count && i < 6; i++)
                     if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
                         battle.UseSkill(battle.skills[i].id);
@@ -238,8 +250,8 @@ namespace CatTanks
                 {
                     Vector2 mouse = Input.mousePosition;
                     Vector2 uiPoint = ToUI(new Vector2(mouse.x, Screen.height - mouse.y));
-                    if (uiPoint.y > 90
-                        && uiPoint.y < 735
+                    if (uiPoint.y > 170
+                        && uiPoint.y < 1070
                         && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
                     {
                         Vector2 world = Camera.main.ScreenToWorldPoint(mouse);
@@ -335,9 +347,9 @@ namespace CatTanks
         public static Vector2 ToUI(Vector2 screen)
         {
             Rect safe = Screen.safeArea;
-            float scale = Mathf.Min(safe.width / 1600f, safe.height / 900f);
-            return (screen - new Vector2(safe.x + (safe.width - 1600 * scale) / 2,
-                Screen.height - safe.yMax + (safe.height - 900 * scale) / 2)) / scale;
+            float scale = Mathf.Min(safe.width / 900f, safe.height / 1600f);
+            return (screen - new Vector2(safe.x + (safe.width - 900 * scale) / 2,
+                Screen.height - safe.yMax + (safe.height - 1600 * scale) / 2)) / scale;
         }
 
         internal static string N(float n) => n.ToString("N0");
@@ -455,9 +467,9 @@ namespace CatTanks
             if (Time.unscaledTime < toastUntil)
             {
                 ui.SelectView("toast", "notification");
-                ui.Surface(438, 806, 870, 64, StudioCanvas.C("#183e53"));
-                ui.Icon(454, 820, 32, "Check");
-                ui.Text(500, 822, 780, toast, ui.label, 40);
+                float ty = inBattle ? 250 : 100; ui.Surface(110, ty, 680, 64, StudioCanvas.C("#183e53"));
+                ui.Icon(126, ty + 14, 32, "Check");
+                ui.Text(172, ty + 16, 600, toast, ui.label, 40);
             }
         }
     }

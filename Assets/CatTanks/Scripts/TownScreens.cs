@@ -42,11 +42,11 @@ namespace CatTanks
             new Rect(596, 105, 478, 675),
             new Rect(1081, 105, 482, 675)
         };
-        // ---- Thị trấn: ba công trình lớn ----
+        // ---- Thành mèo (MÀN DỌC) ----
+        // Ba công trình cắt từ ảnh nền ngang hiện có: hai ô trên, một ô dưới giữa. Bản chính thức cần vẽ ảnh thị trấn dọc.
+        const float TownCardScale = 430f / 481f;
         internal void TownHubUI()
         {
-            const float artTop = 96 * TownArtworkY;
-            ui.Art(0, artTop, 1600, 900 - artTop, "Interface/Cats/TownHubArtwork");
             string[] tabs =
             {
                 "summon",
@@ -69,37 +69,41 @@ namespace CatTanks
                     ? $"{game.profile.rating} điểm · {game.profile.Get(ResourceId.ArenaToken)} huy hiệu"
                     : unlocks.FeatureLockText(FeatureId.Arena)
             };
+            float[] cardX = { 14, 456, 235 }, cardY = { 124, 124, 720 };
+            const float s = TownCardScale, cw = 430, ch = 580;
             for (int i = 0; i < TownCardBounds.Length; i++)
             {
                 var card = TownCardBounds[i];
-                if (TownArtworkButton(card, names[i]))
+                // Khung cắt: chỉ hiện đúng phần ảnh của công trình này.
+                game.scroll = ui.BeginScroll(new Rect(cardX[i], cardY[i], cw, ch), game.scroll, new Rect(0, 0, cw, ch));
+                ui.Art(-card.x * s, -card.y * s, 1672 * s, 941 * s, "Interface/Cats/TownHubArtwork");
+                if (TownArtworkButton(new Rect(0, 0, cw / TownArtworkX, ch / TownArtworkY), names[i]))
                 {
                     game.tab = tabs[i];
                     game.scroll = Vector2.zero;
                 }
 
-                ui.Text((card.x + 35) * TownArtworkX,
-                    132 * TownArtworkY,
-                    (card.width - 70) * TownArtworkX,
+                ui.Text(35 * s,
+                    27 * s,
+                    (card.width - 70) * s,
                     status[i],
                     ui.subtitle,
-                    55 * TownArtworkY,
+                    55 * s,
                     richText: true,
                     align: TextAnchor.MiddleCenter,
-                    size: 25);
-                ui.Text((card.center.x - 129) * TownArtworkX,
-                    688 * TownArtworkY,
-                    258 * TownArtworkX,
+                    size: 23);
+                ui.Text((card.width / 2 - 129) * s,
+                    583 * s,
+                    258 * s,
                     names[i],
                     ui.subtitle,
-                    61 * TownArtworkY,
+                    61 * s,
                     align: TextAnchor.MiddleCenter,
-                    size: 32);
-                unlocks.TownCardBadge(card, tabs[i], i == 0 ? unlocks.DotSummon : i == 2 && unlocks.DotArena);
+                    size: 30);
+                ui.EndScroll();
             }
 
-            // Ảnh nền có vẽ sẵn một thanh điều hướng kiểu cũ ở đáy (từ y≈764): phủ kín bằng thanh thật để icon giống mọi màn khác.
-            hubUi.BottomNav(762);
+            hubUi.BottomNav();
         }
 
         bool TownArtworkButton(Rect bounds, string name)
@@ -125,42 +129,42 @@ namespace CatTanks
             return clicked;
         }
 
-        // ---- Gọi đồng đội: linh vật lớn ở giữa, bảo hiểm Elite, hai nút gọi ở đáy ----
+        // ---- Gọi đồng đội (MÀN DỌC): ba linh vật ở giữa, bảo hiểm Elite, hai nút gọi xếp chồng ở đáy ----
         internal void TavernUI()
         {
             bool unlocked = unlocks.FeatureOpen(FeatureId.Summon);
-            ui.Text(130, 108, 1100, "Một tín hiệu. Một đồng đội mới.", ui.title, 55);
-            ui.Text(130, 166, 1340, unlocked
+            ui.Text(26, 104, 848, "Một tín hiệu. Một đồng đội mới.", ui.title, 55, size: 34);
+            ui.Text(26, 160, 848, unlocked
                 ? "Bảo đảm mèo Elite sau 10 lượt. Bản sao giúp đồng đội thăng bậc."
-                : unlocks.FeatureLockText(FeatureId.Summon).ToUpper() + " • Nâng cấp ba mèo đầu tiên trong Doanh trại để tiến xa hơn.", ui.label, 36);
-            ui.Surface(230, 214, 1140, 430, Color.white, catsFrame: "Roster");
-            ui.Art(290, 300, 300, 300, "cat-2");
-            ui.Art(600, 236, 400, 390, "cat-0");
-            ui.Art(1010, 300, 300, 300, "cat-4");
-            ui.Surface(400, 656, 800, 84, Color.white, catsFrame: "Ink");
-            ui.Text(420,
-                664,
-                760, $"{game.profile.Get(ResourceId.SummonScroll)} VÉ ĐANG CÓ   •   Còn {10 - game.profile.pityElite} lượt đến mèo Elite",
+                : unlocks.FeatureLockText(FeatureId.Summon).ToUpper() + " • Nâng cấp ba mèo đầu tiên trong Doanh trại để tiến xa hơn.", ui.label, 70, size: 21);
+            ui.Surface(16, 240, 868, 730, Color.white, catsFrame: "Roster");
+            ui.Art(60, 610, 320, 320, "cat-2");
+            ui.Art(520, 610, 320, 320, "cat-4");
+            ui.Art(230, 270, 440, 430, "cat-0");
+            ui.Surface(16, 986, 868, 110, Color.white, catsFrame: "Ink");
+            ui.Text(32,
+                996,
+                836, $"{game.profile.Get(ResourceId.SummonScroll)} VÉ ĐANG CÓ   •   Còn {10 - game.profile.pityElite} lượt đến mèo Elite",
                 ui.subtitle,
                 36,
                 align: TextAnchor.UpperCenter);
-            ui.Bar(440, 708, 720, 18, game.profile.pityElite / 10f, ui.gold);
-            if (ui.IllustratedButton(230, 762, 540, 90, "GỌI 1 LẦN  •  1 VÉ", StudioCanvas.RewardIcon(ResourceId.SummonScroll), unlocked
+            ui.Bar(60, 1054, 780, 18, game.profile.pityElite / 10f, ui.gold);
+            if (ui.IllustratedButton(16, 1116, 868, 110, "GỌI 1 LẦN  •  1 VÉ", StudioCanvas.RewardIcon(ResourceId.SummonScroll), unlocked
                 && game.profile.Get(ResourceId.SummonScroll) >= 1, normalSpriteKey: "blue"))
             {
                 game.Notify(game.profile.Summon(game.db, 1));
                 game.Changed(game.toast);
             }
 
-            ui.Enlarge(26);
-            if (ui.IllustratedButton(830, 762, 540, 90, "GỌI 10 LẦN  •  10 VÉ", StudioCanvas.RewardIcon(ResourceId.SummonScroll), unlocked
+            ui.Enlarge(28);
+            if (ui.IllustratedButton(16, 1246, 868, 130, "GỌI 10 LẦN  •  10 VÉ", StudioCanvas.RewardIcon(ResourceId.SummonScroll), unlocked
                 && game.profile.Get(ResourceId.SummonScroll) >= 10, true))
             {
                 game.Notify(game.profile.Summon(game.db, 10));
                 game.Changed(game.toast);
             }
 
-            ui.Enlarge(26);
+            ui.Enlarge(30);
         }
 
         // ---- Tiếp tế: danh mục bên trái, lưới hàng bên phải ----
@@ -179,16 +183,16 @@ namespace CatTanks
             ("15 thức ăn", "arenaToken", 6, "monsterChow", 15, 5),
             ("Lõi kỹ năng", "arenaToken", 40, "skillCore", 1, 1)
         };
+        // MÀN DỌC: bộ lọc là hàng tab ngang ở trên, lưới hàng 3 cột ở dưới.
         internal void StoreUI()
         {
             game.profile.RefreshDay();
-            ui.Text(130, 108, 700, "Trạm tiếp tế", ui.title, 55);
-            ui.Text(700,
-                120,
-                780, $"Làm mới mỗi ngày  •  {game.profile.Get(ResourceId.ArenaToken)} huy hiệu  •  {CatTanksGame.N(game.profile.Get(ResourceId.SpiritDust))} bụi",
+            ui.Text(26, 104, 500, "Trạm tiếp tế", ui.title, 55, size: 36);
+            ui.Text(26,
+                160,
+                848, $"Làm mới mỗi ngày  •  {game.profile.Get(ResourceId.ArenaToken)} huy hiệu  •  {CatTanksGame.N(game.profile.Get(ResourceId.SpiritDust))} bụi",
                 ui.small,
-                30,
-                align: TextAnchor.UpperRight);
+                30);
             string[] filters =
             {
                 "",
@@ -209,14 +213,14 @@ namespace CatTanks
                 StudioCanvas.RewardIcon(ResourceId.Gem),
                 "item-arenaToken"
             };
-            ui.Surface(118, 210, 222, 660, Color.white, catsFrame: "Ink");
+            ui.Surface(16, 200, 868, 96, Color.white, catsFrame: "Ink");
             for (int i = 0; i < filters.Length; i++)
-                if (ui.TabButton(134, 226 + i * 88, 190, 74, names[i], shopFilter == filters[i], icons[i]))
+                if (ui.TabButton(28 + i * 212, 211, 204, 74, names[i], shopFilter == filters[i], icons[i]))
                 {
                     shopFilter = filters[i];
                 }
 
-            ui.Surface(356, 210, 1126, 660, Color.white, catsFrame: "Roster");
+            ui.Surface(16, 306, 868, 1180, Color.white, catsFrame: "Roster");
             int shown = 0;
             for (int i = 0; i < ShopStock.Length; i++)
             {
@@ -225,12 +229,12 @@ namespace CatTanks
                     continue;
                 string key = "shop-" + i;
                 int bought = game.profile.bought.TryGetValue(key, out int n) ? n : 0;
-                float x = 372 + shown % 4 * 276, y = 226 + shown / 4 * 212;
+                float x = 30 + shown % 3 * 282, y = 320 + shown / 3 * 290;
                 shown++;
-                ui.Surface(x, y, 264, 200, Color.white, catsFrame: "Tile");
-                ui.Art(x + 14, y + 14, 76, 76, StudioCanvas.RewardIcon(v.item) ?? "item-" + v.item);
-                ui.Text(x + 100, y + 14, 152, v.name, ui.subtitle, 52, size: 24);
-                ui.Text(x + 100, y + 72, 152, $"Còn {v.limit - bought}/{v.limit}", ui.small, 26);
+                ui.Surface(x, y, 270, 278, Color.white, catsFrame: "Tile");
+                ui.Art(x + 80, y + 12, 110, 110, StudioCanvas.RewardIcon(v.item) ?? "item-" + v.item);
+                ui.Text(x + 10, y + 126, 250, v.name, ui.subtitle, 36, align: TextAnchor.UpperCenter, size: 24);
+                ui.Text(x + 10, y + 164, 250, $"Còn {v.limit - bought}/{v.limit}", ui.small, 26, align: TextAnchor.UpperCenter);
                 bool open = unlocks.FeatureOpen(FeatureId.Shop);
                 bool canBuy = open && bought < v.limit && game.profile.Get(v.currency) >= v.price;
                 string caption = !open
@@ -238,7 +242,7 @@ namespace CatTanks
                     : bought >= v.limit
                     ? "HẾT HÔM NAY"
                     : game.Cost((v.currency, v.price));
-                if (ui.Button(x + 14, y + 132, 236, 54, caption, canBuy, true))
+                if (ui.Button(x + 14, y + 202, 242, 62, caption, canBuy, true))
                     if (game.Pay((v.currency, v.price)))
                     {
                         game.profile.Add(v.item, v.amount);
@@ -248,42 +252,42 @@ namespace CatTanks
             }
         }
 
-        // ---- Đấu trường: hồ sơ bên trái, danh sách đối thủ bên phải ----
+        // ---- Đấu trường (MÀN DỌC): hồ sơ ở trên, danh sách đối thủ ở dưới ----
         internal void PvpUI()
         {
             bool unlocked = unlocks.FeatureOpen(FeatureId.Arena);
-            ui.Surface(118, 112, 440, 640, Color.white, catsFrame: "Detail");
-            ui.Art(198, 136, 280, 240, ui.MascotArt("mascot_commander"));
-            ui.Text(138, 384, 400, game.profile.name, ui.title, 56, align: TextAnchor.UpperCenter, size: 36);
-            ui.Text(138, 444, 400, $"{CatTanksGame.N(game.profile.rating)} ĐIỂM", ui.subtitle, 40, align: TextAnchor.UpperCenter, size: 30);
-            ui.Surface(150, 500, 376, 64, Color.white, catsFrame: "Ink");
-            ui.Art(166, 508, 48, 48, "item-arenaToken");
-            ui.Text(224, 516, 290, $"{game.profile.Get(ResourceId.ArenaToken)} huy hiệu", ui.subtitle, 36);
-            ui.Text(150, 582, 376, unlocked
+            ui.Surface(16, 104, 868, 334, Color.white, catsFrame: "Detail");
+            ui.Art(32, 116, 230, 198, ui.MascotArt("mascot_commander"));
+            ui.Text(280, 122, 580, game.profile.name, ui.title, 56, size: 36);
+            ui.Text(280, 180, 580, $"{CatTanksGame.N(game.profile.rating)} ĐIỂM", ui.subtitle, 40, size: 30);
+            ui.Surface(280, 236, 588, 64, Color.white, catsFrame: "Ink");
+            ui.Art(296, 244, 48, 48, "item-arenaToken");
+            ui.Text(354, 252, 500, $"{game.profile.Get(ResourceId.ArenaToken)} huy hiệu", ui.subtitle, 36);
+            ui.Text(32, 322, 836, unlocked
                 ? "Đối thủ mô phỏng dùng đội quái theo tiến độ, có AI kỹ năng. Điểm tính theo rating đối thủ. Tối đa 40 huy hiệu mỗi ngày; xu và bụi cho 5 trận thắng đầu."
-                : "VƯỢT ẢI " + unlocks.FeatureStage(FeatureId.Arena) + " ĐỂ MỞ KHÓA ĐẤU TRƯỜNG", ui.small, 170);
-            ui.Text(586, 112, 700, "Chọn đối thủ", ui.title, 55);
+                : "VƯỢT ẢI " + unlocks.FeatureStage(FeatureId.Arena) + " ĐỂ MỞ KHÓA ĐẤU TRƯỜNG", ui.small, 110);
+            ui.Text(26, 446, 700, "Chọn đối thủ", ui.title, 55, size: 34);
             for (int i = 0; i < Opponent.All.Length; i++)
             {
-                // 6 dòng, dòng cuối kết thúc ở y=752 để không chạm tab Đấu trường đang nhô lên (y=762).
+                // 6 dòng, dòng cuối kết thúc ở y=1444 để không chạm thanh điều hướng (y=1462).
                 var o = Opponent.All[i];
-                float y = 172 + i * 98;
-                ui.Surface(578, y, 904, 90, Color.white, catsFrame: game.selectedOpponent == i ? "Roster" : "Tile");
-                ui.Art(594, y + 7, 76, 76, "beast-" + i);
-                ui.Text(684, y + 9, 330, $"{o.name} · Cấp {o.level}", ui.subtitle, 36);
-                ui.Text(684, y + 49, 330, $"{CatTanksGame.N(o.rating)} điểm", ui.small, 30);
-                ui.Text(1010,
-                    y + 15,
-                    230, $"Thắng +{Battle.RatingDelta(game.profile.rating, o.rating, true)}\nThua {Battle.RatingDelta(game.profile.rating, o.rating, false)}",
+                float y = 504 + i * 158;
+                ui.Surface(16, y, 868, 150, Color.white, catsFrame: game.selectedOpponent == i ? "Roster" : "Tile");
+                ui.Art(30, y + 22, 106, 106, "beast-" + i);
+                ui.Text(150, y + 14, 440, $"{o.name} · Cấp {o.level}", ui.subtitle, 36);
+                ui.Text(150, y + 56, 440, $"{CatTanksGame.N(o.rating)} điểm", ui.small, 30);
+                ui.Text(150,
+                    y + 94,
+                    440, $"Thắng +{Battle.RatingDelta(game.profile.rating, o.rating, true)}  ·  Thua {Battle.RatingDelta(game.profile.rating, o.rating, false)}",
                     ui.small,
-                    60);
-                if (ui.Button(1260, y + 15, 206, 60, "THÁCH ĐẤU", unlocked, true))
+                    34);
+                if (ui.Button(606, y + 38, 262, 74, "THÁCH ĐẤU", unlocked, true))
                 {
                     game.selectedOpponent = i;
                     game.StartBattle(false, true);
                 }
 
-                ui.Enlarge(22);
+                ui.Enlarge(24);
             }
 
             hubUi.BottomNav();
@@ -314,10 +318,9 @@ namespace CatTanks
             var counted = ids.Where(unlocks.QuestCounts).ToList();
             bool complete = counted.All(game.profile.claimed.Contains), bonus = game.profile.claimed.Contains("bonus");
             int done = counted.Count(game.profile.claimed.Contains), total = Mathf.Max(1, counted.Count);
-            ui.Surface(118, 108, 1364, 128, Color.white, catsFrame: "Ink");
-            // Rương ngày khác rương AFK nên dùng hình rương riêng.
-            ui.Art(136, 116, 112, 112, "Chest_Gold");
-            ui.Text(266, 118, 500, "RƯƠNG NGÀY", ui.title, 48, size: 34);
+            ui.Surface(16, 108, 868, 240, Color.white, catsFrame: "Ink");
+            ui.Art(30, 118, 132, 132, "Chest_Gold");
+            ui.Text(178, 118, 500, "RƯƠNG NGÀY", ui.title, 48, size: 34);
             int chestCoins = StageScaled("coins",
                 3,
                 800), chestDust = StageScaled("spiritDust",
@@ -327,38 +330,37 @@ namespace CatTanks
                 40), questXp = StageScaled("catXp",
                 .3f,
                 10);
-            ui.Text(266,
-                164,
-                620, $"{StudioCanvas.CompactNumber(chestCoins)} xu · 20 ngọc · {StudioCanvas.CompactNumber(chestDust)} bụi · 1 vé · 10 thức ăn",
+            ui.Text(178,
+                168,
+                690, $"{StudioCanvas.CompactNumber(chestCoins)} xu · 20 ngọc · {StudioCanvas.CompactNumber(chestDust)} bụi · 1 vé · 10 thức ăn",
                 ui.small,
-                26);
-            ui.Bar(266, 196, 640, 24, done / (float)total, ui.gold);
-            ui.Text(920, 190, 240, $"{done} / {total} NHIỆM VỤ", ui.subtitle, 36);
-            if (ui.Button(1200, 140, 262, 70, bonus ? "ĐÃ NHẬN" : complete ? "MỞ RƯƠNG" : "CHƯA ĐỦ", complete && !bonus, complete && !bonus))
+                30);
+            ui.Bar(178, 210, 470, 26, done / (float)total, ui.gold);
+            ui.Text(660, 204, 210, $"{done} / {total} NHIỆM VỤ", ui.subtitle, 38, size: 22);
+            if (ui.Button(30, 266, 840, 68, bonus ? "ĐÃ NHẬN" : complete ? "MỞ RƯƠNG" : "CHƯA ĐỦ", complete && !bonus, complete && !bonus))
             {
                 game.profile.claimed.Add("bonus");
                 game.profile.Grant(new Dictionary<string, int> { { "coins", chestCoins }, { "spiritDust", chestDust }, { "gem", 20 }, { "summonScroll", 1 }, { "monsterChow", 10 }, { "accountXp", 150 } });
                 game.Changed("Đã nhận rương ngày");
             }
 
-            ui.Enlarge(24);
+            ui.Enlarge(26);
             for (int i = 0; i < 5; i++)
             {
-                // 5 dòng, dòng cuối kết thúc ở y=754 để không dính vào tab Nhiệm vụ đang nhô lên (y=762).
-                float y = 250 + i * 102;
+                // MÀN DỌC: mỗi nhiệm vụ một thẻ cao 2 tầng — tên và tiến độ ở trên, thưởng và nút ở dưới.
+                float y = 362 + i * 206;
                 int need = i == 1 ? 3 : 1, n = game.profile.daily.TryGetValue(ids[i], out int v) ? v : 0;
                 bool claimed = game.profile.claimed.Contains(ids[i]), ready = n >= need && !claimed, lockedQuest = !unlocks.QuestCounts(ids[i]);
-                ui.Surface(118, y, 1364, 96, Color.white, catsFrame: ready ? "Roster" : "Detail");
-                ui.Art(138, y + 13, 70, 70, icons[i]);
-                ui.Text(226, y + 10, 640, names[i], ui.subtitle, 36);
-                ui.Bar(226, y + 56, 420, 20, Mathf.Min(n, need) / (float)need, ui.cyan);
-                ui.Text(660, y + 52, 100, $"{Mathf.Min(n, need)}/{need}", ui.small, 28);
-                ui.Art(800, y + 24, 46, 46, StudioCanvas.RewardIcon(ResourceId.Coins));
-                ui.Text(852, y + 32, 70, StudioCanvas.CompactNumber(questCoins), ui.subtitle, 36);
-                ui.Art(930, y + 24, 46, 46, "item-catXp");
-                ui.Text(982, y + 32, 70, StudioCanvas.CompactNumber(questXp), ui.subtitle, 36);
-                if (ui.Button(1220, y + 18, 242, 60, claimed
-                    ? "ĐÃ NHẬN"
+                ui.Surface(16, y, 868, 194, Color.white, catsFrame: ready ? "Roster" : "Detail");
+                ui.Art(34, y + 18, 96, 96, icons[i]);
+                ui.Text(148, y + 14, 700, names[i], ui.subtitle, 40, size: 27);
+                ui.Bar(148, y + 66, 560, 26, Mathf.Min(n, need) / (float)need, ui.cyan);
+                ui.Text(724, y + 60, 130, $"{Mathf.Min(n, need)}/{need}", ui.subtitle, 36);
+                ui.Art(148, y + 116, 56, 56, StudioCanvas.RewardIcon(ResourceId.Coins));
+                ui.Text(212, y + 128, 110, StudioCanvas.CompactNumber(questCoins), ui.subtitle, 36);
+                ui.Art(330, y + 116, 56, 56, "item-catXp");
+                ui.Text(394, y + 128, 110, StudioCanvas.CompactNumber(questXp), ui.subtitle, 36);
+                if (ui.Button(586, y + 108, 266, 72, claimed                    ? "ĐÃ NHẬN"
                     : ready
                     ? "NHẬN"
                     : lockedQuest
