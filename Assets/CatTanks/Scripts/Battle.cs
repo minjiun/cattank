@@ -145,6 +145,76 @@ namespace CatTanks
             return boss ? each * (int)loot["bossOrbMult"] : each;
         }
 
+        // Màn dọc: trong lúc vẽ, vị trí của quái, đạn, hiệu ứng và xu rơi tạm đổi sang toạ độ hiển thị
+        // (BattleTuning.ViewX), vẽ xong trả lại đúng giá trị cũ. Luật chơi không bao giờ thấy toạ độ hiển thị.
+        readonly List<Vector2> viewStash = new List<Vector2>();
+        readonly List<float> viewAngles = new List<float>();
+        bool inViewSpace;
+        public void EnterViewSpace()
+        {
+            if (inViewSpace)
+                return;
+            inViewSpace = true;
+            viewStash.Clear();
+            viewAngles.Clear();
+            foreach (var e in enemies)
+                e.position = ToView(e.position);
+            foreach (var b in bullets)
+            {
+                viewAngles.Add(b.angle);
+                // Trong vùng bị co, đường bay trông thoải hơn nên xoay viên đạn theo hướng đã co.
+                if (b.position.x - playerX > BattleTuning.ViewNear)
+                    b.angle = Mathf.Atan2(Mathf.Sin(b.angle), Mathf.Cos(b.angle) * BattleTuning.ViewScale);
+                b.position = ToView(b.position);
+                b.previous = ToView(b.previous);
+                b.start = ToView(b.start);
+                b.end = ToView(b.end);
+            }
+
+            foreach (var fx in effects)
+            {
+                fx.position = ToView(fx.position);
+                fx.end = ToView(fx.end);
+            }
+
+            foreach (var orb in orbs)
+                orb.position = ToView(orb.position);
+        }
+
+        public void LeaveViewSpace()
+        {
+            if (!inViewSpace)
+                return;
+            inViewSpace = false;
+            int at = 0;
+            foreach (var e in enemies)
+                e.position = viewStash[at++];
+            for (int i = 0; i < bullets.Count; i++)
+            {
+                var b = bullets[i];
+                b.angle = viewAngles[i];
+                b.position = viewStash[at++];
+                b.previous = viewStash[at++];
+                b.start = viewStash[at++];
+                b.end = viewStash[at++];
+            }
+
+            foreach (var fx in effects)
+            {
+                fx.position = viewStash[at++];
+                fx.end = viewStash[at++];
+            }
+
+            foreach (var orb in orbs)
+                orb.position = viewStash[at++];
+        }
+
+        Vector2 ToView(Vector2 p)
+        {
+            viewStash.Add(p);
+            return BattleTuning.ViewPoint(p, playerX);
+        }
+
         public Actor Spawn(string species, float x = -1)
         {
             var d = db.Monster(species);

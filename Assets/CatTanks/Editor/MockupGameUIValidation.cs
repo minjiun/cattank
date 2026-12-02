@@ -125,27 +125,27 @@ namespace CatTanks.Editor
                 var stageTwo = stageCards.Single(l => l.label && l.label.text == "02");
                 Check(stageTwo.badge.sprite == Resources.Load<Sprite>("Art/Interface/IconRefresh/Lock"),
                     "Locked stage shows the refreshed lock badge");
-                ClickBinding(game, "button::360:440", false);
+                ClickBinding(game, "button::226:580", false);
                 Check(game.profile.selected == 1, "Locked stage node cannot change the selection");
                 game.profile.highestCleared = game.db.stages.Count;
                 await Show(game);
-                ClickBinding(game, "button::360:440");
+                ClickBinding(game, "button::226:580");
                 await Show(game);
                 Click(game, "CHỌN ẢI NÀY");
                 await Show(game);
                 Check(game.profile.selected == 2 && game.modal == ModalId.None, "Stage node + CHỌN ẢI NÀY selects its stage");
                 game.modal = ModalId.Map;
                 await Show(game);
-                ClickBinding(game, "button::190:600");
+                ClickBinding(game, "button::62:724");
                 await Show(game);
                 Click(game, "CHỌN ẢI NÀY");
                 await Show(game);
                 await Page(game, PageId.Barracks, TabId.Cats);
                 int level = game.profile.cats[0].level, gold = game.profile.Get(ResourceId.Coins);
-                ClickBinding(game, "button::350:246");
+                ClickBinding(game, "button::246:254");
                 Check(game.selectedCat == 1 && game.tab == TabId.Cat, "The entire cat card opens that cat's detail page");
                 await Show(game);
-                ClickBinding(game, "button::128:370");
+                ClickBinding(game, "button::8:413.9");
                 Check(game.selectedCat == 0, "‹ on the detail page switches to the previous cat");
                 await Show(game);
                 Click(game, "NÂNG CẤP");
@@ -153,7 +153,7 @@ namespace CatTanks.Editor
                 Check(game.profile.cats[0].level == level + 1
                     && game.profile.Get(ResourceId.Coins) < gold, "Cat upgrade button changes level and charges actual cost");
                 await Page(game, PageId.Barracks, TabId.Squad);
-                ClickBinding(game, "button::810:226");
+                ClickBinding(game, "button::32:700");
                 await Show(game);
                 Click(game, "Gỡ khỏi ô");
                 await Show(game);
@@ -181,14 +181,14 @@ namespace CatTanks.Editor
                 await Page(game, PageId.Town, TabId.Shop);
                 int cages = game.profile.Get(ResourceId.BeastCage);
                 gold = game.profile.Get(ResourceId.Coins);
-                ClickBinding(game, "button::386:358");
+                ClickBinding(game, "button::44:522");
                 await Show(game);
                 Check(game.profile.Get(ResourceId.BeastCage) == cages + 1
                     && game.profile.Get(ResourceId.Coins) == gold - 1500, "Shop button spends coins and grants exactly one cage");
                 game.profile.daily["idle"] = 1;
                 await Page(game, PageId.Quests);
                 gold = game.profile.Get(ResourceId.Coins);
-                ClickBinding(game, "button::1220:268");
+                ClickBinding(game, "button::586:470");
                 await Show(game);
                 // Thưởng nhiệm vụ tính theo ải cao nhất đã qua (CatTanksGame.StageScaled), không còn cố định 40 xu.
                 int questCoins = Mathf.Max(40,
@@ -197,7 +197,7 @@ namespace CatTanks.Editor
                         game.db.stages.Count) - 1].firstClearRewards["coins"] * .3f / 10f) * 10);
                 Check(game.profile.claimed.Contains("idle")
                     && game.profile.Get(ResourceId.Coins) == gold + questCoins, "Quest claim grants the real reward once");
-                ClickBinding(game, "button::1220:268", false);
+                ClickBinding(game, "button::586:470", false);
                 await Show(game);
                 Check(game.profile.Get(ResourceId.Coins) == gold + questCoins, "Claimed quest cannot grant a second reward");
                 game.profile.lastIdle = Profile.Now - 3600;
@@ -212,7 +212,7 @@ namespace CatTanks.Editor
                 await Show(game);
                 Check(game.profile.presets[0] != null, "Preset button saves a real loadout");
                 game.profile.squad[0] = "cat-0";
-                ClickBinding(game, "button::1186:369");
+                ClickBinding(game, "button::452:544");
                 await Show(game);
                 Check(game.profile.squad[0] == "", "Preset button restores the saved loadout");
                 game.modal = ModalId.Settings;
@@ -229,8 +229,8 @@ namespace CatTanks.Editor
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
                 Check(game.modal == ModalId.Prebattle, "Deploy action opens the prebattle prefab");
-                Check(game.ui.CanvasRoot.GetComponentsInChildren<StudioWidgetBinding>().Any(b => b.id == "image::246:174"
-                    && b.GetComponent<Image>().sprite?.name == stageArt), "Prebattle uses the same stage artwork");
+                // Popup Chuẩn bị xuất kích không còn ảnh ải; nó liệt kê đội hình và quái sẽ gặp.
+                Check(Texts(game).Any(x => x.text.StartsWith("QUÁI SẼ GẶP")), "Prebattle lists the monsters of the selected stage");
                 Click(game, "XUẤT KÍCH");
                 await Show(game);
                 Check(game.inBattle && game.battle.state == BattleState.Playing, "Deploy button starts actual combat");
@@ -238,10 +238,12 @@ namespace CatTanks.Editor
                 var planes = scenery ? scenery.GetComponentsInChildren<SpriteRenderer>() : Array.Empty<SpriteRenderer>();
                 Check(planes.Length == 4
                     && planes.All(p => p.sprite && p.sprite.texture.name == stageArt), "Combat uses all four scenery layers from the selected stage");
-                // Nút kỹ năng đầu tiên: cụm nút canh giữa đáy (xem BattleHUD), ô rộng 120, cách 13, thêm 2 ô lồng.
-                float firstSkillX = 800 - ((game.battle.skills.Count + 2) * 133f - 13) / 2;
+                // Nút kỹ năng đầu tiên: hàng kỹ năng canh giữa ở y 1232, cách 12 (xem BattleScreens.HudSkillBar).
+                int skillCount = game.battle.skills.Count;
+                float skillW = Mathf.Min(208, (868 - (skillCount - 1) * 12f) / Mathf.Max(1, skillCount));
+                float firstSkillX = 450 - (skillCount * (skillW + 12f) - 12f) / 2;
                 game.battle.energy = 600;
-                ClickBinding(game, "button::" + firstSkillX.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ":748");
+                ClickBinding(game, "button::" + firstSkillX.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ":1232");
                 await Show(game);
                 Check(game.battle.Cooldown(game.battle.skills[0].id) > 0
                     && game.battle.energy < 600, "HUD skill button consumes energy and starts cooldown");

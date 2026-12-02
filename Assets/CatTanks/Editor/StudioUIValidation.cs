@@ -206,7 +206,7 @@ namespace CatTanks.Editor
                 // Đội hình: chạm ô bộ binh 1 rồi "Gỡ khỏi ô".
                 game.tab = TabId.Squad;
                 await Show(game);
-                var slot = ActiveButtons().FirstOrDefault(b => b.TryGetComponent<StudioWidgetBinding>(out var w) && w.id == "button::810:226");
+                var slot = ActiveButtons().FirstOrDefault(b => b.TryGetComponent<StudioWidgetBinding>(out var w) && w.id == "button::32:700");
                 check(slot != null, "Formation infantry slot present");
                 slot.onClick.Invoke();
                 await Show(game);

@@ -23,13 +23,14 @@ namespace CatTanks
 
         // ===== MÀN DỌC 900×1600 =====
         // y 0..170: bảng trên (tạm dừng, tên ải, giờ, máu pháo đài, máu bầy quái).
-        // y 170..1070: chiến trường (1 đơn vị thế giới = 1 điểm, thấy x 40..940).
+        // y 170..1070: chiến trường (1 đơn vị thế giới = 1 điểm; phần xa pháo đài vẽ co lại, xem BattleTuning.ViewX).
         // y 1070..1600: bảng điều khiển (năng lượng, mục tiêu, kỹ năng, di chuyển và lồng).
         static readonly Color DeckColor = StudioCanvas.C("#140c30");
         void HudTopBar()
         {
-            ui.SpriteBox(0, 0, 900, 170, "", DeckColor, false, "scrim");
-            ui.SpriteBox(0, 166, 900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
+            // Hai bảng tràn ra ngoài khung 900×1600: màn không phải 9:16 chỉ lộ thêm chiến trường ở hai bên.
+            ui.SpriteBox(-500, -500, 1900, 670, "", DeckColor, false, "scrim");
+            ui.SpriteBox(-500, 166, 1900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
             if (ui.IllustratedButton(12,
                 10,
                 70,
@@ -76,8 +77,8 @@ namespace CatTanks
             ui.Text(522, 88, 360, game.battle.enemies.Count(e => !e.dead) + " QUÁI ĐANG TIẾN ĐẾN", ui.small, 28);
             ui.Bar(522, 120, 362, 24, hp / Mathf.Max(1, max), StudioCanvas.C("#ff6973"));
             // Bảng điều khiển phía dưới.
-            ui.SpriteBox(0, 1070, 900, 530, "", DeckColor, false, "scrim");
-            ui.SpriteBox(0, 1070, 900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
+            ui.SpriteBox(-500, 1070, 1900, 1030, "", DeckColor, false, "scrim");
+            ui.SpriteBox(-500, 1070.5f, 1900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
             ui.Art(16, 1086, 46, 46, BattleIcon("IconEnergy", "Interface/Cats/PowerIcon"));
             ui.Text(72, 1082, 500, $"NĂNG LƯỢNG   {CatTanksGame.N(game.battle.energy)} / 600", ui.small, 28);
             ui.Bar(72, 1112, 812, 22, game.battle.energy / 600, ui.gold);
@@ -170,12 +171,14 @@ namespace CatTanks
                     ui.Text(98, 1182, 770, CaptureHint(target).Replace(" [C]", "").Replace(" [Shift+C]", "").Replace("[C] / [Shift+C]", ""), ui.small, 28);
             }
             else
-                ui.Text(16, 1146, 868, "Chạm vào một con quái để khoá mục tiêu cho cả đội", ui.small, 74, align: TextAnchor.MiddleCenter);            int floating = 0;
+                ui.Text(16, 1146, 868, "Chạm vào một con quái để khoá mục tiêu cho cả đội", ui.small, 74, align: TextAnchor.MiddleCenter);
+
+            int floating = 0;
             foreach (var fx in game.battle.effects)
             {
                 if (fx.kind != FxKind.Text)
                     continue;
-                var p = Camera.main.WorldToScreenPoint(fx.position + Vector2.up * (1 - fx.life / fx.maxLife) * 50);
+                var p = Camera.main.WorldToScreenPoint(BattleTuning.ViewPoint(fx.position, game.battle.playerX) + Vector2.up * (1 - fx.life / fx.maxLife) * 50);
                 var point = CatTanksGame.ToUI(new Vector2(p.x, Screen.height - p.y));
                 ui.FloatingText(floating++, point, fx);
             }

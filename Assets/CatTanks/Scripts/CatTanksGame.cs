@@ -255,9 +255,10 @@ namespace CatTanks
                         && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
                     {
                         Vector2 world = Camera.main.ScreenToWorldPoint(mouse);
+                        // Quái được vẽ ở toạ độ hiển thị (BattleTuning.ViewX) nên so điểm chạm với vị trí đang thấy.
                         var e = battle.enemies.Where(v => !v.dead
-                            && Vector2.Distance(v.position,
-                                world) < v.def.size * .55f).OrderBy(v => Vector2.Distance(v.position,
+                            && Vector2.Distance(BattleTuning.ViewPoint(v.position, battle.playerX),
+                                world) < v.def.size * .55f).OrderBy(v => Vector2.Distance(BattleTuning.ViewPoint(v.position, battle.playerX),
                                 world)).FirstOrDefault();
                         if (e != null)
                             battle.targetId = e.id;

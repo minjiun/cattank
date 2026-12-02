@@ -33,7 +33,7 @@ $logs = Join-Path $cleanProject 'Logs'
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 $log = Join-Path $logs 'readiness-unity.log'
 $testProfile = Join-Path $logs 'readiness-profile.json'
-$unityArgs = @('-batchmode', '-projectPath', "`"$cleanProject`"", '-executeMethod', 'CatTanks.Editor.PlayModeReadiness.Run', '-catTanksTestProfile', "`"$testProfile`"", '-screen-width', '1600', '-screen-height', '900', '-logFile', "`"$log`"")
+$unityArgs = @('-batchmode', '-projectPath', "`"$cleanProject`"", '-executeMethod', 'CatTanks.Editor.PlayModeReadiness.Run', '-catTanksTestProfile', "`"$testProfile`"", '-screen-width', '900', '-screen-height', '1600', '-logFile', "`"$log`"")
 Write-Host "Starting Unity $version without an existing Library: $cleanProject"
 $process = Start-Process -FilePath $UnityPath -WorkingDirectory $cleanProject -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
 $elapsed = [Diagnostics.Stopwatch]::StartNew()

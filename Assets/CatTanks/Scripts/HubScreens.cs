@@ -84,6 +84,7 @@ namespace CatTanks
             float power = game.profile.Power(game.db);
             // Thanh trên: chỉ huy (cấp + thanh kinh nghiệm), ví tiền, cài đặt.
             // MÀN DỌC 900×1600: thanh trên một hàng (chỉ huy, 3 ví, cài đặt).
+            ui.SpriteBox(-500, -500, 1900, 502, "", StudioCanvas.C("#140c30"), false, "scrim");
             ui.Art(-350, 0, 1600, 92, "Interface/Cats/Header");
             ui.Surface(10, 8, 262, 80, Color.white, catsFrame: "Ink");
             ui.Art(16, 13, 70, 70, ui.MascotArt("mascot_commander"));
@@ -177,7 +178,8 @@ namespace CatTanks
         {
             // MÀN DỌC: thanh điều hướng 5 ô, mỗi ô 180, hình trên chữ dưới; nằm ở y 1486..1600.
             top += NavShift;
-            ui.SpriteBox(0, 786 + NavShift, 900, 114, "", new Color(.12f, .1f, .33f, 1), false, "scrim");
+            // Nền tràn ra ngoài khung 900×1600 để màn dài hơn 9:16 không lộ cảnh dưới thanh điều hướng.
+            ui.SpriteBox(-500, 786 + NavShift, 1900, 614, "", new Color(.12f, .1f, .33f, 1), false, "scrim");
             ui.SpriteBox(0, top, 900, 788 + NavShift - top, "", StudioCanvas.C("#140c30"), false, "scrim");
             if (NavTab(0, "Thành mèo", "Interface/Cats/Tab-fortress", game.page == PageId.Town && game.tab != TabId.Arena))
             {

@@ -106,17 +106,18 @@ namespace CatTanks.Editor
                 game.titleUi.titleScreen = true;
                 start.SetValue(game.titleUi, Time.unscaledTime);
                 Draw(game);
-                Tap(game, new Vector2(800, 706), "title", checks);
+                // Màn dọc 900×1600: nút CHẠM ĐỂ BẮT ĐẦU nằm ở (150,872) rộng 600 cao 96.
+                Tap(game, new Vector2(450, 920), "title", checks);
                 Check(game.titleUi.titleScreen, "Loading cannot be skipped by an early tap", checks);
                 await Task.Delay(1800);
                 Draw(game);
                 foreach (var point in new[]
                 {
-                    new Vector2(800, 706),
-                    new Vector2(800, 812),
-                    new Vector2(800, 200),
+                    new Vector2(450, 920),
+                    new Vector2(450, 1388),
+                    new Vector2(450, 350),
                     new Vector2(80, 120),
-                    new Vector2(1510, 850)
+                    new Vector2(780, 1570)
                 }
 
                 )
@@ -125,7 +126,7 @@ namespace CatTanks.Editor
                     Check(target && target.GetComponentInParent<StudioUIView>().key == "title", "Title decorations pass taps at " + point, checks);
                 }
 
-                Tap(game, new Vector2(800, 706), "title", checks);
+                Tap(game, new Vector2(450, 920), "title", checks);
                 Check(!game.titleUi.titleScreen
                     && !game.ui.CanvasRoot.Find("title").gameObject.activeInHierarchy, "Visible start prompt dismisses the title", checks);
                 Check(game.ui.CanvasRoot.GetComponentsInChildren<Button>().Any(b => b.IsActive()
@@ -158,13 +159,13 @@ namespace CatTanks.Editor
                 await ValidateTitle(game, checks);
                 game.titleUi.titleScreen = true;
                 Draw(game);
-                Tap(game, new Vector2(800, 706), "title", checks);
+                Tap(game, new Vector2(450, 920), "title", checks);
                 Check(!game.titleUi.titleScreen, "Start button remains usable when title is shown again", checks);
                 game.modal = ModalId.Settings;
                 Draw(game);
                 await Task.Delay(100);
                 Draw(game);
-                var panel = Hit(game, new Vector2(800, 450));
+                var panel = Hit(game, new Vector2(56, 660));
                 Check(panel.GetComponentInParent<StudioUIView>()?.key == "settings"
                     && ExecuteEvents.GetEventHandler<IPointerClickHandler>(panel) == null,
                         "Ordinary popup panel blocks clicks to its dismiss scrim",
@@ -173,11 +174,11 @@ namespace CatTanks.Editor
                 Draw(game);
                 await Task.Delay(100);
                 Draw(game);
-                Tap(game, new Vector2(1381, 723), null, checks);
+                Tap(game, new Vector2(630, 1390), null, checks);
                 Check(game.modal == ModalId.Prebattle, "Home deploy opens preparation", checks);
                 await Task.Delay(100);
                 Draw(game);
-                Tap(game, new Vector2(1130, 688), "prebattle", checks);
+                Tap(game, new Vector2(450, 1357), "prebattle", checks);
                 Check(game.inBattle
                     && game.battle.state == BattleState.Playing
                     && !game.titleUi.titleScreen, "Preparation deploy enters live combat", checks);

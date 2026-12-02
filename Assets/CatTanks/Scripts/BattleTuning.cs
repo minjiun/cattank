@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace CatTanks
 {
     // Các số cân bằng của trận đấu gom về một chỗ. Số nào lấy từ catalog.json (balance) thì vẫn đọc ở đó;
@@ -14,6 +16,20 @@ namespace CatTanks
         // Bước mô phỏng dài nhất (giây), để một khung hình giật không làm đạn xuyên qua quái.
         public const float MaxStep = .05f;
 
+        // ---- Hiển thị chiến trường trên màn dọc ----
+        // Màn dọc chỉ thấy khoảng 650 đơn vị bên phải pháo đài (bản ngang thấy 1300). Luật chơi giữ nguyên toạ độ bản ngang;
+        // chỉ lúc vẽ, phần nằm xa pháo đài hơn ViewNear được co lại theo ViewScale để điểm sinh quái, quái đánh xa và
+        // đường đạn đều nằm trong màn hình. Trong ViewNear (chỗ quái cận chiến đứng đánh) vẽ đúng vị trí thật.
+        public const float FortressHomeX = 290;
+        public const float ViewNear = 200;
+        public const float ViewScale = .5f;
+        public static float ViewX(float x, float fortressX)
+        {
+            float d = x - fortressX;
+            return d <= ViewNear ? x : fortressX + ViewNear + (d - ViewNear) * ViewScale;
+        }
+
+        public static Vector2 ViewPoint(Vector2 p, float fortressX) => new Vector2(ViewX(p.x, fortressX), p.y);
         // ---- Thử thách cổ điển ----
         public const int ClassicFortressHp = 48000;
         public const int ClassicUnitHp = 1000;

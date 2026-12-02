@@ -477,12 +477,24 @@ namespace CatTanks
         public void Render(Battle b)
         {
             using (new GamePerformance.Scope(GamePerformance.Area.World))
-                RenderCore(b);
+            {
+                // Vẽ theo toạ độ hiển thị của màn dọc (xem Battle.EnterViewSpace).
+                b.EnterViewSpace();
+                try
+                {
+                    RenderCore(b);
+                }
+                finally
+                {
+                    b.LeaveViewSpace();
+                }
+            }
         }
 
         void RenderCore(Battle b)
         {
             b.useWebEffects = webVfx != null;
+            followX = b.playerX;
             ScrollScenery(b.playerX);
             int floors = b.classic ? 5 : b.profile.FloorCount;
             if (shownFloors != floors)
@@ -573,7 +585,7 @@ namespace CatTanks
                     {
                         string pose = a.flash > 0
                             ? "hit"
-                            : a.position.x > b.playerX + 150 + a.def.size * .25f
+                            : a.position.x > BattleTuning.ViewX(b.playerX + 150 + a.def.size * .25f, b.playerX)
                             ? "run"
                             : a.attack > 1.4f
                             ? "attack"
@@ -800,14 +812,23 @@ namespace CatTanks
         }
 
         public static bool PortraitHub = true;
+        // Vị trí pháo đài ở lần vẽ gần nhất: trong trận camera đi theo pháo đài để luôn thấy đủ phần chiến trường bên phải.
+        float followX = BattleTuning.FortressHomeX;
         public void Resize()
         {
             camera.orthographic = true;
-            // Màn dọc 900×1600. Trận: 1 đơn vị = 1 điểm, chiến trường nằm ở dải y 170..1070, thấy x 40..940.
+            // Màn dọc 900×1600. Trận: 1 đơn vị = 1 điểm, chiến trường nằm ở dải y 170..1070, thấy từ pháo đài −250 tới +650.
             // Màn chính: phóng 1,5 lần quanh pháo đài, cảnh phủ từ dưới thanh trên (92) tới thanh điều hướng (1442).
-            float zoom = PortraitHub ? 1.55f : 1f, centerX = PortraitHub ? 550 : 490, groundPx = PortraitHub ? 1486 : 1070;
-            camera.orthographicSize = 800 / zoom;
-            camera.transform.position = new Vector3(centerX + weaponShake.x, (800 - (1600 - groundPx)) / zoom + weaponShake.y, -1000);
+            float zoom = PortraitHub ? 1.55f : 1f, centerX = PortraitHub ? 550 : Mathf.Max(450, followX + 200), groundPx = PortraitHub ? 1486 : 1070;
+            // Cảnh phải cùng tỉ lệ và cùng tâm với khung giao diện 900×1600 (CatTanksGame.ToUI), kể cả khi màn hình
+            // không phải 9:16 hoặc có tai thỏ: 1 điểm thiết kế = unit pixel, tâm khung nằm ở tâm vùng an toàn.
+            Rect safe = Screen.safeArea;
+            float unit = Mathf.Min(safe.width / 900f, safe.height / 1600f) * zoom;
+            if (!(unit > 0))
+                unit = Mathf.Max(1, Screen.height) / 1600f * zoom;
+            Vector2 shift = (safe.center - new Vector2(Screen.width, Screen.height) / 2) / unit;
+            camera.orthographicSize = Mathf.Max(1, Screen.height) / (2 * unit);
+            camera.transform.position = new Vector3(centerX - shift.x + weaponShake.x, (800 - (1600 - groundPx)) / zoom - shift.y + weaponShake.y, -1000);
             camera.transform.rotation = Quaternion.identity;
         }
 
