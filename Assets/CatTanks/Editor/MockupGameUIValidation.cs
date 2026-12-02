@@ -142,7 +142,7 @@ namespace CatTanks.Editor
                 await Show(game);
                 await Page(game, PageId.Barracks, TabId.Cats);
                 int level = game.profile.cats[0].level, gold = game.profile.Get(ResourceId.Coins);
-                ClickBinding(game, "button::246:254");
+                ClickBinding(game, "button::246:322");
                 Check(game.selectedCat == 1 && game.tab == TabId.Cat, "The entire cat card opens that cat's detail page");
                 await Show(game);
                 ClickBinding(game, "button::8:413.9");

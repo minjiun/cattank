@@ -101,8 +101,8 @@ namespace CatTanks
             if (content == Content.Stage)
             {
                 Place(icon.rectTransform, 6, 5, width - 12, height - 10);
-                Place(label.rectTransform, 8, height - 29, 34, 22);
-                Place(badge.rectTransform, width - 33, 8, 22, 22);
+                Place(label.rectTransform, 8, height - 40, 54, 32);
+                Place(badge.rectTransform, width - 44, 8, 34, 34);
             }
             else if (content == Content.Tile)
             {

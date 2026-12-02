@@ -31,10 +31,10 @@ namespace CatTanks
             // Hai bảng tràn ra ngoài khung 900×1600: màn không phải 9:16 chỉ lộ thêm chiến trường ở hai bên.
             ui.SpriteBox(-500, -500, 1900, 670, "", DeckColor, false, "scrim");
             ui.SpriteBox(-500, 166, 1900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
-            if (ui.IllustratedButton(12,
-                10,
-                70,
-                64,
+            if (ui.IllustratedButton(8,
+                6,
+                80,
+                74,
                 "II",
                 BattleIcon("IconPause", "Pause"),
                 content: StudioButtonLayout.Content.Symbol,
@@ -58,29 +58,30 @@ namespace CatTanks
                 136, $"{game.battle.spawned}/{game.battle.waves[game.battle.wave].count} quái",
                 ui.subtitle,
                 66,
-                align: TextAnchor.MiddleLeft);
+                align: TextAnchor.MiddleLeft,
+                size: 26);
             // Xu và số quái đã hạ: nổi trên góc trái của chiến trường, không có khung.
             ui.Art(14, 182, 46, 46, StudioCanvas.RewardIcon(ResourceId.Coins));
             ui.Text(68, 178, 240, CatTanksGame.N(game.battle.coins) + " xu", ui.subtitle);
-            ui.Text(68, 208, 240, game.battle.kills + " mục tiêu bị hạ", ui.small, 25);
+            ui.Text(68, 214, 300, game.battle.kills + " mục tiêu bị hạ", ui.small, 32);
         }
 
         // Máu pháo đài (trái) và tổng máu quái (phải) nằm trong bảng trên; năng lượng nằm đầu bảng điều khiển.
         void HudHealthBars()
         {
             ui.Art(14, 90, 54, 54, BattleIcon("IconFortressCat", "cat-0"));
-            ui.Text(76, 88, 360, $"PHÁO ĐÀI   {CatTanksGame.N(game.battle.hp)} / {CatTanksGame.N(game.battle.maxHp)}", ui.small, 28);
+            ui.Text(76, 86, 360, $"PHÁO ĐÀI   {CatTanksGame.N(game.battle.hp)} / {CatTanksGame.N(game.battle.maxHp)}", ui.small, 28);
             tutorial.GuideWidget("fort-hp");
             ui.Bar(76, 120, 352, 24, game.battle.hp / game.battle.maxHp, StudioCanvas.C("#81e65a"));
             float hp = game.battle.enemies.Where(e => !e.dead).Sum(e => e.hp), max = game.battle.enemies.Where(e => !e.dead).Sum(e => e.maxHp);
             ui.Art(462, 92, 50, 50, BattleIcon("IconHorde", "Skull"));
-            ui.Text(522, 88, 360, game.battle.enemies.Count(e => !e.dead) + " QUÁI ĐANG TIẾN ĐẾN", ui.small, 28);
+            ui.Text(522, 86, 360, game.battle.enemies.Count(e => !e.dead) + " QUÁI ĐANG TIẾN ĐẾN", ui.small, 28);
             ui.Bar(522, 120, 362, 24, hp / Mathf.Max(1, max), StudioCanvas.C("#ff6973"));
             // Bảng điều khiển phía dưới.
             ui.SpriteBox(-500, 1070, 1900, 1030, "", DeckColor, false, "scrim");
             ui.SpriteBox(-500, 1070.5f, 1900, 4, "", StudioCanvas.C("#5b3fd0"), false, "scrim");
             ui.Art(16, 1086, 46, 46, BattleIcon("IconEnergy", "Interface/Cats/PowerIcon"));
-            ui.Text(72, 1082, 500, $"NĂNG LƯỢNG   {CatTanksGame.N(game.battle.energy)} / 600", ui.small, 28);
+            ui.Text(72, 1080, 500, $"NĂNG LƯỢNG   {CatTanksGame.N(game.battle.energy)} / 600", ui.small, 32);
             ui.Bar(72, 1112, 812, 22, game.battle.energy / 600, ui.gold);
         }
 
@@ -118,15 +119,15 @@ namespace CatTanks
                     : game.battle.energy < skill.cost
                     ? 1
                     : 0);
-                ui.Text(x + 4, slotY + 98, slotW - 8, skill.name, ui.subtitle, 34, align: TextAnchor.MiddleCenter, size: 22);
+                ui.Text(x + 4, slotY + 96, slotW - 8, skill.name, ui.subtitle, 36, align: TextAnchor.MiddleCenter, size: 25);
                 string price = cd > 0 ? Mathf.CeilToInt(cd) + "s hồi" : skill.cost + " NL", priceIcon = cd > 0 ? "IconHourglass" : "IconEnergy";
                 if (BattleSprite(priceIcon))
                 {
                     ui.Art(x + slotW / 2 - 48, slotY + 134, 26, 26, "Interface/Battle/" + priceIcon);
-                    ui.Text(x + slotW / 2 - 16, slotY + 132, 90, price, ui.hudText, 30, align: TextAnchor.MiddleLeft, size: 20);
+                    ui.Text(x + slotW / 2 - 16, slotY + 132, 96, price, ui.hudText, 32, align: TextAnchor.MiddleLeft, size: 23);
                 }
                 else
-                    ui.Text(x + 4, slotY + 132, slotW - 8, price, ui.hudText, 30, align: TextAnchor.MiddleCenter, size: 20);
+                    ui.Text(x + 4, slotY + 132, slotW - 8, price, ui.hudText, 32, align: TextAnchor.MiddleCenter, size: 23);
             }
 
             // Hàng dưới cùng: di chuyển pháo đài (thay phím A/D) ở hai mép, lồng thú và lồng trăng ở giữa.
@@ -143,7 +144,7 @@ namespace CatTanks
                     && game.battle.cages > 0, content: StudioButtonLayout.Content.Tile))
                     game.battle.Catch(false);
                 BattleFrame(ui.lastButton, "SkillBlue");
-                ui.Enlarge(22);
+                ui.Enlarge(26);
                 if (ui.IllustratedButton(456,
                     rowY,
                     262,
@@ -153,7 +154,7 @@ namespace CatTanks
                     && game.battle.moonCages > 0, content: StudioButtonLayout.Content.Tile))
                     game.battle.Catch(true);
                 BattleFrame(ui.lastButton, "SkillBlue");
-                ui.Enlarge(22);
+                ui.Enlarge(26);
             }
         }
 
@@ -165,8 +166,8 @@ namespace CatTanks
             if (target != null)
             {
                 ui.Art(26, 1152, 62, 62, target.def.asset);
-                ui.Text(98, 1150, 500, target.def.name + " • " + (target.hp / target.maxHp).ToString("P0") + " HP", ui.subtitle, 32);
-                ui.Bar(610, 1158, 258, 18, target.hp / target.maxHp, StudioCanvas.C("#ff6973"));
+                ui.Text(98, 1146, 500, target.def.name + " • " + (target.hp / target.maxHp).ToString("P0") + " HP", ui.subtitle, 38, size: 27);
+                ui.Bar(610, 1160, 258, 18, target.hp / target.maxHp, StudioCanvas.C("#ff6973"));
                 if (game.battle.CaptureEnabled)
                     ui.Text(98, 1182, 770, CaptureHint(target).Replace(" [C]", "").Replace(" [Shift+C]", "").Replace("[C] / [Shift+C]", ""), ui.small, 28);
             }

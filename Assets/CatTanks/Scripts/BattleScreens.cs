@@ -12,7 +12,7 @@ namespace CatTanks
     {
         const int StagesPerChapter = 5;
         int mapChapter = -1, mapPick = -1;
-        static readonly float[] NodeX = { 62, 226, 390, 554, 676 }, NodeY = { 724, 580, 724, 580, 400 }, NodeW = { 150, 150, 150, 150, 170 }, NodeH = { 110, 110, 110, 110, 130 };
+        static readonly float[] NodeX = { 62, 226, 390, 554, 660 }, NodeY = { 724, 580, 724, 580, 400 }, NodeW = { 180, 180, 180, 180, 196 }, NodeH = { 136, 136, 136, 136, 150 };
         // ================= Bản đồ chiến dịch (MÀN DỌC) =================
         // Trên: tab chương. Giữa: đường đi 5 ải. Dưới: chi tiết ải và hai nút lớn.
         internal void MapPopup()
@@ -23,48 +23,48 @@ namespace CatTanks
             if (mapPick < 0 || mapPick >= game.db.stages.Count)
                 mapPick = game.profile.selected - 1;
             ui.PopupFrame(20, 200, 860, 1210, "Bản đồ chiến dịch", true);
-            int tabBase = mapChapter / 4 * 4;
+            int tabBase = mapChapter / 3 * 3;
             if (ui.IllustratedButton(36,
                 252,
-                46,
-                58,
+                50,
+                72,
                 "‹",
                 "UiBack",
                 tabBase > 0,
                 content: StudioButtonLayout.Content.Symbol,
                 normalSpriteKey: "blue"))
             {
-                mapChapter = tabBase - 4;
+                mapChapter = tabBase - 3;
                 mapPick = mapChapter * StagesPerChapter;
             }
 
-            for (int k = 0; k < 4 && tabBase + k < chapters; k++)
+            for (int k = 0; k < 3 && tabBase + k < chapters; k++)
             {
                 int c = tabBase + k;
                 bool open = c * StagesPerChapter <= game.profile.highestCleared;
-                if (ui.TabButton(90 + k * 182, 252, 174, 58, "CHƯƠNG " + (c + 1), mapChapter == c, open ? null : "Lock"))
+                if (ui.TabButton(94 + k * 240, 252, 232, 72, "CHƯƠNG " + (c + 1), mapChapter == c, open ? null : "Lock"))
                 {
                     mapChapter = c;
                     mapPick = c * StagesPerChapter;
                 }
             }
 
-            if (ui.IllustratedButton(818,
+            if (ui.IllustratedButton(814,
                 252,
-                46,
-                58,
+                50,
+                72,
                 "›",
                 "UiNext",
-                tabBase + 4 < chapters,
+                tabBase + 3 < chapters,
                 content: StudioButtonLayout.Content.Symbol,
                 normalSpriteKey: "blue"))
             {
-                mapChapter = tabBase + 4;
+                mapChapter = tabBase + 3;
                 mapPick = mapChapter * StagesPerChapter;
             }
 
-            ui.Text(36, 318, 828, $"{game.profile.highestCleared} / {game.db.stages.Count} ải đã qua", ui.small, 30, align: TextAnchor.UpperRight);
-            ui.Surface(36, 352, 828, 560, Color.white, catsFrame: "Roster");
+            ui.Surface(36, 338, 828, 574, Color.white, catsFrame: "Roster");
+            ui.Text(56, 350, 500, $"{game.profile.highestCleared} / {game.db.stages.Count} ải đã qua", ui.small, 32);
             int first = mapChapter * StagesPerChapter;
             for (int k = 0; k + 1 < StagesPerChapter && first + k + 1 < game.db.stages.Count; k++)
             {
@@ -95,7 +95,6 @@ namespace CatTanks
                     badge,
                     mapPick == i))
                     mapPick = i;
-                ui.Text(NodeX[k] + 6, NodeY[k] + 4, NodeW[k] - 40, stage.name, ui.small, 44, size: 16);
             }
 
             // Chi tiết ải đang chọn.
@@ -111,12 +110,12 @@ namespace CatTanks
                 ? "ĐÃ QUA"
                 : pickOpen
                 ? "ĐANG MỞ"
-                : "CHƯA MỞ"), ui.subtitle, 36, size: 22);
+                : "CHƯA MỞ"), ui.subtitle, 38, size: 26);
             ui.Text(428,
-                1036,
+                1032,
                 420, $"Lực chiến đề nghị {CatTanksGame.N(pick.recommendedPower)}\nĐội bạn {CatTanksGame.N(power)} · " + (power >= pick.recommendedPower
                 ? "Sẵn sàng"
-                : "Nên nâng cấp"), ui.small, 56);
+                : "Nên nâng cấp"), ui.small, 64);
             var firstClear = new List<string>();
             if (!string.IsNullOrEmpty(pick.gearReward))
                 firstClear.Add("trang bị");
@@ -124,15 +123,15 @@ namespace CatTanks
                 firstClear.Add("chim " + game.db.Weapon(pick.moduleReward).name);
             ui.Text(428, 1098, 420, firstClear.Count > 0
                 ? "Thưởng lần đầu: " + string.Join(", ", firstClear)
-                : "Thưởng: xu, XP mèo, bụi", ui.small, 52);
-            if (ui.Button(52, 1166, 796, 70, "CHỌN ẢI NÀY", pickOpen, normalSpriteKey: "blue"))
+                : "Thưởng: xu, XP mèo, bụi", ui.small, 62);
+            if (ui.Button(52, 1164, 796, 84, "CHỌN ẢI NÀY", pickOpen, normalSpriteKey: "blue"))
             {
                 game.modal = ModalId.None;
                 hubUi.SelectStage(mapPick + 1);
             }
 
-            ui.Enlarge(24);
-            if (ui.IllustratedButton(52, 1248, 796, 130, "XUẤT KÍCH", "Battle", pickOpen, true))
+            ui.Enlarge(28);
+            if (ui.IllustratedButton(52, 1258, 796, 124, "XUẤT KÍCH", "Battle", pickOpen, true))
             {
                 hubUi.SelectStage(mapPick + 1);
                 game.modal = ModalId.Prebattle;
@@ -161,7 +160,7 @@ namespace CatTanks
                 304,
                 430, $"{game.profile.FloorCount}/5 tầng · HP {CatTanksGame.N(game.profile.MaxHp)}\nChạm một tầng để đổi pháo hoặc mèo vận hành.",
                 ui.small,
-                80);
+                124);
             ui.Text(420, 452, 430, "BỘ BINH", ui.subtitle, 36);
             for (int i = 0; i < 5; i++)
             {
@@ -188,21 +187,21 @@ namespace CatTanks
                 float x = 52 + k % 4 * 200, y = 722 + k / 4 * 206;
                 bool boss = species[k] == MonsterId.Boss;
                 ui.Surface(x, y, 192, 196, Color.white, catsFrame: boss ? "Gold" : "Tile");
-                ui.Art(x + 21, y + 8, 150, 124, species[k]);
-                ui.Text(x + 4, y + 138, 184, boss ? "TRÙM" : game.db.Monster(species[k]).name, ui.small, 52, align: TextAnchor.UpperCenter);
+                ui.Art(x + 21, y + 6, 150, 120, species[k]);
+                ui.Text(x + 6, y + 128, 180, boss ? "TRÙM" : game.db.Monster(species[k]).name, ui.small, 62, align: TextAnchor.MiddleCenter);
             }
 
             int moonCages = Mathf.Min(5,
                 game.profile.Get(ResourceId.MoonCage)), beastCages = Mathf.Min(5 - moonCages,
                 game.profile.Get(ResourceId.BeastCage));
             ui.Surface(36, 1150, 828, 128, Color.white, catsFrame: "Ink");
-            ui.Text(54, 1156, 300, "KỸ NĂNG", ui.small, 26);
+            ui.Text(54, 1154, 300, "KỸ NĂNG", ui.small, 30);
             for (int k = 0; k < 4; k++)
             {
                 string id = game.profile.skillSlots[k];
-                ui.Surface(54 + k * 92, 1184, 82, 82, Color.white, catsFrame: "Tile");
+                ui.Surface(54 + k * 92, 1188, 82, 82, Color.white, catsFrame: "Tile");
                 if (!string.IsNullOrEmpty(id))
-                    ui.Art(61 + k * 92, 1191, 68, 68, "skill-" + id);
+                    ui.Art(61 + k * 92, 1195, 68, 68, "skill-" + id);
             }
 
             ui.Art(470, 1162, 46, 46, "item-beastCage");
@@ -289,8 +288,8 @@ namespace CatTanks
         {
             var rows = game.battle.units.Where(u => u.weapon != null
                 && game.battle.damageBy.ContainsKey(u.weapon)).Select(u => (unit: u, damage: game.battle.damageBy[u.weapon])).OrderByDescending(r => r.damage).Take(3).ToList();
-            ui.Surface(x, y, w, 170, Color.white, catsFrame: "Ink");
-            ui.Text(x + 16, y + 8, w - 30, "MVP · SÁT THƯƠNG", ui.subtitle, 34);
+            ui.Surface(x, y, w, 188, Color.white, catsFrame: "Ink");
+            ui.Text(x + 16, y + 6, w - 30, "MVP · SÁT THƯƠNG", ui.subtitle, 38, size: 26);
             if (rows.Count == 0)
             {
                 ui.Text(x + 16, y + 60, w - 30, "Chưa gây sát thương.", ui.small, 30);
@@ -301,11 +300,11 @@ namespace CatTanks
             for (int k = 0; k < rows.Count; k++)
             {
                 var u = rows[k].unit;
-                float ry = y + 46 + k * 40;
+                float ry = y + 46 + k * 46;
                 ui.Art(x + 12, ry, 36, 36, UnitIcon(u));
-                ui.Text(x + 56, ry - 2, w - 170, UnitName(u), ui.small, 26);
-                ui.Text(x + w - 110, ry - 2, 96, CatTanksGame.N(rows[k].damage), ui.small, 26, align: TextAnchor.UpperRight);
-                ui.Bar(x + 56, ry + 22, w - 70, 10, rows[k].damage / max, k == 0 ? ui.gold : ui.cyan);
+                ui.Text(x + 56, ry - 4, w - 176, UnitName(u), ui.small, 32, size: 22);
+                ui.Text(x + w - 118, ry - 4, 104, CatTanksGame.N(rows[k].damage), ui.small, 32, align: TextAnchor.UpperRight);
+                ui.Bar(x + 56, ry + 28, w - 70, 10, rows[k].damage / max, k == 0 ? ui.gold : ui.cyan);
             }
         }
 
@@ -334,12 +333,12 @@ namespace CatTanks
             ui.PopupFrame(20, 330, 860, 930, won ? "Chiến thắng!" : "Thất bại", false);
             ui.Art(40, 384, 300, 218, won ? "Screens/victory" : "Screens/defeat");
             ui.Text(356, 384, 490, won ? "Pháo đài trụ vững dưới trăng!" : "Pháo đài cần tiếp viện…", ui.subtitle, 40);
-            ResultMvp(356, 430, 488);
+            ResultMvp(356, 426, 488);
             ResultStat(0, "Interface/Cats/Sword", CatTanksGame.N(game.battle.kills), "quái bị hạ");
             ResultStat(1, BattleIcon("IconClock", "Interface/Cats/Speed"), CatTanksGame.N(game.battle.time) + " giây", "thời gian");
             ResultStat(2, "item-beastCage", CatTanksGame.N(game.battle.caught.Count), "quái bắt được");
             ui.Surface(36, 726, 828, 200, Color.white, catsFrame: "Roster");
-            ui.Text(58, 738, 300, "PHẦN THƯỞNG", ui.small, 26);
+            ui.Text(58, 734, 300, "PHẦN THƯỞNG", ui.small, 32);
             var rewards = (game.receipt ?? new Dictionary<string, int>()).Where(v => v.Value > 0).Take(6).ToList();
             if (rewards.Count == 0)
                 ui.Text(58, 786, 780, "Không có phần thưởng lần này.", ui.label, 36);
@@ -349,8 +348,8 @@ namespace CatTanks
                 string icon = StudioCanvas.RewardIcon(rewards[i].Key);
                 if (icon != null)
                     ui.Art(x, y, 52, 52, icon);
-                ui.Text(x + 60, y + 2, 200, "+" + CatTanksGame.N(rewards[i].Value), ui.subtitle, 30);
-                ui.Text(x + 60, y + 30, 200, CatTanksGame.Currency(rewards[i].Key), ui.small, 24);
+                ui.Text(x + 60, y - 6, 200, "+" + CatTanksGame.N(rewards[i].Value), ui.subtitle, 38);
+                ui.Text(x + 60, y + 30, 200, CatTanksGame.Currency(rewards[i].Key), ui.small, 30);
             }
 
             string unlockedLine = unlocks.UnlockedSummary();
@@ -381,8 +380,8 @@ namespace CatTanks
             float x = 36 + i * 280;
             ui.Surface(x, 618, 268, 96, Color.white, catsFrame: "Ink");
             ui.Art(x + 14, 640, 52, 52, icon);
-            ui.Text(x + 76, 626, 186, value, ui.subtitle, 36);
-            ui.Text(x + 76, 664, 186, caption, ui.small, 26);
+            ui.Text(x + 76, 622, 186, value, ui.subtitle, 38, size: 28);
+            ui.Text(x + 76, 662, 186, caption, ui.small, 32, size: 22);
         }
     }
 }

@@ -65,19 +65,19 @@ namespace CatTanks
         };
         void TeamTabs()
         {
-            if (ui.TabButton(470, 106, 204, 54, "BỐ TRÍ", game.tab == TabId.Squad, "Interface/Cats/Tab-squad"))
+            if (ui.TabButton(470, 100, 204, 64, "BỐ TRÍ", game.tab == TabId.Squad, "Interface/Cats/Tab-squad"))
             {
                 game.tab = TabId.Squad;
             }
 
-            if (ui.TabButton(682, 106, 204, 54, unlocks.FeatureOpen(FeatureId.Presets)
+            if (ui.TabButton(682, 100, 204, 64, unlocks.FeatureOpen(FeatureId.Presets)
                 ? "ĐỘI LƯU"
                 : "ĐỘI LƯU · ẢI " + unlocks.FeatureStage(FeatureId.Presets), game.tab == TabId.Presets, "Interface/Cats/Tab-presets"))
             {
                 game.tab = TabId.Presets;
             }
 
-            unlocks.FeatureBadge(682, 106, 204, 54, FeatureId.Presets, label: FeatureUnlocks.LockLabel.None);
+            unlocks.FeatureBadge(682, 100, 204, 64, FeatureId.Presets, label: FeatureUnlocks.LockLabel.None);
         }
 
         // ================= Đội hình (MÀN DỌC) =================
@@ -89,7 +89,7 @@ namespace CatTanks
             TeamFloors();
             TeamInfantryPanel();
             bool turretSlot = teamSlot.StartsWith("tur-", StringComparison.Ordinal);
-            if (ui.Button(640, 996, 228, 56, "Gỡ khỏi ô", !turretSlot && !string.IsNullOrEmpty(TeamSlotValue()), normalSpriteKey: "blue"))
+            if (ui.Button(636, 992, 234, 64, "Gỡ khỏi ô", !turretSlot && !string.IsNullOrEmpty(TeamSlotValue()), normalSpriteKey: "blue"))
             {
                 SetTeamSlot("");
             }
@@ -105,7 +105,7 @@ namespace CatTanks
                 float y = 184 + (4 - i) * 90;
                 var f = game.profile.floors[i];
                 bool open = i < game.profile.FloorCount;
-                ui.Text(32, y + 22, 92, "Tầng " + (i + 1), ui.subtitle, 36);
+                ui.Text(30, y + 20, 96, "Tầng " + (i + 1), ui.subtitle, 40, align: TextAnchor.MiddleLeft, size: 25);
                 if (ui.IllustratedButton(128, y, 364, 80, open
                     ? game.db.Weapon(f.turret).name
                     : "Cấp " + i * 20, open
@@ -154,7 +154,7 @@ namespace CatTanks
                     teamSlot = "inf-" + i;
                 if (!ui.dispatchOnly && open && string.IsNullOrEmpty(id) && ui.lastButton.layout && ui.lastButton.layout.icon)
                     ui.lastButton.layout.icon.color = new Color(1, 1, 1, .35f);
-                ui.Enlarge(19);
+                ui.Enlarge(22);
             }
 
             float specialty = game.db.B("cats.specialtyBonus");
@@ -164,7 +164,7 @@ namespace CatTanks
                 ui.small,
                 76);
             ui.Surface(16, 986, 868, 76, Color.white, catsFrame: "Ink");
-            ui.Text(34, 1004, 590, "ĐANG CHỌN: " + TeamSlotName(), ui.subtitle, 40, size: 23);
+            ui.Text(34, 1004, 590, "ĐANG CHỌN: " + TeamSlotName(), ui.subtitle, 40, size: 25);
         }
 
         // Lưới chọn ở đáy: pháo khi đang chọn ô pháo, còn lại là mèo. 5 cột × 2 hàng, mỗi trang 10 ô.
@@ -172,7 +172,7 @@ namespace CatTanks
         {
             const float gx = 32, gy = 1136, cw = 160, ch = 214, sx = 168, sy = 226;
             ui.Surface(16, 1074, 868, 518, Color.white, catsFrame: "Ink");
-            ui.Text(34, 1084, 560, turretSlot ? "THÁP PHÁO ĐANG CÓ · chạm để đổi" : "MÈO TRONG DOANH TRẠI · chạm để xếp vào ô", ui.subtitle, 36, size: 22);
+            ui.Text(34, 1084, 560, turretSlot ? "THÁP PHÁO ĐANG CÓ · chạm để đổi" : "MÈO TRONG DOANH TRẠI · chạm để xếp vào ô", ui.subtitle, 40, size: 23);
             if (turretSlot)
             {
                 for (int i = 0; i < game.profile.turrets.Count && i < 10; i++)
@@ -189,7 +189,7 @@ namespace CatTanks
                         content: StudioButtonLayout.Content.Tile,
                         selected: TeamSlotValue() == t.id))
                         SetTeamSlot(t.id);
-                    ui.Enlarge(18);
+                    ui.Enlarge(22);
                     if (floor >= 0)
                         ui.Text(x, y + 6, cw, "Tầng " + (floor + 1), ui.small, 26, align: TextAnchor.UpperCenter);
                     popupUi.StatPill(x + 8,
@@ -205,21 +205,21 @@ namespace CatTanks
                 teamCatPage = Mathf.Clamp(teamCatPage, 0, pages - 1);
                 if (pages > 1)
                 {
-                    ui.Text(640, 1090, 80, $"{teamCatPage + 1}/{pages}", ui.small, 30, align: TextAnchor.UpperCenter);
-                    if (ui.IllustratedButton(724,
-                        1082,
-                        72,
-                        46,
+                    ui.Text(636, 1078, 80, $"{teamCatPage + 1}/{pages}", ui.small, 54, align: TextAnchor.MiddleCenter);
+                    if (ui.IllustratedButton(720,
+                        1078,
+                        74,
+                        54,
                         "‹",
                         "UiBack",
                         teamCatPage > 0,
                         content: StudioButtonLayout.Content.Symbol,
                         normalSpriteKey: "blue"))
                         teamCatPage--;
-                    if (ui.IllustratedButton(802,
-                        1082,
-                        72,
-                        46,
+                    if (ui.IllustratedButton(800,
+                        1078,
+                        74,
+                        54,
                         "›",
                         "UiNext",
                         teamCatPage < pages - 1,
@@ -245,7 +245,7 @@ namespace CatTanks
                         content: StudioButtonLayout.Content.Tile,
                         selected: TeamSlotValue() == c.id))
                         SetTeamSlot(c.id);
-                    ui.Enlarge(18);
+                    ui.Enlarge(22);
                     if (place != null)
                         ui.Text(x, y + 6, cw, place, ui.small, 26, align: TextAnchor.UpperCenter);
                     bool suited = game.db.Cat(c.id).specialty == (teamSlot.StartsWith("op-", StringComparison.Ordinal) ? "operator" : "infantry");
@@ -342,7 +342,7 @@ namespace CatTanks
         {
             ui.Text(26, 108, 436, "Ba đội hình dự phòng", ui.title, 55, size: 30);
             TeamTabs();
-            ui.Text(26, 168, 848, "Lưu bố trí tầng, bộ binh, kỹ năng và quái đồng hành. Nâng cấp nhân vật dùng chung giữa các đội.", ui.label, 64, size: 21);
+            ui.Text(26, 168, 848, "Lưu bố trí tầng, bộ binh, kỹ năng và quái đồng hành. Nâng cấp nhân vật dùng chung giữa các đội.", ui.label, 68, size: 23);
             for (int i = 0; i < 3; i++)
             {
                 float y = 240 + i * 416;
@@ -380,7 +380,7 @@ namespace CatTanks
                     game.Notify("Đã lưu đội " + (i + 1));
                 }
 
-                ui.Enlarge(22);
+                ui.Enlarge(25);
                 if (ui.Button(452, y + 304, 416, 80, "DÙNG ĐỘI NÀY", p != null, true))
                 {
                     game.profile.LoadPreset(i);
@@ -413,7 +413,7 @@ namespace CatTanks
             ui.Art(16, 96, 56, 58, "Interface/Cats/Tab-skills");
             ui.Text(80, 100, 560, "Kỹ năng chiến thuật", ui.title, 54, size: 36);
             ui.Art(16, 160, 32, 32, "Interface/Cats/InfoIcon");
-            ui.Text(56, 162, 820, "Lõi kỹ năng nhận ở ải trùm · chọn một ô, chọn kỹ năng ở dưới rồi bấm DÙNG", ui.small, 34, size: 20);
+            ui.Text(56, 162, 820, "Lõi kỹ năng nhận ở ải trùm · chọn một ô, chọn kỹ năng ở dưới rồi bấm DÙNG", ui.small, 34, size: 22);
             SectionPanel(10, 200, 880, 216);
             ui.Text(28, 208, 400, "BỘ KỸ NĂNG", ui.subtitle, 36, size: 27);
             for (int slot = 0; slot < 4; slot++)
@@ -442,7 +442,7 @@ namespace CatTanks
                     }
                 }
 
-                ui.Enlarge(21);
+                ui.Enlarge(23);
             }
         }
 
@@ -552,7 +552,7 @@ namespace CatTanks
                 ui.subtitle,
                 39,
                 size: 26);
-            ui.Text(236, 150, 640, $"Giáp cấp {game.profile.hpLevel} · Mở tầng tại cấp chỉ huy 20 / 40 / 60 / 80", ui.small, 34, size: 19);
+            ui.Text(236, 150, 640, $"Giáp cấp {game.profile.hpLevel} · Mở tầng tại cấp chỉ huy 20 / 40 / 60 / 80", ui.small, 34, size: 22);
             if (ui.IllustratedButton(236,
                 194,
                 636,
@@ -670,7 +670,7 @@ namespace CatTanks
                 game.Changed("Đã nâng sao pháo");
             }
 
-            ui.Enlarge(22);
+            ui.Enlarge(25);
             ui.Surface(26, 1326, 848, 246, Color.white, catsFrame: "CombatPlate");
             ui.Art(44, 1342, 44, 44, StudioCanvas.RewardIcon(ResourceId.Coins));
             ui.Text(96, 1348, 150, CatTanksGame.N(coin), ui.subtitle, 40, size: 29);
@@ -714,7 +714,7 @@ namespace CatTanks
             ui.Text(32, 416, 420, $"BỘ SƯU TẬP {game.profile.pets.Count}/20", ui.subtitle, 36);
             ui.Bar(32, 458, 380, 18, next > 0 ? Mathf.Clamp01(game.profile.pets.Count / (float)next) : 1, ui.cyan);
             ui.Text(428, 450, 180, next > 0 ? "Mốc " + next + " loài" : "Đã đủ mốc", ui.small, 30);
-            if (ui.Button(624, 430, 244, 56, claimable > 0 ? "NHẬN THƯỞNG" : "CHƯA ĐẠT", claimable > 0, claimable > 0))
+            if (ui.Button(624, 424, 244, 68, claimable > 0 ? "NHẬN THƯỞNG" : "CHƯA ĐẠT", claimable > 0, claimable > 0))
             {
                 game.profile.collectionClaimed.Add(claimable);
                 game.profile.Grant(game.db.balance["monsters"]["rewards"][claimable.ToString()].ToObject<Dictionary<string, int>>());
@@ -739,23 +739,23 @@ namespace CatTanks
 
             game.scroll = ui.BeginScroll(new Rect(28, 528, 844, 446),
                 game.scroll,
-                new Rect(0, 0, 836, Mathf.Ceil(game.profile.pets.Count / 5f) * 166));
+                new Rect(0, 0, 836, Mathf.Ceil(game.profile.pets.Count / 4f) * 176));
             for (int i = 0; i < game.profile.pets.Count; i++)
             {
                 var p = game.profile.pets[i];
-                float x = i % 5 * 168, y = i / 5 * 166;
+                float x = i % 4 * 210, y = i / 4 * 176;
                 if (ui.IllustratedButton(x,
                     y,
-                    160,
-                    156,
+                    202,
+                    166,
                     game.db.Monster(p.id).name,
                     p.id,
                     content: StudioButtonLayout.Content.Tile,
                     selected: game.selectedPet == i))
                     game.selectedPet = i;
-                ui.Enlarge(17);
-                ui.Text(x + 8, y + 6, 70, "Lv " + p.level, ui.subtitle, 30);
-                ui.Stars(x + 152 - p.stars * 16, y + 10, 15, p.stars);
+                ui.Enlarge(23);
+                ui.Text(x + 10, y + 4, 90, "Lv " + p.level, ui.subtitle, 36, size: 25);
+                ui.Stars(x + 194 - p.stars * 20, y + 10, 19, p.stars);
             }
 
             ui.EndScroll();
@@ -814,7 +814,7 @@ namespace CatTanks
                 }
             }
 
-            ui.Enlarge(24);
+            ui.Enlarge(30);
         }
 
         void PetStorageHeader()
@@ -833,7 +833,7 @@ namespace CatTanks
                 "item-beastCage",
                 game.profile.Get(ResourceId.BeastCage) > 0))
                 OpenCage(false);
-            ui.Enlarge(20);
+            ui.Enlarge(25);
             if (ui.IllustratedButton(458,
                 192,
                 410,
@@ -842,7 +842,7 @@ namespace CatTanks
                 game.profile.Get(ResourceId.MoonCage) > 0,
                 true))
                 OpenCage(true);
-            ui.Enlarge(20);
+            ui.Enlarge(25);
         }
 
         // Ba ô đồng hành ra trận.
@@ -901,7 +901,7 @@ namespace CatTanks
                     }, choices.Select(v => string.IsNullOrEmpty(v) ? "item-beastCage" : v), infos, header);
                 }
 
-                ui.Enlarge(19);
+                ui.Enlarge(22);
             }
         }
 
@@ -934,7 +934,7 @@ namespace CatTanks
                 else
                 {
                     ui.Art(x + 58, y + 37, 58, 65, "Lock");
-                    ui.Text(x + 7, y + 121, 160, "Cần thêm mèo", ui.small, 44, align: TextAnchor.UpperCenter, size: 19);
+                    ui.Text(x + 7, y + 121, 160, "Cần thêm mèo", ui.small, 44, align: TextAnchor.UpperCenter, size: 22);
                 }
             }
 
@@ -1003,8 +1003,8 @@ namespace CatTanks
                 "Thêm ô khi vượt ải " + string.Join(" / ",
                     Profile.NexusUnlockStages()) + ". Mèo trong ô nhận cấp của neo thấp nhất, giới hạn theo bậc; không tiêu XP.",
                 ui.small,
-                74,
-                size: 21);
+                82,
+                size: 22);
         }
 
         // Mỗi chim chỉ đậu ở một ô: gỡ khỏi ô cũ (của mọi pháo) trước khi lắp vào ô mới.
@@ -1023,14 +1023,14 @@ namespace CatTanks
         internal void BarracksSectionChrome()
         {
             ui.Surface(0, 0, 900, 92, Color.white, catsFrame: "Header");
-            if (ui.IllustratedButton(10, 10, 83, 69, "‹", "UiBack", primary: true, content: StudioButtonLayout.Content.Symbol))
+            if (ui.IllustratedButton(6, 6, 90, 78, "‹", "UiBack", primary: true, content: StudioButtonLayout.Content.Symbol))
                 hubUi.StepBack();
             tutorial.GuideButton("back");
             ui.Text(102, 3, 262, hubUi.PageTitle, ui.title, 77, align: TextAnchor.MiddleLeft, size: 40);
             SectionWallet(370, "coins", "XU");
             SectionWallet(502, "gem", "NGỌC");
             SectionWallet(634, "summonScroll", "VÉ");
-            if (ui.IllustratedButton(768, 11, 122, 66, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue", content: StudioButtonLayout.Content.Symbol))
+            if (ui.IllustratedButton(768, 6, 126, 78, "Cài đặt", "Interface/Cats/SettingsIcon", normalSpriteKey: "blue", content: StudioButtonLayout.Content.Symbol))
                 game.modal = ModalId.Settings;
         }
 
@@ -1038,8 +1038,7 @@ namespace CatTanks
         {
             ui.Surface(x, 11, 126, 66, Color.white, catsFrame: "CombatPlate");
             ui.Art(x + 4, 19, 46, 50, StudioCanvas.RewardIcon(resource));
-            ui.Text(x + 52, 12, 70, StudioCanvas.CompactNumber(game.profile.Get(resource)), ui.subtitle, 34, size: 22);
-            ui.Text(x + 52, 45, 70, caption, ui.small, 26, size: 16);
+            ui.Text(x + 52, 11, 70, StudioCanvas.CompactNumber(game.profile.Get(resource)), ui.subtitle, 66, align: TextAnchor.MiddleLeft, size: 26);
         }
 
         void SectionPanel(float x, float y, float width, float height) => ui.Surface(x, y, width, height, Color.white, catsFrame: "BarracksFrame");

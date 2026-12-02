@@ -106,19 +106,19 @@ namespace CatTanks
 
             var entries = BookEntries();
             ui.Surface(30, 290, 840, 640, Color.white, catsFrame: "Roster");
-            game.scroll = ui.BeginScroll(new Rect(44, 304, 812, 612), game.scroll, new Rect(0, 0, 804, Mathf.Ceil(entries.Count / 5f) * 190));
+            game.scroll = ui.BeginScroll(new Rect(44, 304, 812, 612), game.scroll, new Rect(0, 0, 804, Mathf.Ceil(entries.Count / 4f) * 190));
             for (int i = 0; i < entries.Count; i++)
             {
-                if (ui.IllustratedButton(i % 5 * 162,
-                    i / 5 * 190,
-                    154,
+                if (ui.IllustratedButton(i % 4 * 203,
+                    i / 4 * 190,
+                    195,
                     180,
                     entries[i].name,
                     entries[i].asset,
                     content: StudioButtonLayout.Content.Tile,
                     selected: bookPick == i))
                     bookPick = i;
-                ui.Enlarge(17);
+                ui.Enlarge(22);
             }
 
             ui.EndScroll();

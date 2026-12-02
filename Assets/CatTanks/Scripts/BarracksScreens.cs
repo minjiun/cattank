@@ -73,9 +73,9 @@ namespace CatTanks
         internal void RosterUI()
         {
             ui.Text(26, 108, 470, "Những người giữ pháo đài", ui.title, 55, size: 34);
-            ui.Text(500, 120, 180, $"{game.profile.cats.Count}/{game.db.cats.Count} mèo", ui.subtitle, 40, align: TextAnchor.UpperRight);
+            ui.Text(500, 118, 376, $"{game.profile.cats.Count}/{game.db.cats.Count} mèo", ui.subtitle, 42, align: TextAnchor.UpperRight);
             for (int i = 0; i < RoleKeys.Length; i++)
-                if (ui.TabButton(20 + i * 124, 170, 116, 54, RoleName(RoleKeys[i]), rosterRole == RoleKeys[i]))
+                if (ui.TabButton(20 + i % 4 * 216, 166 + i / 4 * 70, 208, 62, RoleName(RoleKeys[i]), rosterRole == RoleKeys[i]))
                 {
                     rosterRole = RoleKeys[i];
                     rosterPage = 0;
@@ -86,21 +86,21 @@ namespace CatTanks
             rosterPage = Mathf.Clamp(rosterPage, 0, pages - 1);
             if (pages > 1)
             {
-                ui.Text(690, 120, 60, $"{rosterPage + 1}/{pages}", ui.small, 30, align: TextAnchor.UpperCenter);
-                if (ui.IllustratedButton(756,
-                    108,
-                    58,
-                    50,
+                ui.Text(668, 236, 72, $"{rosterPage + 1}/{pages}", ui.subtitle, 62, align: TextAnchor.MiddleCenter);
+                if (ui.IllustratedButton(744,
+                    236,
+                    64,
+                    62,
                     "‹",
                     "UiBack",
                     rosterPage > 0,
                     content: StudioButtonLayout.Content.Symbol,
                     normalSpriteKey: "blue"))
                     rosterPage--;
-                if (ui.IllustratedButton(822,
-                    108,
-                    58,
-                    50,
+                if (ui.IllustratedButton(814,
+                    236,
+                    64,
+                    62,
                     "›",
                     "UiNext",
                     rosterPage < pages - 1,
@@ -118,7 +118,7 @@ namespace CatTanks
 
         void RosterCardGrid(int skip)
         {
-            ui.Surface(16, 236, 868, 1078, Color.white, catsFrame: "Roster");
+            ui.Surface(16, 306, 868, 1008, Color.white, catsFrame: "Roster");
             int shown = 0;
             for (int i = 0; i < game.profile.cats.Count && shown < RosterPerPage; i++)
             {
@@ -132,10 +132,10 @@ namespace CatTanks
                     continue;
                 }
 
-                float x = 36 + shown % 4 * 210, y = 254 + shown / 4 * 262;
+                float x = 36 + shown % 4 * 210, y = 322 + shown / 4 * 246;
                 shown++;
                 int rank = RarityRank(def.rarity);
-                if (ui.IllustratedButton(x, y, 198, 250, def.name, c.id, content: StudioButtonLayout.Content.Tile, selected: game.selectedCat == i))
+                if (ui.IllustratedButton(x, y, 198, 236, def.name, c.id, content: StudioButtonLayout.Content.Tile, selected: game.selectedCat == i))
                 {
                     game.selectedCat = i;
                     game.tab = TabId.Cat;
@@ -146,7 +146,7 @@ namespace CatTanks
                 ui.Enlarge(25);
                 if (unlocks.CanLevelCat(c))
                     tutorial.GuideButton("cat", true);
-                ui.Text(x + 14, y + 10, 80, "Lv " + c.level, ui.subtitle, 32);
+                ui.Text(x + 14, y + 8, 100, "Lv " + c.level, ui.subtitle, 38);
                 ui.Stars(x + 188 - rank * 19, y + 10, 18, rank);
                 unlocks.RedDot(x, y, 198, unlocks.CanLevelCat(c));
             }
@@ -193,7 +193,7 @@ namespace CatTanks
 
                 if (!ui.dispatchOnly)
                     ui.SetButtonSprite(ui.lastButton, "blue");
-                ui.Enlarge(21);
+                ui.Enlarge(24);
                 unlocks.FeatureBadge(x, 1326, 168, 124, gate, keys[i] == "skills"
                     ? unlocks.DotSkills
                     : keys[i] == "monsters"
@@ -258,14 +258,14 @@ namespace CatTanks
             ui.Surface(10, 916, 880, 676, Color.white, catsFrame: "Detail");
             ui.Text(34, 924, 400, def.name, ui.title, 64, size: 46);
             ui.Surface(450, 936, 130, 46, Color.white, catsFrame: "Rarity");
-            ui.Text(450, 936, 130, def.rarity, ui.subtitle, 46, align: TextAnchor.MiddleCenter, size: 18);
+            ui.Text(450, 936, 130, def.rarity, ui.subtitle, 46, align: TextAnchor.MiddleCenter, size: 22);
             ui.Stars(596, 940, 34, RarityRank(def.rarity));
-            ui.Text(36, 984, 600, RoleName(def.role).ToUpper() + "  ·  Bậc " + cat.tier, ui.subtitle, 41, size: 23);
+            ui.Text(36, 984, 600, RoleName(def.role).ToUpper() + "  ·  Bậc " + cat.tier, ui.subtitle, 41, size: 25);
             int cap = (int)game.db.balance["ascension"]["levelCaps"][cat.tier];
             int effective = game.profile.EffectiveLevel(cat);
             ui.Surface(26, 1030, 848, 84, Color.white, catsFrame: "Ink");
             ui.Art(44, 1044, 56, 56, "Interface/Cats/PowerIcon");
-            ui.Text(112, 1038, 200, "LỰC CHIẾN", ui.subtitle, 30, size: 20);
+            ui.Text(112, 1034, 200, "LỰC CHIẾN", ui.subtitle, 32, size: 22);
             ui.Text(112,
                 1060,
                 300,
@@ -292,8 +292,8 @@ namespace CatTanks
                 1222,
                 830, $"Bản sao {cat.copies}/{copies}  ·  Tinh chất {CatTanksGame.N(game.profile.Get(ResourceId.SoulEssence))}/{essence}  ·  Di vật {cat.relic}/10",
                 ui.subtitle,
-                38,
-                size: 21);
+                40,
+                size: 23);
             if (ui.Button(26, 1264, 418, 68, "Thăng bậc", rank < tiers.Length - 1))
             {
                 if (cat.copies < copies)
@@ -316,7 +316,7 @@ namespace CatTanks
                 }
             }
 
-            if (ui.Button(26, 1342, 848, 58, "Tái chế 1 bản sao · +20 tinh chất", cat.copies > 0, normalSpriteKey: "blue"))
+            if (ui.Button(26, 1340, 848, 64, "Tái chế 1 bản sao · +20 tinh chất", cat.copies > 0, normalSpriteKey: "blue"))
                 popupUi.Pick("Tái chế bản sao " + def.name + "?", new[] { "Giữ lại bản sao", "Tái chế • Nhận 20 tinh chất" }, at =>
                 {
                     if (at == 1)
@@ -336,7 +336,7 @@ namespace CatTanks
             ui.Text(98, 1418, 150, CatTanksGame.N(goldCost), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 24);
             ui.Art(262, 1418, 40, 44, "item-catXp");
             ui.Text(310, 1418, 130, CatTanksGame.N(xpCost), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 24);
-            ui.Text(600, 1418, 256, $"Cấp {cat.level} › {cat.level + 1}", ui.subtitle, 44, align: TextAnchor.MiddleRight, size: 22);
+            ui.Text(600, 1418, 256, $"Cấp {cat.level} › {cat.level + 1}", ui.subtitle, 44, align: TextAnchor.MiddleRight, size: 25);
             if (ui.Button(44, 1468, 812, 104, "NÂNG CẤP", game.profile.Get(ResourceId.Coins) >= goldCost
                 && game.profile.Get(ResourceId.CatXp) >= xpCost, true))
             {
@@ -375,7 +375,7 @@ namespace CatTanks
                 : StudioButtonLayout.Content.Tile);
             if (!ui.dispatchOnly)
                 ui.SetButtonSprite(ui.lastButton, empty ? "blue" : "button");
-            ui.Enlarge(20);
+            ui.Enlarge(23);
             return clicked;
         }
 

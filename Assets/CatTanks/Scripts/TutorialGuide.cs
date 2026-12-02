@@ -611,8 +611,8 @@ namespace CatTanks
         bool GuideSkipButton(float boxY)
         {
             bool armed = Time.unscaledTime - guideSkipArmed < 3;
-            bool clicked = ui.Button(708, boxY - 30, 176, 54, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
-            ui.Enlarge(18);
+            bool clicked = ui.Button(664, boxY - 38, 220, 64, armed ? "CHẠM LẦN NỮA" : "BỎ QUA", normalSpriteKey: "blue");
+            ui.Enlarge(23);
             if (!clicked)
                 return false;
             if (armed)

@@ -88,16 +88,16 @@ namespace CatTanks
             ui.Art(-350, 0, 1600, 92, "Interface/Cats/Header");
             ui.Surface(10, 8, 262, 80, Color.white, catsFrame: "Ink");
             ui.Art(16, 13, 70, 70, ui.MascotArt("mascot_commander"));
-            ui.Text(92, 12, 174, game.profile.name, ui.subtitle, 32, size: 22);
-            ui.Text(92, 48, 64, "CẤP " + game.profile.accountLevel, ui.small, 26);
-            ui.Bar(156, 55, 106, 14, game.profile.accountXp / (float)(15 + game.profile.accountLevel * 4), ui.cyan);
+            ui.Text(92, 9, 174, game.profile.name, ui.subtitle, 36, size: 26);
+            ui.Text(92, 47, 96, "CẤP " + game.profile.accountLevel, ui.small, 32);
+            ui.Bar(190, 58, 74, 14, game.profile.accountXp / (float)(15 + game.profile.accountLevel * 4), ui.cyan);
             HomeWallet(280, ResourceId.Coins);
             HomeWallet(436, ResourceId.Gem);
             HomeWallet(592, ResourceId.SummonScroll);
             if (ui.IllustratedButton(752,
-                12,
+                8,
                 136,
-                68,
+                76,
                 "Cài đặt",
                 "Interface/Cats/SettingsIcon",
                 normalSpriteKey: "blue",
@@ -106,32 +106,32 @@ namespace CatTanks
             // Lối tắt phụ bên trái.
             if (HomeShortcut(116, "Bản đồ", "Map"))
                 game.modal = MapView;
-            if (HomeShortcut(230, "Bách khoa", "Book_1_Purple"))
+            if (HomeShortcut(246, "Bách khoa", "Book_1_Purple"))
                 popupUi.ToggleBook();
-            unlocks.FeatureBadge(14, 230, 104, 104, FeatureId.Book);
-            if (HomeShortcut(344, "Thử thách", "Badge_Crown") && unlocks.FeatureGate(FeatureId.Classic))
+            unlocks.FeatureBadge(14, 246, 122, 122, FeatureId.Book);
+            if (HomeShortcut(376, "Thử thách", "Badge_Crown") && unlocks.FeatureGate(FeatureId.Classic))
                 game.StartBattle(true);
-            unlocks.FeatureBadge(14, 344, 104, 104, FeatureId.Classic);
+            unlocks.FeatureBadge(14, 376, 122, 122, FeatureId.Classic);
             // Rương AFK ngay trên màn chính: thời gian treo, thanh 12 giờ, phần thưởng đang tích.
             float elapsed = Mathf.Clamp(Profile.Now - game.profile.lastIdle, 0, 43200);
             var idle = game.profile.Idle(Profile.Now);
             // MÀN DỌC: rương AFK (trái) và bảng ải + XUẤT KÍCH (phải) nằm trên mặt đường, ngay trên thanh điều hướng.
             const float ay = 672, sx = -800, sy = 670;
-            ui.Surface(14, 566 + ay, 350, 206, Color.white, catsFrame: "Ink");
+            ui.Surface(14, 546 + ay, 350, 226, Color.white, catsFrame: "Ink");
             tutorial.GuideWidget("afk");
             // Chạm rương để mở bảng chiến lợi phẩm chi tiết.
-            if (ui.IllustratedButton(26, 580 + ay, 124, 124, "Rương AFK", "item-afkChest", content: StudioButtonLayout.Content.Symbol))
+            if (ui.IllustratedButton(24, 554 + ay, 104, 104, "Rương AFK", "item-afkChest", content: StudioButtonLayout.Content.Symbol))
                 game.modal = PopupScreens.ChestModal;
             if (!ui.dispatchOnly && ui.lastButton.image)
                 ui.lastButton.image.color = Color.clear;
-            ui.Text(160, 578 + ay, 196, "RƯƠNG AFK", ui.subtitle, 32);
-            ui.Text(160,
-                608 + ay,
-                196, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
+            ui.Text(134, 554 + ay, 222, "RƯƠNG AFK", ui.subtitle, 38);
+            ui.Text(134,
+                588 + ay,
+                222, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
                 ui.title,
                 48,
                 size: 34);
-            ui.Bar(160, 660 + ay, 188, 14, elapsed / 43200, ui.gold);
+            ui.Bar(134, 640 + ay, 218, 14, elapsed / 43200, ui.gold);
             var gains = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int>>();
             foreach (var r in idle)
                 if (r.Value > 0 && gains.Count < 3)
@@ -140,31 +140,31 @@ namespace CatTanks
             {
                 string icon = StudioCanvas.RewardIcon(gains[i].Key);
                 if (icon != null)
-                    ui.Art(26 + i * 76, 714 + ay, 34, 34, icon);
-                ui.Text(62 + i * 76, 718 + ay, 44, "+" + StudioCanvas.CompactNumber(gains[i].Value), ui.small, 26);
+                    ui.Art(24 + i * 112, 664 + ay, 32, 32, icon);
+                ui.Text(58 + i * 112, 662 + ay, 76, "+" + StudioCanvas.CompactNumber(gains[i].Value), ui.small, 36, align: TextAnchor.MiddleLeft, size: 23);
             }
 
-            if (ui.Button(262, 706 + ay, 92, 54, "NHẬN", elapsed >= 60 && unlocks.FeatureOpen(FeatureId.Afk), true))
+            if (ui.Button(26, 702 + ay, 326, 60, "NHẬN", elapsed >= 60 && unlocks.FeatureOpen(FeatureId.Afk), true))
                 townUi.ClaimIdle();
-            ui.Enlarge(20);
-            unlocks.FeatureBadge(14, 566 + ay, 350, 206, FeatureId.Afk, unlocks.DotAfk, FeatureUnlocks.LockLabel.Long);
+            ui.Enlarge(27);
+            unlocks.FeatureBadge(14, 546 + ay, 350, 226, FeatureId.Afk, unlocks.DotAfk, FeatureUnlocks.LockLabel.Long);
             // Ải hiện tại và nút xuất kích ở góc phải dưới.
             ui.Surface(1176 + sx, 548 + sy, 510, 226, Color.white, catsFrame: "Board");
             ui.Text(1196 + sx, 560 + sy, 470, $"ẢI {stage.index:00} / {game.db.stages.Count}   ·   " + (stage.boss
                 ? "TRẬN TRÙM"
-                : "HÀNH QUÂN"), ui.small, 26, align: TextAnchor.UpperCenter);
-            if (ui.IllustratedButton(1196 + sx, 592 + sy, 48, 58, "‹", "UiBack", game.profile.selected > 1, true, StudioButtonLayout.Content.Symbol))
+                : "HÀNH QUÂN"), ui.small, 32, align: TextAnchor.UpperCenter);
+            if (ui.IllustratedButton(1196 + sx, 590 + sy, 62, 62, "‹", "UiBack", game.profile.selected > 1, true, StudioButtonLayout.Content.Symbol))
                 SelectStage(game.profile.selected - 1);
             ui.Enlarge(36);
-            ui.Text(1250 + sx, 592 + sy, 362, stage.name, ui.title, 58, align: TextAnchor.MiddleCenter, size: 30);
-            if (ui.IllustratedButton(1618 + sx, 592 + sy, 48, 58, "›", "UiNext", game.profile.selected < lastOpen, true, StudioButtonLayout.Content.Symbol))
+            ui.Text(1262 + sx, 592 + sy, 338, stage.name, ui.title, 58, align: TextAnchor.MiddleCenter, size: 30);
+            if (ui.IllustratedButton(1604 + sx, 590 + sy, 62, 62, "›", "UiNext", game.profile.selected < lastOpen, true, StudioButtonLayout.Content.Symbol))
                 SelectStage(game.profile.selected + 1);
             ui.Enlarge(36);
             ui.Text(1196 + sx,
                 648 + sy,
                 470, $"Lực chiến {CatTanksGame.N(power)} / {CatTanksGame.N(stage.recommendedPower)}   ·   " + (power >= stage.recommendedPower
                 ? "Sẵn sàng"
-                : "Nên nâng cấp"), ui.small, 26, align: TextAnchor.UpperCenter);
+                : "Nên nâng cấp"), ui.small, 32, align: TextAnchor.UpperCenter);
             if (ui.IllustratedButton(1196 + sx, 684 + sy, 470, 78, "XUẤT KÍCH", "Battle", primary: true))
                 game.modal = ModalId.Prebattle;
             ui.Enlarge(30);
@@ -228,7 +228,7 @@ namespace CatTanks
                     icon,
                     primary: true,
                     content: StudioButtonLayout.Content.Tile);
-                ui.Enlarge(22);
+                ui.Enlarge(25);
                 tutorial.GuideButton("nav" + index);
                 unlocks.NavBadge(index, index * 180 + 4, 762 + NavShift, 172, 136);
                 return open;
@@ -237,7 +237,7 @@ namespace CatTanks
             bool clicked = ui.IllustratedButton(index * 180 + 6, 792 + NavShift, 168, 104, value, icon, content: StudioButtonLayout.Content.Tile);
             if (!ui.dispatchOnly)
                 ui.SetButtonSprite(ui.lastButton, "button");
-            ui.Enlarge(19);
+            ui.Enlarge(23);
             tutorial.GuideButton("nav" + index);
             unlocks.NavBadge(index, index * 180 + 6, 792 + NavShift, 168, 104);
             return clicked;
@@ -247,10 +247,10 @@ namespace CatTanks
 
         bool HomeShortcut(float y, string value, string icon)
         {
-            bool clicked = ui.IllustratedButton(14, y, 104, 104, value, icon, content: StudioButtonLayout.Content.Tile);
+            bool clicked = ui.IllustratedButton(14, y, 122, 122, value, icon, content: StudioButtonLayout.Content.Tile);
             if (!ui.dispatchOnly)
                 ui.SetButtonSprite(ui.lastButton, "button");
-            ui.Enlarge(16);
+            ui.Enlarge(22);
             return clicked;
         }
 
@@ -258,7 +258,7 @@ namespace CatTanks
         {
             ui.Surface(x, 14, 150, 64, Color.white, catsFrame: "Ink");
             ui.Art(x + 6, 24, 44, 44, StudioCanvas.RewardIcon(resource));
-            ui.Text(x + 54, 24, 90, CatTanksGame.N(game.profile.Get(resource)), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 23);
+            ui.Text(x + 54, 24, 90, CatTanksGame.N(game.profile.Get(resource)), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 26);
         }
 
         void SubPageChrome()

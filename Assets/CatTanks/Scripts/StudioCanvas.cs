@@ -726,7 +726,7 @@ namespace CatTanks
                 item.text.fontSize = size.Value;
                 item.text.resizeTextForBestFit = true;
                 item.text.resizeTextMaxSize = size.Value;
-                item.text.resizeTextMinSize = 16;
+                item.text.resizeTextMinSize = 20;
             }
         }
 
@@ -767,7 +767,7 @@ namespace CatTanks
             if (Configure(item))
             {
                 item.rect.name = "Button • " + value.Replace('\n', ' ');
-                item.text.fontSize = h < 55 ? 17 : 19;
+                item.text.fontSize = h < 55 ? 22 : 25;
                 item.text.alignment = TextAnchor.MiddleCenter;
                 var tr = (RectTransform)item.text.transform;
                 tr.offsetMin = new Vector2(12, 5);
@@ -785,7 +785,7 @@ namespace CatTanks
                     item.text.color = C("#241333");
                 MarchLettering(item.text, goldLabel ? 0 : 1);
                 if (UsesSharedArt && useCodeGeometry && item.layout)
-                    item.layout.fontSize = h >= 55 ? 22 : 18;
+                    item.layout.fontSize = h >= 55 ? 27 : 23;
             }
 
             var colors = item.button.colors;
@@ -904,7 +904,7 @@ namespace CatTanks
             if (UsesMarchArt && content == StudioButtonLayout.Content.Illustrated)
                 layout.fontSize = 24;
             if (UsesSharedArt)
-                layout.fontSize = content == StudioButtonLayout.Content.Tile ? 20 : w >= 200 ? 22 : 18;
+                layout.fontSize = content == StudioButtonLayout.Content.Tile ? 23 : w >= 200 ? 27 : 23;
             if (!layout.icon)
                 layout.icon = ButtonImage("Artwork", item.rect);
             layout.icon.sprite = UiArt(artKey);
@@ -1116,7 +1116,7 @@ namespace CatTanks
             {
                 StudioNineSlice.Apply(item.image, theme ? theme.Get("input") : null, 12);
                 item.image.color = C("#d9e9ff");
-                item.text.fontSize = 22;
+                item.text.fontSize = 26;
                 item.text.color = C("#16213b");
                 item.text.alignment = TextAnchor.MiddleLeft;
             }
@@ -1140,12 +1140,12 @@ namespace CatTanks
             strongFont = Resources.Load<Font>("UI/Fonts/Nunito-Black");
             if (!font)
                 font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label = new StudioTextStyle(20, C("#e4eafa"));
-            small = new StudioTextStyle(17, C("#aabbd6"));
+            label = new StudioTextStyle(25, C("#e4eafa"));
+            small = new StudioTextStyle(22, C("#aabbd6"));
             title = new StudioTextStyle(34, C("#fff0bc"), FontStyle.Bold);
-            subtitle = new StudioTextStyle(23, C("#e4eafa"), FontStyle.Bold);
-            hudText = new StudioTextStyle(16, Color.white, FontStyle.Bold);
-            hudMeta = new StudioTextStyle(15, C("#e8f4ff"));
+            subtitle = new StudioTextStyle(28, C("#e4eafa"), FontStyle.Bold);
+            hudText = new StudioTextStyle(21, Color.white, FontStyle.Bold);
+            hudMeta = new StudioTextStyle(20, C("#e8f4ff"));
         }
 
         Font font;
@@ -1194,7 +1194,7 @@ namespace CatTanks
             Surface(x + (w - bw) / 2, y - 34, bw, 76, Color.white, catsFrame: "Violet");
             Text(x + (w - bw) / 2, y - 34, bw, heading, title, 76, align: TextAnchor.MiddleCenter);
             if (closable
-                && IllustratedButton(x + w - 54, y - 26, 66, 66, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
+                && IllustratedButton(x + w - 62, y - 36, 80, 80, "X", "UiClose", content: StudioButtonLayout.Content.Symbol, normalSpriteKey: "blue"))
                 game.modal = ModalId.None;
             if (closable)
                 Enlarge(30);
@@ -1205,13 +1205,13 @@ namespace CatTanks
         {
             Surface(70, y, 760, 74, Color.white, catsFrame: "Ink");
             Art(88, y + 13, 48, 48, icon);
-            Text(150, y + 18, 280, name, subtitle, 38);
+            Text(150, y + 16, 300, name, subtitle, 42);
         }
 
         internal bool TogglePill(float y, bool on)
         {
-            bool clicked = Button(630, y + 10, 184, 54, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
-            Enlarge(22);
+            bool clicked = Button(610, y + 6, 206, 62, on ? "BẬT" : "TẮT", true, on, on ? "button" : "blue");
+            Enlarge(26);
             return clicked;
         }
 

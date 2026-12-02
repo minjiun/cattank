@@ -49,7 +49,7 @@ namespace CatTanks
             string value = label == LockLabel.Long ? FeatureLockText(id) : "Ải " + FeatureStage(id);
             float pw = label == LockLabel.Long ? 156 : 78, px = x + (w - pw) / 2, py = y + h - 36;
             Decal(px, py, pw, 30, null, LabelPlate);
-            ui.Text(px + .25f, py + .25f, pw, "<color=#ffe461>" + value + "</color>", ui.small, 30, true, true, TextAnchor.MiddleCenter, 19);
+            ui.Text(px + .25f, py + .25f, pw, "<color=#ffe461>" + value + "</color>", ui.small, 30, true, true, TextAnchor.MiddleCenter, 22);
         }
 
         // Thẻ công trình ở Thành mèo: ổ khóa lớn giữa thẻ, mốc mở đã có ở dòng trạng thái phía trên.
