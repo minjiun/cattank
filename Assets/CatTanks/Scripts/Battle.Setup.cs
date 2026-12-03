@@ -40,10 +40,13 @@ namespace CatTanks
             BuildTowers(save);
             BuildInfantry(save);
             BuildCompanions(save);
-            maxHp = Mathf.Floor(Mathf.Min(maxHp, save.MaxHp * BattleTuning.CompanionHpCap));
+            // HP của mèo ra trận cộng vào máu pháo đài: quái đánh trúng mèo thì pháo đài chịu, nên máu của mèo nằm ở đây.
+            maxHp = Mathf.Floor(Mathf.Min(maxHp, save.MaxHp * BattleTuning.CompanionHpCap)) + save.CrewHp(db);
             hp = maxHp;
             energyRegen = Mathf.Min(BattleTuning.EnergyRegenCap, energyRegen);
             BuildSkills(save);
+            if (arena)
+                BuildEnemySkills(save);
         }
 
         // Đấu trường dùng lại các đợt quái của ải, mạnh yếu theo chênh lệch điểm hạng và không có trùm.
@@ -109,22 +112,23 @@ namespace CatTanks
             }
         }
 
-        // Năm ô bộ binh; ô trống vẫn có một mèo mặc định yếu hơn.
+        // Bộ binh: chỉ những mèo người chơi đã xếp vào ô đã mở. Ô trống hoặc chưa mở thì không có ai ra trận.
         void BuildInfantry(Profile save)
         {
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < save.SquadCount && i < save.squad.Length; i++)
             {
-                var c = i < save.SquadCount ? save.cats.Find(v => v.id == save.squad[i]) : null;
-                var stats = c == null ? null : save.Stats(c, db, "infantry");
-                string gun = c == null ? "gun-0" : db.Cat(c.id).gun ?? c.id.Replace("cat-", "gun-");
-                if (c != null && c.gear.TryGetValue("weapon", out var uid))
+                var c = save.cats.Find(v => v.id == save.squad[i]);
+                if (c == null)
+                    continue;
+                var stats = save.Stats(c, db, "infantry");
+                string gun = db.Cat(c.id).gun ?? c.id.Replace("cat-", "gun-");
+                if (c.gear.TryGetValue("weapon", out var uid))
                     gun = save.gear.Find(g => g.uid == uid)?.id ?? gun;
                 var w = db.Weapon(gun).Copy();
-                w.damage *= stats == null ? BattleTuning.EmptyInfantryDamage : 1 + stats["atk"] / BattleTuning.InfantryAtkStep;
-                if (stats != null)
-                    w.rate = Mathf.Max(BattleTuning.MinFireInterval, w.rate / (1 + stats["speed"] / BattleTuning.InfantrySpeedStep));
-                var u = AddUnit(UnitRole.Infantry, i, c?.id ?? "cat-0", w, stats == null ? BattleTuning.EmptySlotHp : stats["maxHp"]);
-                u.defense = stats == null ? 0 : stats["def"];
+                w.damage *= 1 + stats["atk"] / BattleTuning.InfantryAtkStep;
+                w.rate = Mathf.Max(BattleTuning.MinFireInterval, w.rate / (1 + stats["speed"] / BattleTuning.InfantrySpeedStep));
+                var u = AddUnit(UnitRole.Infantry, i, c.id, w, stats["maxHp"]);
+                u.defense = stats["def"];
             }
         }
 
@@ -164,17 +168,49 @@ namespace CatTanks
                 var s = db.skills.Find(v => v.id == id);
                 if (s == null || !save.SkillUnlocked(s))
                     continue;
-                var copy = s.Copy();
-                int level = save.skillLevels.TryGetValue(id, out int n) ? n : 1;
-                copy.cost = Mathf.FloorToInt(copy.baseCost * Mathf.Max(BattleTuning.SkillMinCostFraction,
-                    1 - BattleTuning.SkillCostPerLevel * (level - 1)));
-                copy.cooldown = Mathf.Max(BattleTuning.SkillMinCooldown, copy.baseCd - BattleTuning.SkillCooldownPerLevel * (level - 1));
-                copy.damage *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
-                copy.healVehicle *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
-                copy.healPct *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
-                copy.rocketDamage *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
-                copy.hpPct *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
-                skills.Add(copy);
+                skills.Add(SkillAtLevel(s, save.skillLevels.TryGetValue(id, out int n) ? n : 1));
+            }
+        }
+
+        static SkillDef SkillAtLevel(SkillDef s, int level)
+        {
+            var copy = s.Copy();
+            copy.cost = Mathf.FloorToInt(copy.baseCost * Mathf.Max(BattleTuning.SkillMinCostFraction,
+                1 - BattleTuning.SkillCostPerLevel * (level - 1)));
+            copy.cooldown = Mathf.Max(BattleTuning.SkillMinCooldown, copy.baseCd - BattleTuning.SkillCooldownPerLevel * (level - 1));
+            copy.damage *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
+            copy.healVehicle *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
+            copy.healPct *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
+            copy.rocketDamage *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
+            copy.hpPct *= 1 + BattleTuning.SkillPowerPerLevel * (level - 1);
+            return copy;
+        }
+
+        // Đấu trường: đối thủ có bộ kỹ năng riêng, không phụ thuộc người chơi đang lắp gì.
+        // Lấy tối đa 4 kỹ năng đầu trong ArenaKit mà tiến độ của người chơi đã mở, ở cấp kỹ năng cao nhất của người chơi.
+        static readonly string[] ArenaKit =
+        {
+            SkillId.Heal,
+            SkillId.Barrage,
+            SkillId.Shield,
+            SkillId.Freeze,
+            SkillId.Rally,
+            SkillId.Drone,
+            SkillId.Orbital,
+            SkillId.Decoy,
+            SkillId.Kamikaze
+        };
+        void BuildEnemySkills(Profile save)
+        {
+            int level = Mathf.Clamp(save.skillLevels.Count == 0 ? 1 : save.skillLevels.Values.Max(), 1, 8);
+            foreach (string id in ArenaKit)
+            {
+                var s = db.skills.Find(v => v.id == id);
+                if (s == null || !save.SkillUnlocked(s))
+                    continue;
+                enemySkills.Add(SkillAtLevel(s, level));
+                if (enemySkills.Count == 4)
+                    break;
             }
         }
 

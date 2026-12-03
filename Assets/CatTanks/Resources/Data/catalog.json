@@ -1313,9 +1313,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.0369,
-          "enemyAtkMult": 2.0791,
-          "bossHpMult": 0.0648,
+          "enemyHpMult": 0.8229,
+          "enemyAtkMult": 1.65,
+          "bossHpMult": 0.0514,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1367,9 +1367,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.0549,
-          "enemyAtkMult": 2.1203,
-          "bossHpMult": 0.0659,
+          "enemyHpMult": 0.8432,
+          "enemyAtkMult": 1.6948,
+          "bossHpMult": 0.0527,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1421,9 +1421,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.0549,
-          "enemyAtkMult": 2.1256,
-          "bossHpMult": 0.0659,
+          "enemyHpMult": 0.8432,
+          "enemyAtkMult": 1.699,
+          "bossHpMult": 0.0527,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1475,9 +1475,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.2011,
-          "enemyAtkMult": 2.4263,
-          "bossHpMult": 0.0751,
+          "enemyHpMult": 0.9936,
+          "enemyAtkMult": 2.0071,
+          "bossHpMult": 0.0621,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1530,9 +1530,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.6805,
-          "enemyAtkMult": 3.4029,
-          "bossHpMult": 0.105,
+          "enemyHpMult": 1.436,
+          "enemyAtkMult": 2.908,
+          "bossHpMult": 0.0898,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1590,9 +1590,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.4291,
-          "enemyAtkMult": 2.9011,
-          "bossHpMult": 0.0893,
+          "enemyHpMult": 1.2635,
+          "enemyAtkMult": 2.5649,
+          "bossHpMult": 0.079,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1647,9 +1647,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.5258,
-          "enemyAtkMult": 3.105,
-          "bossHpMult": 0.0954,
+          "enemyHpMult": 1.4142,
+          "enemyAtkMult": 2.8778,
+          "bossHpMult": 0.0884,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1701,9 +1701,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.5258,
-          "enemyAtkMult": 3.1126,
-          "bossHpMult": 0.0954,
+          "enemyHpMult": 1.4142,
+          "enemyAtkMult": 2.8849,
+          "bossHpMult": 0.0884,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1755,9 +1755,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.5572,
-          "enemyAtkMult": 3.1845,
-          "bossHpMult": 0.0973,
+          "enemyHpMult": 1.5327,
+          "enemyAtkMult": 3.1343,
+          "bossHpMult": 0.0958,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1813,9 +1813,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.7858,
-          "enemyAtkMult": 3.6609,
-          "bossHpMult": 0.1116,
+          "enemyHpMult": 1.5347,
+          "enemyAtkMult": 3.1462,
+          "bossHpMult": 0.0959,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1874,9 +1874,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.833,
-          "enemyAtkMult": 3.7669,
-          "bossHpMult": 0.1146,
+          "enemyHpMult": 1.7358,
+          "enemyAtkMult": 3.5671,
+          "bossHpMult": 0.1085,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1928,9 +1928,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0648,
-          "enemyAtkMult": 4.2536,
-          "bossHpMult": 0.1291,
+          "enemyHpMult": 1.8974,
+          "enemyAtkMult": 3.9087,
+          "bossHpMult": 0.1186,
           "enemySpeedMult": 2.5
         }
       ],
@@ -1985,9 +1985,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0648,
-          "enemyAtkMult": 4.2639,
-          "bossHpMult": 0.1291,
+          "enemyHpMult": 1.8974,
+          "enemyAtkMult": 3.9182,
+          "bossHpMult": 0.1186,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2039,9 +2039,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1849,
-          "enemyAtkMult": 4.5227,
-          "bossHpMult": 0.1366,
+          "enemyHpMult": 1.8947,
+          "enemyAtkMult": 3.9221,
+          "bossHpMult": 0.1184,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2094,9 +2094,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.8788,
-          "enemyAtkMult": 3.8985,
-          "bossHpMult": 0.1174,
+          "enemyHpMult": 1.6263,
+          "enemyAtkMult": 3.3745,
+          "bossHpMult": 0.1016,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2156,9 +2156,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.7629,
-          "enemyAtkMult": 3.6669,
-          "bossHpMult": 0.1102,
+          "enemyHpMult": 1.724,
+          "enemyAtkMult": 3.586,
+          "bossHpMult": 0.1078,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2211,9 +2211,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.7883,
-          "enemyAtkMult": 3.7287,
-          "bossHpMult": 0.1118,
+          "enemyHpMult": 1.7451,
+          "enemyAtkMult": 3.6386,
+          "bossHpMult": 0.1091,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2266,9 +2266,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.7883,
-          "enemyAtkMult": 3.7376,
-          "bossHpMult": 0.1118,
+          "enemyHpMult": 1.7451,
+          "enemyAtkMult": 3.6473,
+          "bossHpMult": 0.1091,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2324,9 +2324,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.8648,
-          "enemyAtkMult": 3.9067,
-          "bossHpMult": 0.1165,
+          "enemyHpMult": 1.8314,
+          "enemyAtkMult": 3.8369,
+          "bossHpMult": 0.1145,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2380,9 +2380,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.8277,
-          "enemyAtkMult": 3.8381,
-          "bossHpMult": 0.1142,
+          "enemyHpMult": 1.5957,
+          "enemyAtkMult": 3.3511,
+          "bossHpMult": 0.0997,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2442,9 +2442,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0362,
-          "enemyAtkMult": 4.2863,
-          "bossHpMult": 0.1273,
+          "enemyHpMult": 2.0214,
+          "enemyAtkMult": 4.2551,
+          "bossHpMult": 0.1263,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2500,9 +2500,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0961,
-          "enemyAtkMult": 4.4227,
-          "bossHpMult": 0.131,
+          "enemyHpMult": 2.0988,
+          "enemyAtkMult": 4.4284,
+          "bossHpMult": 0.1312,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2555,9 +2555,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0961,
-          "enemyAtkMult": 4.4332,
-          "bossHpMult": 0.131,
+          "enemyHpMult": 2.0988,
+          "enemyAtkMult": 4.4389,
+          "bossHpMult": 0.1312,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2610,9 +2610,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0406,
-          "enemyAtkMult": 4.3261,
-          "bossHpMult": 0.1275,
+          "enemyHpMult": 2.0564,
+          "enemyAtkMult": 4.3596,
+          "bossHpMult": 0.1285,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2666,9 +2666,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.9146,
-          "enemyAtkMult": 4.0686,
-          "bossHpMult": 0.1197,
+          "enemyHpMult": 1.9949,
+          "enemyAtkMult": 4.2391,
+          "bossHpMult": 0.1247,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2727,9 +2727,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.9675,
-          "enemyAtkMult": 4.1908,
-          "bossHpMult": 0.123,
+          "enemyHpMult": 1.9913,
+          "enemyAtkMult": 4.2415,
+          "bossHpMult": 0.1245,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2782,9 +2782,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0124,
-          "enemyAtkMult": 4.2964,
-          "bossHpMult": 0.1258,
+          "enemyHpMult": 2.0454,
+          "enemyAtkMult": 4.367,
+          "bossHpMult": 0.1278,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2837,9 +2837,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0124,
-          "enemyAtkMult": 4.3064,
-          "bossHpMult": 0.1258,
+          "enemyHpMult": 2.0454,
+          "enemyAtkMult": 4.3772,
+          "bossHpMult": 0.1278,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2892,9 +2892,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.0604,
-          "enemyAtkMult": 4.4196,
-          "bossHpMult": 0.1288,
+          "enemyHpMult": 2.0853,
+          "enemyAtkMult": 4.473,
+          "bossHpMult": 0.1303,
           "enemySpeedMult": 2.5
         }
       ],
@@ -2948,9 +2948,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1646,
-          "enemyAtkMult": 4.654,
-          "bossHpMult": 0.1353,
+          "enemyHpMult": 2.1535,
+          "enemyAtkMult": 4.6301,
+          "bossHpMult": 0.1346,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3011,9 +3011,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1021,
-          "enemyAtkMult": 4.53,
-          "bossHpMult": 0.1314,
+          "enemyHpMult": 2.2081,
+          "enemyAtkMult": 4.7585,
+          "bossHpMult": 0.138,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3067,9 +3067,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1142,
-          "enemyAtkMult": 4.5666,
-          "bossHpMult": 0.1321,
+          "enemyHpMult": 2.0329,
+          "enemyAtkMult": 4.3911,
+          "bossHpMult": 0.1271,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3123,9 +3123,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1142,
-          "enemyAtkMult": 4.5771,
-          "bossHpMult": 0.1321,
+          "enemyHpMult": 2.0329,
+          "enemyAtkMult": 4.4013,
+          "bossHpMult": 0.1271,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3182,9 +3182,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 1.9766,
-          "enemyAtkMult": 4.2893,
-          "bossHpMult": 0.1235,
+          "enemyHpMult": 2.057,
+          "enemyAtkMult": 4.4638,
+          "bossHpMult": 0.1286,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3239,9 +3239,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.3746,
-          "enemyAtkMult": 5.1648,
-          "bossHpMult": 0.1484,
+          "enemyHpMult": 2.3322,
+          "enemyAtkMult": 5.0725,
+          "bossHpMult": 0.1458,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3301,9 +3301,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.1353,
-          "enemyAtkMult": 4.655,
-          "bossHpMult": 0.1335,
+          "enemyHpMult": 2.1381,
+          "enemyAtkMult": 4.661,
+          "bossHpMult": 0.1336,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3357,9 +3357,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.4202,
-          "enemyAtkMult": 5.2881,
-          "bossHpMult": 0.1513,
+          "enemyHpMult": 2.2199,
+          "enemyAtkMult": 4.8504,
+          "bossHpMult": 0.1387,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3413,9 +3413,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.4202,
-          "enemyAtkMult": 5.3002,
-          "bossHpMult": 0.1513,
+          "enemyHpMult": 2.2199,
+          "enemyAtkMult": 4.8615,
+          "bossHpMult": 0.1387,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3469,9 +3469,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.2146,
-          "enemyAtkMult": 4.8611,
-          "bossHpMult": 0.1384,
+          "enemyHpMult": 2.3949,
+          "enemyAtkMult": 5.2567,
+          "bossHpMult": 0.1497,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3526,9 +3526,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.6352,
-          "enemyAtkMult": 5.7974,
-          "bossHpMult": 0.1647,
+          "enemyHpMult": 2.6292,
+          "enemyAtkMult": 5.7841,
+          "bossHpMult": 0.1643,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3589,9 +3589,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.346,
-          "enemyAtkMult": 5.173,
-          "bossHpMult": 0.1466,
+          "enemyHpMult": 2.344,
+          "enemyAtkMult": 5.1686,
+          "bossHpMult": 0.1465,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3645,9 +3645,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.2987,
-          "enemyAtkMult": 5.0801,
-          "bossHpMult": 0.1437,
+          "enemyHpMult": 2.2869,
+          "enemyAtkMult": 5.054,
+          "bossHpMult": 0.1429,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3701,9 +3701,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.2987,
-          "enemyAtkMult": 5.0916,
-          "bossHpMult": 0.1437,
+          "enemyHpMult": 2.2869,
+          "enemyAtkMult": 5.0654,
+          "bossHpMult": 0.1429,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3759,9 +3759,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.3135,
-          "enemyAtkMult": 5.136,
-          "bossHpMult": 0.1446,
+          "enemyHpMult": 2.3016,
+          "enemyAtkMult": 5.1097,
+          "bossHpMult": 0.1439,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3816,9 +3816,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.7527,
-          "enemyAtkMult": 6.1247,
-          "bossHpMult": 0.172,
+          "enemyHpMult": 2.7503,
+          "enemyAtkMult": 6.1195,
+          "bossHpMult": 0.1719,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3879,9 +3879,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9085,
-          "enemyAtkMult": 6.4861,
-          "bossHpMult": 0.1818,
+          "enemyHpMult": 3.064,
+          "enemyAtkMult": 6.8327,
+          "bossHpMult": 0.1915,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3936,9 +3936,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9231,
-          "enemyAtkMult": 6.5332,
-          "bossHpMult": 0.1827,
+          "enemyHpMult": 3.0553,
+          "enemyAtkMult": 6.8285,
+          "bossHpMult": 0.191,
           "enemySpeedMult": 2.5
         }
       ],
@@ -3993,9 +3993,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9231,
-          "enemyAtkMult": 6.5478,
-          "bossHpMult": 0.1827,
+          "enemyHpMult": 3.0553,
+          "enemyAtkMult": 6.8438,
+          "bossHpMult": 0.191,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4050,9 +4050,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9642,
-          "enemyAtkMult": 6.6546,
-          "bossHpMult": 0.1853,
+          "enemyHpMult": 3.0849,
+          "enemyAtkMult": 6.9256,
+          "bossHpMult": 0.1928,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4108,9 +4108,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.5496,
-          "enemyAtkMult": 5.7366,
-          "bossHpMult": 0.1593,
+          "enemyHpMult": 2.9968,
+          "enemyAtkMult": 6.7428,
+          "bossHpMult": 0.1873,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4172,9 +4172,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9642,
-          "enemyAtkMult": 6.6843,
-          "bossHpMult": 0.1853,
+          "enemyHpMult": 3.0585,
+          "enemyAtkMult": 6.897,
+          "bossHpMult": 0.1912,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4230,9 +4230,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.961,
-          "enemyAtkMult": 6.6919,
-          "bossHpMult": 0.1851,
+          "enemyHpMult": 3.0882,
+          "enemyAtkMult": 6.9793,
+          "bossHpMult": 0.193,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4287,9 +4287,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.961,
-          "enemyAtkMult": 6.7067,
-          "bossHpMult": 0.1851,
+          "enemyHpMult": 3.0882,
+          "enemyAtkMult": 6.9948,
+          "bossHpMult": 0.193,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4346,9 +4346,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9769,
-          "enemyAtkMult": 6.7577,
-          "bossHpMult": 0.1861,
+          "enemyHpMult": 3.1654,
+          "enemyAtkMult": 7.1854,
+          "bossHpMult": 0.1978,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4404,9 +4404,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.8334,
-          "enemyAtkMult": 6.446,
-          "bossHpMult": 0.1771,
+          "enemyHpMult": 3.0728,
+          "enemyAtkMult": 6.9906,
+          "bossHpMult": 0.192,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4467,9 +4467,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.0091,
-          "enemyAtkMult": 6.8607,
-          "bossHpMult": 0.1881,
+          "enemyHpMult": 3.1995,
+          "enemyAtkMult": 7.2949,
+          "bossHpMult": 0.2,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4524,9 +4524,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.0513,
-          "enemyAtkMult": 6.9723,
-          "bossHpMult": 0.1907,
+          "enemyHpMult": 3.2375,
+          "enemyAtkMult": 7.3977,
+          "bossHpMult": 0.2023,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4581,9 +4581,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.0513,
-          "enemyAtkMult": 6.9875,
-          "bossHpMult": 0.1907,
+          "enemyHpMult": 3.2375,
+          "enemyAtkMult": 7.4138,
+          "bossHpMult": 0.2023,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4638,9 +4638,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.0579,
-          "enemyAtkMult": 7.0178,
-          "bossHpMult": 0.1911,
+          "enemyHpMult": 3.2029,
+          "enemyAtkMult": 7.3507,
+          "bossHpMult": 0.2002,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4696,9 +4696,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 2.9053,
-          "enemyAtkMult": 6.6821,
-          "bossHpMult": 0.1816,
+          "enemyHpMult": 3.1688,
+          "enemyAtkMult": 7.2881,
+          "bossHpMult": 0.198,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4761,9 +4761,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.1364,
-          "enemyAtkMult": 7.2293,
-          "bossHpMult": 0.196,
+          "enemyHpMult": 3.2478,
+          "enemyAtkMult": 7.4861,
+          "bossHpMult": 0.203,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4819,9 +4819,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.0141,
-          "enemyAtkMult": 6.9626,
-          "bossHpMult": 0.1884,
+          "enemyHpMult": 3.1301,
+          "enemyAtkMult": 7.2306,
+          "bossHpMult": 0.1956,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4877,9 +4877,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.5611,
-          "enemyAtkMult": 8.2439,
-          "bossHpMult": 0.2226,
+          "enemyHpMult": 3.6981,
+          "enemyAtkMult": 8.5612,
+          "bossHpMult": 0.2311,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4937,9 +4937,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 3.8101,
-          "enemyAtkMult": 8.8394,
-          "bossHpMult": 0.2381,
+          "enemyHpMult": 3.9567,
+          "enemyAtkMult": 9.1797,
+          "bossHpMult": 0.2473,
           "enemySpeedMult": 2.5
         }
       ],
@@ -4996,9 +4996,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.0853,
-          "enemyAtkMult": 9.4983,
-          "bossHpMult": 0.2553,
+          "enemyHpMult": 3.9951,
+          "enemyAtkMult": 9.2887,
+          "bossHpMult": 0.2497,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5060,9 +5060,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.1605,
-          "enemyAtkMult": 9.6939,
-          "bossHpMult": 0.26,
+          "enemyHpMult": 4.3114,
+          "enemyAtkMult": 10.0454,
+          "bossHpMult": 0.2695,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5118,9 +5118,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.2099,
-          "enemyAtkMult": 9.8301,
-          "bossHpMult": 0.2631,
+          "enemyHpMult": 4.3439,
+          "enemyAtkMult": 10.1429,
+          "bossHpMult": 0.2715,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5176,9 +5176,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.2099,
-          "enemyAtkMult": 9.8511,
-          "bossHpMult": 0.2631,
+          "enemyHpMult": 4.3439,
+          "enemyAtkMult": 10.1646,
+          "bossHpMult": 0.2715,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5234,9 +5234,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.3243,
-          "enemyAtkMult": 10.1405,
-          "bossHpMult": 0.2703,
+          "enemyHpMult": 4.4524,
+          "enemyAtkMult": 10.4408,
+          "bossHpMult": 0.2783,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5294,9 +5294,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.2129,
-          "enemyAtkMult": 9.9003,
-          "bossHpMult": 0.2633,
+          "enemyHpMult": 4.1199,
+          "enemyAtkMult": 9.6818,
+          "bossHpMult": 0.2575,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5359,9 +5359,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.4466,
-          "enemyAtkMult": 10.4718,
-          "bossHpMult": 0.2779,
+          "enemyHpMult": 4.5783,
+          "enemyAtkMult": 10.7819,
+          "bossHpMult": 0.2861,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5417,9 +5417,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.5091,
-          "enemyAtkMult": 10.6415,
-          "bossHpMult": 0.2818,
+          "enemyHpMult": 4.6327,
+          "enemyAtkMult": 10.9331,
+          "bossHpMult": 0.2895,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5475,9 +5475,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.5091,
-          "enemyAtkMult": 10.664,
-          "bossHpMult": 0.2818,
+          "enemyHpMult": 4.6327,
+          "enemyAtkMult": 10.9563,
+          "bossHpMult": 0.2895,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5535,9 +5535,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.5059,
-          "enemyAtkMult": 10.6789,
-          "bossHpMult": 0.2816,
+          "enemyHpMult": 4.626,
+          "enemyAtkMult": 10.9637,
+          "bossHpMult": 0.2891,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5594,9 +5594,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.3197,
-          "enemyAtkMult": 10.2592,
-          "bossHpMult": 0.27,
+          "enemyHpMult": 4.2244,
+          "enemyAtkMult": 10.0328,
+          "bossHpMult": 0.264,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5659,9 +5659,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.1948,
-          "enemyAtkMult": 9.9837,
-          "bossHpMult": 0.2622,
+          "enemyHpMult": 4.2944,
+          "enemyAtkMult": 10.2207,
+          "bossHpMult": 0.2684,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5718,9 +5718,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.1918,
-          "enemyAtkMult": 9.9976,
-          "bossHpMult": 0.262,
+          "enemyHpMult": 4.2975,
+          "enemyAtkMult": 10.2495,
+          "bossHpMult": 0.2686,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5777,9 +5777,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.1918,
-          "enemyAtkMult": 10.0185,
-          "bossHpMult": 0.262,
+          "enemyHpMult": 4.2975,
+          "enemyAtkMult": 10.271,
+          "bossHpMult": 0.2686,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5836,9 +5836,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.2325,
-          "enemyAtkMult": 10.1369,
-          "bossHpMult": 0.2645,
+          "enemyHpMult": 4.3579,
+          "enemyAtkMult": 10.4371,
+          "bossHpMult": 0.2724,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5896,9 +5896,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.1029,
-          "enemyAtkMult": 9.8469,
-          "bossHpMult": 0.2564,
+          "enemyHpMult": 3.9271,
+          "enemyAtkMult": 9.4251,
+          "bossHpMult": 0.2454,
           "enemySpeedMult": 2.5
         }
       ],
@@ -5962,9 +5962,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.3898,
-          "enemyAtkMult": 10.5574,
-          "bossHpMult": 0.2744,
+          "enemyHpMult": 4.5101,
+          "enemyAtkMult": 10.8467,
+          "bossHpMult": 0.2819,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6021,9 +6021,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.4802,
-          "enemyAtkMult": 10.7972,
-          "bossHpMult": 0.28,
+          "enemyHpMult": 4.6029,
+          "enemyAtkMult": 11.0931,
+          "bossHpMult": 0.2877,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6080,9 +6080,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.4802,
-          "enemyAtkMult": 10.8196,
-          "bossHpMult": 0.28,
+          "enemyHpMult": 4.6029,
+          "enemyAtkMult": 11.1161,
+          "bossHpMult": 0.2877,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6141,9 +6141,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.5236,
-          "enemyAtkMult": 10.9472,
-          "bossHpMult": 0.2827,
+          "enemyHpMult": 4.6376,
+          "enemyAtkMult": 11.2231,
+          "bossHpMult": 0.2899,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6201,9 +6201,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.159,
-          "enemyAtkMult": 10.0856,
-          "bossHpMult": 0.2599,
+          "enemyHpMult": 4.0672,
+          "enemyAtkMult": 9.863,
+          "bossHpMult": 0.2542,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6266,9 +6266,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.6616,
-          "enemyAtkMult": 11.3277,
-          "bossHpMult": 0.2913,
+          "enemyHpMult": 4.7586,
+          "enemyAtkMult": 11.5634,
+          "bossHpMult": 0.2974,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6325,9 +6325,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.6967,
-          "enemyAtkMult": 11.4365,
-          "bossHpMult": 0.2935,
+          "enemyHpMult": 4.8048,
+          "enemyAtkMult": 11.6996,
+          "bossHpMult": 0.3003,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6385,9 +6385,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.6967,
-          "enemyAtkMult": 11.46,
-          "bossHpMult": 0.2935,
+          "enemyHpMult": 4.8048,
+          "enemyAtkMult": 11.7237,
+          "bossHpMult": 0.3003,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6444,9 +6444,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.7508,
-          "enemyAtkMult": 11.6157,
-          "bossHpMult": 0.2969,
+          "enemyHpMult": 4.8497,
+          "enemyAtkMult": 11.8574,
+          "bossHpMult": 0.3031,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6504,9 +6504,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.2644,
-          "enemyAtkMult": 10.4478,
-          "bossHpMult": 0.2665,
+          "enemyHpMult": 4.1703,
+          "enemyAtkMult": 10.2173,
+          "bossHpMult": 0.2606,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6571,9 +6571,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.6699,
-          "enemyAtkMult": 11.4647,
-          "bossHpMult": 0.2919,
+          "enemyHpMult": 5.0334,
+          "enemyAtkMult": 12.3571,
+          "bossHpMult": 0.3146,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6631,9 +6631,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.377,
-          "enemyAtkMult": 10.7674,
-          "bossHpMult": 0.2736,
+          "enemyHpMult": 5.0262,
+          "enemyAtkMult": 12.3645,
+          "bossHpMult": 0.3141,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6691,9 +6691,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.377,
-          "enemyAtkMult": 10.7893,
-          "bossHpMult": 0.2736,
+          "enemyHpMult": 5.0262,
+          "enemyAtkMult": 12.3897,
+          "bossHpMult": 0.3141,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6753,9 +6753,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.8764,
-          "enemyAtkMult": 12.0448,
-          "bossHpMult": 0.3048,
+          "enemyHpMult": 5.1297,
+          "enemyAtkMult": 12.6705,
+          "bossHpMult": 0.3206,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6814,9 +6814,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.8832,
-          "enemyAtkMult": 12.0859,
-          "bossHpMult": 0.3052,
+          "enemyHpMult": 4.8789,
+          "enemyAtkMult": 12.0754,
+          "bossHpMult": 0.3049,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6880,9 +6880,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 4.7641,
-          "enemyAtkMult": 11.815,
-          "bossHpMult": 0.2978,
+          "enemyHpMult": 5.7476,
+          "enemyAtkMult": 14.254,
+          "bossHpMult": 0.3592,
           "enemySpeedMult": 2.5
         }
       ],
@@ -6940,9 +6940,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.3192,
-          "enemyAtkMult": 13.2181,
-          "bossHpMult": 0.3324,
+          "enemyHpMult": 6.1759,
+          "enemyAtkMult": 15.3472,
+          "bossHpMult": 0.386,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7000,9 +7000,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.3192,
-          "enemyAtkMult": 13.2447,
-          "bossHpMult": 0.3324,
+          "enemyHpMult": 6.1759,
+          "enemyAtkMult": 15.3781,
+          "bossHpMult": 0.386,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7060,9 +7060,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.6063,
-          "enemyAtkMult": 13.9877,
-          "bossHpMult": 0.3504,
+          "enemyHpMult": 6.4953,
+          "enemyAtkMult": 16.2059,
+          "bossHpMult": 0.406,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7121,9 +7121,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.6083,
-          "enemyAtkMult": 14.0207,
-          "bossHpMult": 0.3505,
+          "enemyHpMult": 5.6115,
+          "enemyAtkMult": 14.0288,
+          "bossHpMult": 0.3507,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7188,9 +7188,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.3609,
-          "enemyAtkMult": 13.4291,
-          "bossHpMult": 0.3351,
+          "enemyHpMult": 6.7802,
+          "enemyAtkMult": 16.9843,
+          "bossHpMult": 0.4238,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7248,9 +7248,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.578,
-          "enemyAtkMult": 14.0007,
-          "bossHpMult": 0.3486,
+          "enemyHpMult": 6.2311,
+          "enemyAtkMult": 15.64,
+          "bossHpMult": 0.3894,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7308,9 +7308,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.578,
-          "enemyAtkMult": 14.0286,
-          "bossHpMult": 0.3486,
+          "enemyHpMult": 6.7729,
+          "enemyAtkMult": 17.0338,
+          "bossHpMult": 0.4233,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7370,9 +7370,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.7276,
-          "enemyAtkMult": 14.4334,
-          "bossHpMult": 0.358,
+          "enemyHpMult": 6.8069,
+          "enemyAtkMult": 17.1533,
+          "bossHpMult": 0.4254,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7432,9 +7432,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.1416,
-          "enemyAtkMult": 15.5075,
-          "bossHpMult": 0.3838,
+          "enemyHpMult": 6.1627,
+          "enemyAtkMult": 15.5608,
+          "bossHpMult": 0.3852,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7499,9 +7499,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.6485,
-          "enemyAtkMult": 14.2908,
-          "bossHpMult": 0.353,
+          "enemyHpMult": 6.1734,
+          "enemyAtkMult": 15.6187,
+          "bossHpMult": 0.3858,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7560,9 +7560,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.7587,
-          "enemyAtkMult": 14.5983,
-          "bossHpMult": 0.3599,
+          "enemyHpMult": 6.7294,
+          "enemyAtkMult": 17.0591,
+          "bossHpMult": 0.4206,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7621,9 +7621,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.7587,
-          "enemyAtkMult": 14.6271,
-          "bossHpMult": 0.3599,
+          "enemyHpMult": 6.7294,
+          "enemyAtkMult": 17.0927,
+          "bossHpMult": 0.4206,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7682,9 +7682,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 5.8521,
-          "enemyAtkMult": 14.8936,
-          "bossHpMult": 0.3658,
+          "enemyHpMult": 6.3186,
+          "enemyAtkMult": 16.0807,
+          "bossHpMult": 0.3949,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7744,9 +7744,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.4939,
-          "enemyAtkMult": 16.5596,
-          "bossHpMult": 0.4059,
+          "enemyHpMult": 6.6291,
+          "enemyAtkMult": 16.9042,
+          "bossHpMult": 0.4143,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7812,9 +7812,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.0565,
-          "enemyAtkMult": 15.4744,
-          "bossHpMult": 0.3785,
+          "enemyHpMult": 6.8828,
+          "enemyAtkMult": 17.5855,
+          "bossHpMult": 0.4302,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7873,9 +7873,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.1153,
-          "enemyAtkMult": 15.6551,
-          "bossHpMult": 0.3822,
+          "enemyHpMult": 6.2848,
+          "enemyAtkMult": 16.0891,
+          "bossHpMult": 0.3928,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7934,9 +7934,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.1153,
-          "enemyAtkMult": 15.6857,
-          "bossHpMult": 0.3822,
+          "enemyHpMult": 6.2848,
+          "enemyAtkMult": 16.1205,
+          "bossHpMult": 0.3928,
           "enemySpeedMult": 2.5
         }
       ],
@@ -7997,9 +7997,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.1746,
-          "enemyAtkMult": 15.8687,
-          "bossHpMult": 0.3859,
+          "enemyHpMult": 6.7656,
+          "enemyAtkMult": 17.3876,
+          "bossHpMult": 0.4229,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8059,9 +8059,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.63,
-          "enemyAtkMult": 17.0724,
-          "bossHpMult": 0.4144,
+          "enemyHpMult": 6.9049,
+          "enemyAtkMult": 17.7802,
+          "bossHpMult": 0.4316,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8126,9 +8126,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.2815,
-          "enemyAtkMult": 16.2063,
-          "bossHpMult": 0.3926,
+          "enemyHpMult": 6.8533,
+          "enemyAtkMult": 17.6815,
+          "bossHpMult": 0.4283,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8187,9 +8187,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.2883,
-          "enemyAtkMult": 16.2552,
-          "bossHpMult": 0.393,
+          "enemyHpMult": 7.1003,
+          "enemyAtkMult": 18.3542,
+          "bossHpMult": 0.4438,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8248,9 +8248,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.2883,
-          "enemyAtkMult": 16.2866,
-          "bossHpMult": 0.393,
+          "enemyHpMult": 7.1003,
+          "enemyAtkMult": 18.3897,
+          "bossHpMult": 0.4438,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8309,9 +8309,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.3425,
-          "enemyAtkMult": 16.4587,
-          "bossHpMult": 0.3964,
+          "enemyHpMult": 7.1974,
+          "enemyAtkMult": 18.6773,
+          "bossHpMult": 0.4498,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8371,9 +8371,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.7787,
-          "enemyAtkMult": 17.6246,
-          "bossHpMult": 0.4237,
+          "enemyHpMult": 7.1615,
+          "enemyAtkMult": 18.6198,
+          "bossHpMult": 0.4476,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8440,9 +8440,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.7324,
-          "enemyAtkMult": 17.5378,
-          "bossHpMult": 0.4208,
+          "enemyHpMult": 7.2773,
+          "enemyAtkMult": 18.9573,
+          "bossHpMult": 0.4548,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8502,9 +8502,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 6.6653,
-          "enemyAtkMult": 17.3965,
-          "bossHpMult": 0.4166,
+          "enemyHpMult": 7.9384,
+          "enemyAtkMult": 20.7192,
+          "bossHpMult": 0.4961,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8565,9 +8565,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.2449,
-          "enemyAtkMult": 18.9455,
-          "bossHpMult": 0.4528,
+          "enemyHpMult": 7.9384,
+          "enemyAtkMult": 20.7589,
+          "bossHpMult": 0.4961,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8629,9 +8629,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.1907,
-          "enemyAtkMult": 18.8397,
-          "bossHpMult": 0.4494,
+          "enemyHpMult": 7.8117,
+          "enemyAtkMult": 20.4666,
+          "bossHpMult": 0.4882,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8692,9 +8692,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.1984,
-          "enemyAtkMult": 18.8959,
-          "bossHpMult": 0.4499,
+          "enemyHpMult": 7.1615,
+          "enemyAtkMult": 18.7989,
+          "bossHpMult": 0.4476,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8760,9 +8760,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.0532,
-          "enemyAtkMult": 18.5499,
-          "bossHpMult": 0.4408,
+          "enemyHpMult": 7.6787,
+          "enemyAtkMult": 20.195,
+          "bossHpMult": 0.4799,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8822,9 +8822,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.0759,
-          "enemyAtkMult": 18.6451,
-          "bossHpMult": 0.4422,
+          "enemyHpMult": 7.5076,
+          "enemyAtkMult": 19.7826,
+          "bossHpMult": 0.4692,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8884,9 +8884,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.0759,
-          "enemyAtkMult": 18.6805,
-          "bossHpMult": 0.4422,
+          "enemyHpMult": 7.5076,
+          "enemyAtkMult": 19.8202,
+          "bossHpMult": 0.4692,
           "enemySpeedMult": 2.5
         }
       ],
@@ -8946,9 +8946,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.1293,
-          "enemyAtkMult": 18.8569,
-          "bossHpMult": 0.4456,
+          "enemyHpMult": 7.4675,
+          "enemyAtkMult": 19.7515,
+          "bossHpMult": 0.4667,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9009,9 +9009,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.0882,
-          "enemyAtkMult": 18.7838,
-          "bossHpMult": 0.443,
+          "enemyHpMult": 7.2773,
+          "enemyAtkMult": 19.2848,
+          "bossHpMult": 0.4548,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9078,9 +9078,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7682,
-          "enemyAtkMult": 20.6246,
-          "bossHpMult": 0.4855,
+          "enemyHpMult": 7.8284,
+          "enemyAtkMult": 20.7845,
+          "bossHpMult": 0.4893,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9140,9 +9140,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.0828,
-          "enemyAtkMult": 21.5002,
-          "bossHpMult": 0.5052,
+          "enemyHpMult": 8.0932,
+          "enemyAtkMult": 21.5279,
+          "bossHpMult": 0.5058,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9202,9 +9202,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.0828,
-          "enemyAtkMult": 21.5406,
-          "bossHpMult": 0.5052,
+          "enemyHpMult": 8.0932,
+          "enemyAtkMult": 21.5683,
+          "bossHpMult": 0.5058,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9266,9 +9266,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.4312,
-          "enemyAtkMult": 22.5112,
-          "bossHpMult": 0.5269,
+          "enemyHpMult": 8.3639,
+          "enemyAtkMult": 22.3316,
+          "bossHpMult": 0.5227,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9329,9 +9329,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.9112,
-          "enemyAtkMult": 21.1624,
-          "bossHpMult": 0.4944,
+          "enemyHpMult": 8.43,
+          "enemyAtkMult": 22.5501,
+          "bossHpMult": 0.5269,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9398,9 +9398,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.2449,
-          "enemyAtkMult": 19.4164,
-          "bossHpMult": 0.4528,
+          "enemyHpMult": 7.5453,
+          "enemyAtkMult": 20.2215,
+          "bossHpMult": 0.4716,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9461,9 +9461,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.3546,
-          "enemyAtkMult": 19.747,
-          "bossHpMult": 0.4597,
+          "enemyHpMult": 7.7366,
+          "enemyAtkMult": 20.7728,
+          "bossHpMult": 0.4835,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9524,9 +9524,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.3546,
-          "enemyAtkMult": 19.7838,
-          "bossHpMult": 0.4597,
+          "enemyHpMult": 7.7366,
+          "enemyAtkMult": 20.8114,
+          "bossHpMult": 0.4835,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9587,9 +9587,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.4899,
-          "enemyAtkMult": 20.1854,
-          "bossHpMult": 0.4681,
+          "enemyHpMult": 7.9811,
+          "enemyAtkMult": 21.509,
+          "bossHpMult": 0.4988,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9651,9 +9651,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7101,
-          "enemyAtkMult": 20.8172,
-          "bossHpMult": 0.4819,
+          "enemyHpMult": 7.8033,
+          "enemyAtkMult": 21.0689,
+          "bossHpMult": 0.4877,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9721,9 +9721,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7682,
-          "enemyAtkMult": 21.013,
-          "bossHpMult": 0.4855,
+          "enemyHpMult": 8.6964,
+          "enemyAtkMult": 23.5236,
+          "bossHpMult": 0.5435,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9785,9 +9785,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.8436,
-          "enemyAtkMult": 21.2561,
-          "bossHpMult": 0.4902,
+          "enemyHpMult": 8.8754,
+          "enemyAtkMult": 24.0525,
+          "bossHpMult": 0.5547,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9848,9 +9848,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.8436,
-          "enemyAtkMult": 21.2953,
-          "bossHpMult": 0.4902,
+          "enemyHpMult": 8.8754,
+          "enemyAtkMult": 24.0968,
+          "bossHpMult": 0.5547,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9913,9 +9913,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.2861,
-          "enemyAtkMult": 19.8183,
-          "bossHpMult": 0.4554,
+          "enemyHpMult": 8.9424,
+          "enemyAtkMult": 24.3232,
+          "bossHpMult": 0.5589,
           "enemySpeedMult": 2.5
         }
       ],
@@ -9977,9 +9977,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7599,
-          "enemyAtkMult": 21.1456,
-          "bossHpMult": 0.485,
+          "enemyHpMult": 7.9441,
+          "enemyAtkMult": 21.6476,
+          "bossHpMult": 0.4965,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10046,9 +10046,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.1437,
-          "enemyAtkMult": 22.2323,
-          "bossHpMult": 0.509,
+          "enemyHpMult": 8.828,
+          "enemyAtkMult": 24.1003,
+          "bossHpMult": 0.5517,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10109,9 +10109,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.2227,
-          "enemyAtkMult": 22.4891,
-          "bossHpMult": 0.5139,
+          "enemyHpMult": 8.5943,
+          "enemyAtkMult": 23.5055,
+          "bossHpMult": 0.5371,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10172,9 +10172,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.2227,
-          "enemyAtkMult": 22.5302,
-          "bossHpMult": 0.5139,
+          "enemyHpMult": 8.5943,
+          "enemyAtkMult": 23.5485,
+          "bossHpMult": 0.5371,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10235,9 +10235,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.6355,
-          "enemyAtkMult": 20.9596,
-          "bossHpMult": 0.4772,
+          "enemyHpMult": 8.4481,
+          "enemyAtkMult": 23.1899,
+          "bossHpMult": 0.528,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10299,9 +10299,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.8436,
-          "enemyAtkMult": 21.5698,
-          "bossHpMult": 0.4902,
+          "enemyHpMult": 8.1106,
+          "enemyAtkMult": 22.3041,
+          "bossHpMult": 0.5069,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10370,9 +10370,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.5734,
-          "enemyAtkMult": 20.8648,
-          "bossHpMult": 0.4733,
+          "enemyHpMult": 8.047,
+          "enemyAtkMult": 22.1695,
+          "bossHpMult": 0.5029,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10434,9 +10434,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.4819,
-          "enemyAtkMult": 20.6501,
-          "bossHpMult": 0.4676,
+          "enemyHpMult": 8.0758,
+          "enemyAtkMult": 22.2893,
+          "bossHpMult": 0.5047,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10498,9 +10498,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.4819,
-          "enemyAtkMult": 20.6875,
-          "bossHpMult": 0.4676,
+          "enemyHpMult": 8.0758,
+          "enemyAtkMult": 22.3297,
+          "bossHpMult": 0.5047,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10564,9 +10564,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.5222,
-          "enemyAtkMult": 20.8364,
-          "bossHpMult": 0.4701,
+          "enemyHpMult": 8.1542,
+          "enemyAtkMult": 22.5871,
+          "bossHpMult": 0.5096,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10629,9 +10629,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.4735,
-          "enemyAtkMult": 23.5139,
-          "bossHpMult": 0.5296,
+          "enemyHpMult": 8.6498,
+          "enemyAtkMult": 24.0033,
+          "bossHpMult": 0.5406,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10699,9 +10699,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.6033,
-          "enemyAtkMult": 21.1371,
-          "bossHpMult": 0.4752,
+          "enemyHpMult": 8.1193,
+          "enemyAtkMult": 22.5716,
+          "bossHpMult": 0.5075,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10763,9 +10763,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7101,
-          "enemyAtkMult": 21.4726,
-          "bossHpMult": 0.4819,
+          "enemyHpMult": 8.0413,
+          "enemyAtkMult": 22.3949,
+          "bossHpMult": 0.5026,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10827,9 +10827,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7101,
-          "enemyAtkMult": 21.5111,
-          "bossHpMult": 0.4819,
+          "enemyHpMult": 8.0413,
+          "enemyAtkMult": 22.4351,
+          "bossHpMult": 0.5026,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10891,9 +10891,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.7849,
-          "enemyAtkMult": 21.7588,
-          "bossHpMult": 0.4866,
+          "enemyHpMult": 8.2421,
+          "enemyAtkMult": 23.0368,
+          "bossHpMult": 0.5151,
           "enemySpeedMult": 2.5
         }
       ],
@@ -10957,9 +10957,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.614,
-          "enemyAtkMult": 24.1193,
-          "bossHpMult": 0.5384,
+          "enemyHpMult": 8.7682,
+          "enemyAtkMult": 24.5509,
+          "bossHpMult": 0.548,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11028,9 +11028,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.0568,
-          "enemyAtkMult": 22.5993,
-          "bossHpMult": 0.5035,
+          "enemyHpMult": 8.7338,
+          "enemyAtkMult": 24.4982,
+          "bossHpMult": 0.5459,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11092,9 +11092,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.2581,
-          "enemyAtkMult": 23.2052,
-          "bossHpMult": 0.5161,
+          "enemyHpMult": 9.1265,
+          "enemyAtkMult": 25.6455,
+          "bossHpMult": 0.5704,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11156,9 +11156,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.2581,
-          "enemyAtkMult": 23.2465,
-          "bossHpMult": 0.5161,
+          "enemyHpMult": 9.1265,
+          "enemyAtkMult": 25.6911,
+          "bossHpMult": 0.5704,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11222,9 +11222,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.3114,
-          "enemyAtkMult": 23.4382,
-          "bossHpMult": 0.5195,
+          "enemyHpMult": 9.1396,
+          "enemyAtkMult": 25.7736,
+          "bossHpMult": 0.5712,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11287,9 +11287,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.7694,
-          "enemyAtkMult": 24.7736,
-          "bossHpMult": 0.5481,
+          "enemyHpMult": 8.9905,
+          "enemyAtkMult": 25.398,
+          "bossHpMult": 0.5619,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11358,9 +11358,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.8261,
-          "enemyAtkMult": 24.9778,
-          "bossHpMult": 0.5516,
+          "enemyHpMult": 8.9584,
+          "enemyAtkMult": 25.3521,
+          "bossHpMult": 0.5599,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11423,9 +11423,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.845,
-          "enemyAtkMult": 25.0756,
-          "bossHpMult": 0.5528,
+          "enemyHpMult": 8.9712,
+          "enemyAtkMult": 25.4333,
+          "bossHpMult": 0.5607,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11488,9 +11488,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.845,
-          "enemyAtkMult": 25.1199,
-          "bossHpMult": 0.5528,
+          "enemyHpMult": 8.9712,
+          "enemyAtkMult": 25.4782,
+          "bossHpMult": 0.5607,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11553,9 +11553,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.9885,
-          "enemyAtkMult": 25.5723,
-          "bossHpMult": 0.5618,
+          "enemyHpMult": 9.1363,
+          "enemyAtkMult": 25.9928,
+          "bossHpMult": 0.571,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11619,9 +11619,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.2726,
-          "enemyAtkMult": 26.4268,
-          "bossHpMult": 0.5795,
+          "enemyHpMult": 9.5472,
+          "enemyAtkMult": 27.2094,
+          "bossHpMult": 0.5967,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11691,9 +11691,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.1245,
-          "enemyAtkMult": 26.0506,
-          "bossHpMult": 0.5703,
+          "enemyHpMult": 9.2945,
+          "enemyAtkMult": 26.5358,
+          "bossHpMult": 0.5809,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11756,9 +11756,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.1933,
-          "enemyAtkMult": 26.2929,
-          "bossHpMult": 0.5746,
+          "enemyHpMult": 9.3847,
+          "enemyAtkMult": 26.8402,
+          "bossHpMult": 0.5865,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11821,9 +11821,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.1933,
-          "enemyAtkMult": 26.3389,
-          "bossHpMult": 0.5746,
+          "enemyHpMult": 9.3847,
+          "enemyAtkMult": 26.8871,
+          "bossHpMult": 0.5865,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11888,9 +11888,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.1835,
-          "enemyAtkMult": 26.3566,
-          "bossHpMult": 0.574,
+          "enemyHpMult": 9.3947,
+          "enemyAtkMult": 26.9629,
+          "bossHpMult": 0.5872,
           "enemySpeedMult": 2.5
         }
       ],
@@ -11954,9 +11954,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.7277,
-          "enemyAtkMult": 27.9673,
-          "bossHpMult": 0.608,
+          "enemyHpMult": 10.0733,
+          "enemyAtkMult": 28.9607,
+          "bossHpMult": 0.6296,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12025,9 +12025,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.2032,
-          "enemyAtkMult": 26.5052,
-          "bossHpMult": 0.5752,
+          "enemyHpMult": 9.4554,
+          "enemyAtkMult": 27.2316,
+          "bossHpMult": 0.591,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12090,9 +12090,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.3125,
-          "enemyAtkMult": 26.8664,
-          "bossHpMult": 0.582,
+          "enemyHpMult": 9.5472,
+          "enemyAtkMult": 27.5435,
+          "bossHpMult": 0.5967,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12156,9 +12156,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.3125,
-          "enemyAtkMult": 26.913,
-          "bossHpMult": 0.582,
+          "enemyHpMult": 9.5472,
+          "enemyAtkMult": 27.5913,
+          "bossHpMult": 0.5967,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12221,9 +12221,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.3592,
-          "enemyAtkMult": 27.0949,
-          "bossHpMult": 0.5849,
+          "enemyHpMult": 9.5814,
+          "enemyAtkMult": 27.738,
+          "bossHpMult": 0.5988,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12287,9 +12287,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.1036,
-          "enemyAtkMult": 29.3004,
-          "bossHpMult": 0.6315,
+          "enemyHpMult": 10.4924,
+          "enemyAtkMult": 30.4281,
+          "bossHpMult": 0.6558,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12360,9 +12360,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.9737,
-          "enemyAtkMult": 23.1635,
-          "bossHpMult": 0.4984,
+          "enemyHpMult": 8.3519,
+          "enemyAtkMult": 24.2624,
+          "bossHpMult": 0.522,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12426,9 +12426,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.9794,
-          "enemyAtkMult": 23.22,
-          "bossHpMult": 0.4987,
+          "enemyHpMult": 8.3579,
+          "enemyAtkMult": 24.3215,
+          "bossHpMult": 0.5224,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12492,9 +12492,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.9794,
-          "enemyAtkMult": 23.2599,
-          "bossHpMult": 0.4987,
+          "enemyHpMult": 8.3579,
+          "enemyAtkMult": 24.3633,
+          "bossHpMult": 0.5224,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12560,9 +12560,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 7.9708,
-          "enemyAtkMult": 23.2748,
-          "bossHpMult": 0.4982,
+          "enemyHpMult": 8.3669,
+          "enemyAtkMult": 24.4313,
+          "bossHpMult": 0.5229,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12627,9 +12627,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.5466,
-          "enemyAtkMult": 30.8488,
-          "bossHpMult": 0.6592,
+          "enemyHpMult": 10.8589,
+          "enemyAtkMult": 31.7623,
+          "bossHpMult": 0.6787,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12699,9 +12699,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.0741,
-          "enemyAtkMult": 23.6571,
-          "bossHpMult": 0.5046,
+          "enemyHpMult": 8.4935,
+          "enemyAtkMult": 24.886,
+          "bossHpMult": 0.5308,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12765,9 +12765,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.1175,
-          "enemyAtkMult": 23.825,
-          "bossHpMult": 0.5073,
+          "enemyHpMult": 8.5575,
+          "enemyAtkMult": 25.1163,
+          "bossHpMult": 0.5348,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12831,9 +12831,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.1175,
-          "enemyAtkMult": 23.8655,
-          "bossHpMult": 0.5073,
+          "enemyHpMult": 8.5575,
+          "enemyAtkMult": 25.1591,
+          "bossHpMult": 0.5348,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12897,9 +12897,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 8.648,
-          "enemyAtkMult": 25.4683,
-          "bossHpMult": 0.5405,
+          "enemyHpMult": 9.0001,
+          "enemyAtkMult": 26.5053,
+          "bossHpMult": 0.5625,
           "enemySpeedMult": 2.5
         }
       ],
@@ -12964,9 +12964,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.7677,
-          "enemyAtkMult": 31.7646,
-          "bossHpMult": 0.673,
+          "enemyHpMult": 11.2141,
+          "enemyAtkMult": 33.0816,
+          "bossHpMult": 0.7009,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13037,9 +13037,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.5656,
-          "enemyAtkMult": 28.2664,
-          "bossHpMult": 0.5979,
+          "enemyHpMult": 9.9125,
+          "enemyAtkMult": 29.2913,
+          "bossHpMult": 0.6195,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13103,9 +13103,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.0172,
-          "enemyAtkMult": 29.651,
-          "bossHpMult": 0.6261,
+          "enemyHpMult": 10.4475,
+          "enemyAtkMult": 30.9246,
+          "bossHpMult": 0.653,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13169,9 +13169,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.0172,
-          "enemyAtkMult": 29.7011,
-          "bossHpMult": 0.6261,
+          "enemyHpMult": 10.4475,
+          "enemyAtkMult": 30.9769,
+          "bossHpMult": 0.653,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13237,9 +13237,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 9.953,
-          "enemyAtkMult": 29.5603,
-          "bossHpMult": 0.6221,
+          "enemyHpMult": 10.515,
+          "enemyAtkMult": 31.2295,
+          "bossHpMult": 0.6572,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13304,9 +13304,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.0091,
-          "enemyAtkMult": 32.752,
-          "bossHpMult": 0.6881,
+          "enemyHpMult": 11.3838,
+          "enemyAtkMult": 33.8669,
+          "bossHpMult": 0.7115,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13377,9 +13377,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.4192,
-          "enemyAtkMult": 31.0491,
-          "bossHpMult": 0.6512,
+          "enemyHpMult": 11.039,
+          "enemyAtkMult": 32.8963,
+          "bossHpMult": 0.6899,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13445,9 +13445,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.4789,
-          "enemyAtkMult": 31.2796,
-          "bossHpMult": 0.6549,
+          "enemyHpMult": 11.0233,
+          "enemyAtkMult": 32.9044,
+          "bossHpMult": 0.689,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13512,9 +13512,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.4789,
-          "enemyAtkMult": 31.332,
-          "bossHpMult": 0.6549,
+          "enemyHpMult": 11.0233,
+          "enemyAtkMult": 32.9595,
+          "bossHpMult": 0.689,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13579,9 +13579,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 10.7407,
-          "enemyAtkMult": 32.1685,
-          "bossHpMult": 0.6713,
+          "enemyHpMult": 11.2261,
+          "enemyAtkMult": 33.6223,
+          "bossHpMult": 0.7016,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13647,9 +13647,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.9443,
-          "enemyAtkMult": 35.833,
-          "bossHpMult": 0.7465,
+          "enemyHpMult": 12.298,
+          "enemyAtkMult": 36.8941,
+          "bossHpMult": 0.7686,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13721,9 +13721,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.357,
-          "enemyAtkMult": 34.1277,
-          "bossHpMult": 0.7098,
+          "enemyHpMult": 11.6933,
+          "enemyAtkMult": 35.1383,
+          "bossHpMult": 0.7308,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13788,9 +13788,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.6908,
-          "enemyAtkMult": 35.1892,
-          "bossHpMult": 0.7307,
+          "enemyHpMult": 12.1147,
+          "enemyAtkMult": 36.4652,
+          "bossHpMult": 0.7572,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13855,9 +13855,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.6908,
-          "enemyAtkMult": 35.2477,
-          "bossHpMult": 0.7307,
+          "enemyHpMult": 12.1147,
+          "enemyAtkMult": 36.5258,
+          "bossHpMult": 0.7572,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13924,9 +13924,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.8042,
-          "enemyAtkMult": 35.6487,
-          "bossHpMult": 0.7378,
+          "enemyHpMult": 12.1537,
+          "enemyAtkMult": 36.7043,
+          "bossHpMult": 0.7596,
           "enemySpeedMult": 2.5
         }
       ],
@@ -13992,9 +13992,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.0559,
-          "enemyAtkMult": 36.4691,
-          "bossHpMult": 0.7535,
+          "enemyHpMult": 12.4485,
+          "enemyAtkMult": 37.6566,
+          "bossHpMult": 0.778,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14065,9 +14065,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.0861,
-          "enemyAtkMult": 36.621,
-          "bossHpMult": 0.7554,
+          "enemyHpMult": 12.3907,
+          "enemyAtkMult": 37.5439,
+          "bossHpMult": 0.7744,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14132,9 +14132,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.1772,
-          "enemyAtkMult": 36.9579,
-          "bossHpMult": 0.7611,
+          "enemyHpMult": 12.3509,
+          "enemyAtkMult": 37.485,
+          "bossHpMult": 0.7719,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14199,9 +14199,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.1772,
-          "enemyAtkMult": 37.0188,
-          "bossHpMult": 0.7611,
+          "enemyHpMult": 12.3509,
+          "enemyAtkMult": 37.5468,
+          "bossHpMult": 0.7719,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14266,9 +14266,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.2471,
-          "enemyAtkMult": 37.2925,
-          "bossHpMult": 0.7654,
+          "enemyHpMult": 12.4663,
+          "enemyAtkMult": 37.9599,
+          "bossHpMult": 0.7791,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14334,9 +14334,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.2034,
-          "enemyAtkMult": 37.2203,
-          "bossHpMult": 0.7627,
+          "enemyHpMult": 12.6188,
+          "enemyAtkMult": 38.4873,
+          "bossHpMult": 0.7887,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14409,9 +14409,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.4672,
-          "enemyAtkMult": 35.0322,
-          "bossHpMult": 0.7167,
+          "enemyHpMult": 11.773,
+          "enemyAtkMult": 35.9665,
+          "bossHpMult": 0.7358,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14477,9 +14477,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.3936,
-          "enemyAtkMult": 34.8644,
-          "bossHpMult": 0.7121,
+          "enemyHpMult": 11.7814,
+          "enemyAtkMult": 36.0512,
+          "bossHpMult": 0.7363,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14545,9 +14545,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.3936,
-          "enemyAtkMult": 34.9213,
-          "bossHpMult": 0.7121,
+          "enemyHpMult": 11.7814,
+          "enemyAtkMult": 36.1101,
+          "bossHpMult": 0.7363,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14615,9 +14615,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.4549,
-          "enemyAtkMult": 35.1665,
-          "bossHpMult": 0.7159,
+          "enemyHpMult": 11.9469,
+          "enemyAtkMult": 36.677,
+          "bossHpMult": 0.7467,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14685,9 +14685,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.06,
-          "enemyAtkMult": 43.2344,
-          "bossHpMult": 0.8787,
+          "enemyHpMult": 14.6639,
+          "enemyAtkMult": 45.0915,
+          "bossHpMult": 0.9165,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14759,9 +14759,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.3814,
-          "enemyAtkMult": 35.0546,
-          "bossHpMult": 0.7113,
+          "enemyHpMult": 11.9983,
+          "enemyAtkMult": 36.9547,
+          "bossHpMult": 0.7499,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14827,9 +14827,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.5412,
-          "enemyAtkMult": 35.6047,
-          "bossHpMult": 0.7213,
+          "enemyHpMult": 12.1929,
+          "enemyAtkMult": 37.6152,
+          "bossHpMult": 0.7621,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14895,9 +14895,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.5412,
-          "enemyAtkMult": 35.6624,
-          "bossHpMult": 0.7213,
+          "enemyHpMult": 12.1929,
+          "enemyAtkMult": 37.6762,
+          "bossHpMult": 0.7621,
           "enemySpeedMult": 2.5
         }
       ],
@@ -14963,9 +14963,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.7285,
-          "enemyAtkMult": 36.2996,
-          "bossHpMult": 0.733,
+          "enemyHpMult": 12.2585,
+          "enemyAtkMult": 37.9401,
+          "bossHpMult": 0.7662,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15032,9 +15032,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.2116,
-          "enemyAtkMult": 44.0561,
-          "bossHpMult": 0.8882,
+          "enemyHpMult": 14.9285,
+          "enemyAtkMult": 46.2782,
+          "bossHpMult": 0.933,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15107,9 +15107,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.2165,
-          "enemyAtkMult": 37.9322,
-          "bossHpMult": 0.7635,
+          "enemyHpMult": 12.6867,
+          "enemyAtkMult": 39.3921,
+          "bossHpMult": 0.7929,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15175,9 +15175,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.3881,
-          "enemyAtkMult": 38.5269,
-          "bossHpMult": 0.7743,
+          "enemyHpMult": 12.7823,
+          "enemyAtkMult": 39.753,
+          "bossHpMult": 0.7989,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15243,9 +15243,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.3881,
-          "enemyAtkMult": 38.5888,
-          "bossHpMult": 0.7743,
+          "enemyHpMult": 12.7823,
+          "enemyAtkMult": 39.8169,
+          "bossHpMult": 0.7989,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15313,9 +15313,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.4413,
-          "enemyAtkMult": 38.817,
-          "bossHpMult": 0.7776,
+          "enemyHpMult": 12.8465,
+          "enemyAtkMult": 40.081,
+          "bossHpMult": 0.8029,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15382,9 +15382,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.4267,
-          "enemyAtkMult": 45.0834,
-          "bossHpMult": 0.9017,
+          "enemyHpMult": 15.1761,
+          "enemyAtkMult": 47.4252,
+          "bossHpMult": 0.9485,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15457,9 +15457,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.2881,
-          "enemyAtkMult": 35.3319,
-          "bossHpMult": 0.7055,
+          "enemyHpMult": 11.8236,
+          "enemyAtkMult": 37.008,
+          "bossHpMult": 0.739,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15526,9 +15526,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.3692,
-          "enemyAtkMult": 35.6423,
-          "bossHpMult": 0.7106,
+          "enemyHpMult": 11.9085,
+          "enemyAtkMult": 37.3332,
+          "bossHpMult": 0.7443,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15595,9 +15595,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.3692,
-          "enemyAtkMult": 35.6992,
-          "bossHpMult": 0.7106,
+          "enemyHpMult": 11.9085,
+          "enemyAtkMult": 37.3927,
+          "bossHpMult": 0.7443,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15664,9 +15664,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.7033,
-          "enemyAtkMult": 36.8069,
-          "bossHpMult": 0.7315,
+          "enemyHpMult": 12.2322,
+          "enemyAtkMult": 38.4704,
+          "bossHpMult": 0.7645,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15734,9 +15734,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.6136,
-          "enemyAtkMult": 46.033,
-          "bossHpMult": 0.9134,
+          "enemyHpMult": 14.6011,
+          "enemyAtkMult": 45.9935,
+          "bossHpMult": 0.9126,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15810,9 +15810,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 11.9572,
-          "enemyAtkMult": 37.7248,
-          "bossHpMult": 0.7473,
+          "enemyHpMult": 12.3907,
+          "enemyAtkMult": 39.0928,
+          "bossHpMult": 0.7744,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15879,9 +15879,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.1511,
-          "enemyAtkMult": 38.3976,
-          "bossHpMult": 0.7594,
+          "enemyHpMult": 12.4574,
+          "enemyAtkMult": 39.3653,
+          "bossHpMult": 0.7786,
           "enemySpeedMult": 2.5
         }
       ],
@@ -15949,9 +15949,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.1511,
-          "enemyAtkMult": 38.4583,
-          "bossHpMult": 0.7594,
+          "enemyHpMult": 12.4574,
+          "enemyAtkMult": 39.4276,
+          "bossHpMult": 0.7786,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16020,9 +16020,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.3483,
-          "enemyAtkMult": 39.144,
-          "bossHpMult": 0.7718,
+          "enemyHpMult": 12.5244,
+          "enemyAtkMult": 39.7023,
+          "bossHpMult": 0.7828,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16090,9 +16090,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.8136,
-          "enemyAtkMult": 47.0331,
-          "bossHpMult": 0.9258,
+          "enemyHpMult": 15.0356,
+          "enemyAtkMult": 47.7381,
+          "bossHpMult": 0.9397,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16165,9 +16165,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.6703,
-          "enemyAtkMult": 40.2917,
-          "bossHpMult": 0.7919,
+          "enemyHpMult": 12.6867,
+          "enemyAtkMult": 40.3436,
+          "bossHpMult": 0.7929,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16234,9 +16234,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.7933,
-          "enemyAtkMult": 40.7466,
-          "bossHpMult": 0.7996,
+          "enemyHpMult": 12.7823,
+          "enemyAtkMult": 40.7117,
+          "bossHpMult": 0.7989,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16303,9 +16303,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.7933,
-          "enemyAtkMult": 40.8106,
-          "bossHpMult": 0.7996,
+          "enemyHpMult": 12.7823,
+          "enemyAtkMult": 40.7756,
+          "bossHpMult": 0.7989,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16372,9 +16372,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 12.8208,
-          "enemyAtkMult": 40.9623,
-          "bossHpMult": 0.8013,
+          "enemyHpMult": 12.7915,
+          "enemyAtkMult": 40.8687,
+          "bossHpMult": 0.7995,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16442,9 +16442,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 15.1241,
-          "enemyAtkMult": 48.397,
-          "bossHpMult": 0.9453,
+          "enemyHpMult": 15.4388,
+          "enemyAtkMult": 49.4043,
+          "bossHpMult": 0.9649,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16519,9 +16519,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.1552,
-          "enemyAtkMult": 42.1623,
-          "bossHpMult": 0.8222,
+          "enemyHpMult": 13.6615,
+          "enemyAtkMult": 43.785,
+          "bossHpMult": 0.8538,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16589,9 +16589,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.2401,
-          "enemyAtkMult": 42.5008,
-          "bossHpMult": 0.8275,
+          "enemyHpMult": 13.6908,
+          "enemyAtkMult": 43.9475,
+          "bossHpMult": 0.8557,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16659,9 +16659,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.2401,
-          "enemyAtkMult": 42.567,
-          "bossHpMult": 0.8275,
+          "enemyHpMult": 13.6908,
+          "enemyAtkMult": 44.016,
+          "bossHpMult": 0.8557,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16731,9 +16731,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.3686,
-          "enemyAtkMult": 43.0468,
-          "bossHpMult": 0.8355,
+          "enemyHpMult": 13.7645,
+          "enemyAtkMult": 44.3216,
+          "bossHpMult": 0.8603,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16802,9 +16802,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 15.5185,
-          "enemyAtkMult": 50.0473,
-          "bossHpMult": 0.9699,
+          "enemyHpMult": 15.9781,
+          "enemyAtkMult": 51.5293,
+          "bossHpMult": 0.9986,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16878,9 +16878,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.6585,
-          "enemyAtkMult": 44.1171,
-          "bossHpMult": 0.8537,
+          "enemyHpMult": 13.9728,
+          "enemyAtkMult": 45.132,
+          "bossHpMult": 0.8733,
           "enemySpeedMult": 2.5
         }
       ],
@@ -16948,9 +16948,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.7615,
-          "enemyAtkMult": 44.5184,
-          "bossHpMult": 0.8601,
+          "enemyHpMult": 14.0479,
+          "enemyAtkMult": 45.445,
+          "bossHpMult": 0.878,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17018,9 +17018,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.7615,
-          "enemyAtkMult": 44.5873,
-          "bossHpMult": 0.8601,
+          "enemyHpMult": 14.0479,
+          "enemyAtkMult": 45.5153,
+          "bossHpMult": 0.878,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17088,9 +17088,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 13.9548,
-          "enemyAtkMult": 45.2833,
-          "bossHpMult": 0.8722,
+          "enemyHpMult": 14.1842,
+          "enemyAtkMult": 46.0278,
+          "bossHpMult": 0.8865,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17159,9 +17159,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.3036,
-          "enemyAtkMult": 52.9868,
-          "bossHpMult": 1.019,
+          "enemyHpMult": 16.6906,
+          "enemyAtkMult": 54.2446,
+          "bossHpMult": 1.0432,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17236,9 +17236,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.1964,
-          "enemyAtkMult": 46.2093,
-          "bossHpMult": 0.8873,
+          "enemyHpMult": 14.368,
+          "enemyAtkMult": 46.7679,
+          "bossHpMult": 0.898,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17307,9 +17307,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.3034,
-          "enemyAtkMult": 46.6291,
-          "bossHpMult": 0.894,
+          "enemyHpMult": 14.4763,
+          "enemyAtkMult": 47.1928,
+          "bossHpMult": 0.9048,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17377,9 +17377,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.3034,
-          "enemyAtkMult": 46.7006,
-          "bossHpMult": 0.894,
+          "enemyHpMult": 14.4763,
+          "enemyAtkMult": 47.2652,
+          "bossHpMult": 0.9048,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17449,9 +17449,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.3136,
-          "enemyAtkMult": 46.8056,
-          "bossHpMult": 0.8946,
+          "enemyHpMult": 14.4867,
+          "enemyAtkMult": 47.3714,
+          "bossHpMult": 0.9054,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17520,9 +17520,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.8369,
-          "enemyAtkMult": 55.1409,
-          "bossHpMult": 1.0523,
+          "enemyHpMult": 17.1137,
+          "enemyAtkMult": 56.0475,
+          "bossHpMult": 1.0696,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17596,9 +17596,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.4784,
-          "enemyAtkMult": 47.4891,
-          "bossHpMult": 0.9049,
+          "enemyHpMult": 14.8645,
+          "enemyAtkMult": 48.7557,
+          "bossHpMult": 0.929,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17666,9 +17666,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.5823,
-          "enemyAtkMult": 47.9029,
-          "bossHpMult": 0.9114,
+          "enemyHpMult": 15.0141,
+          "enemyAtkMult": 49.3214,
+          "bossHpMult": 0.9384,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17736,9 +17736,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.5823,
-          "enemyAtkMult": 47.9758,
-          "bossHpMult": 0.9114,
+          "enemyHpMult": 15.0141,
+          "enemyAtkMult": 49.3965,
+          "bossHpMult": 0.9384,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17806,9 +17806,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.6607,
-          "enemyAtkMult": 48.3072,
-          "bossHpMult": 0.9163,
+          "enemyHpMult": 15.0949,
+          "enemyAtkMult": 49.7377,
+          "bossHpMult": 0.9434,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17877,9 +17877,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 18.5835,
-          "enemyAtkMult": 61.3257,
-          "bossHpMult": 1.1615,
+          "enemyHpMult": 18.8082,
+          "enemyAtkMult": 62.0671,
+          "bossHpMult": 1.1755,
           "enemySpeedMult": 2.5
         }
       ],
@@ -17954,9 +17954,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.8826,
-          "enemyAtkMult": 49.187,
-          "bossHpMult": 0.9302,
+          "enemyHpMult": 15.2905,
+          "enemyAtkMult": 50.535,
+          "bossHpMult": 0.9557,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18024,9 +18024,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.8667,
-          "enemyAtkMult": 49.2086,
-          "bossHpMult": 0.9292,
+          "enemyHpMult": 15.2413,
+          "enemyAtkMult": 50.4489,
+          "bossHpMult": 0.9526,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18094,9 +18094,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.8667,
-          "enemyAtkMult": 49.283,
-          "bossHpMult": 0.9292,
+          "enemyHpMult": 15.2413,
+          "enemyAtkMult": 50.5251,
+          "bossHpMult": 0.9526,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18166,9 +18166,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 14.8507,
-          "enemyAtkMult": 49.3044,
-          "bossHpMult": 0.9282,
+          "enemyHpMult": 15.2577,
+          "enemyAtkMult": 50.6556,
+          "bossHpMult": 0.9536,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18237,9 +18237,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 19.2189,
-          "enemyAtkMult": 63.9028,
-          "bossHpMult": 1.2012,
+          "enemyHpMult": 19.5069,
+          "enemyAtkMult": 64.8606,
+          "bossHpMult": 1.2192,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18313,9 +18313,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 15.5352,
-          "enemyAtkMult": 51.7322,
-          "bossHpMult": 0.9709,
+          "enemyHpMult": 16.064,
+          "enemyAtkMult": 53.4932,
+          "bossHpMult": 1.004,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18383,9 +18383,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 15.8211,
-          "enemyAtkMult": 52.7635,
-          "bossHpMult": 0.9888,
+          "enemyHpMult": 16.4653,
+          "enemyAtkMult": 54.9119,
+          "bossHpMult": 1.0291,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18453,9 +18453,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 15.8211,
-          "enemyAtkMult": 52.8426,
-          "bossHpMult": 0.9888,
+          "enemyHpMult": 16.4653,
+          "enemyAtkMult": 54.9943,
+          "bossHpMult": 1.0291,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18523,9 +18523,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.1643,
-          "enemyAtkMult": 54.0695,
-          "bossHpMult": 1.0103,
+          "enemyHpMult": 16.8827,
+          "enemyAtkMult": 56.4727,
+          "bossHpMult": 1.0552,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18595,9 +18595,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 19.6498,
-          "enemyAtkMult": 65.8267,
-          "bossHpMult": 1.2281,
+          "enemyHpMult": 19.9728,
+          "enemyAtkMult": 66.909,
+          "bossHpMult": 1.2483,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18672,9 +18672,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.9699,
-          "enemyAtkMult": 56.934,
-          "bossHpMult": 1.0606,
+          "enemyHpMult": 17.126,
+          "enemyAtkMult": 57.4576,
+          "bossHpMult": 1.0704,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18742,9 +18742,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.982,
-          "enemyAtkMult": 57.0596,
-          "bossHpMult": 1.0614,
+          "enemyHpMult": 17.1873,
+          "enemyAtkMult": 57.7494,
+          "bossHpMult": 1.0742,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18812,9 +18812,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.982,
-          "enemyAtkMult": 57.1445,
-          "bossHpMult": 1.0614,
+          "enemyHpMult": 17.1873,
+          "enemyAtkMult": 57.8354,
+          "bossHpMult": 1.0742,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18884,9 +18884,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.855,
-          "enemyAtkMult": 56.8013,
-          "bossHpMult": 1.0534,
+          "enemyHpMult": 17.0954,
+          "enemyAtkMult": 57.6114,
+          "bossHpMult": 1.0685,
           "enemySpeedMult": 2.5
         }
       ],
@@ -18955,9 +18955,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 22.5423,
-          "enemyAtkMult": 76.0801,
-          "bossHpMult": 1.4089,
+          "enemyHpMult": 22.3305,
+          "enemyAtkMult": 75.3653,
+          "bossHpMult": 1.3957,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19031,9 +19031,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.6394,
-          "enemyAtkMult": 56.2411,
-          "bossHpMult": 1.04,
+          "enemyHpMult": 17.0587,
+          "enemyAtkMult": 57.6585,
+          "bossHpMult": 1.0662,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19101,9 +19101,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.5504,
-          "enemyAtkMult": 56.0229,
-          "bossHpMult": 1.0344,
+          "enemyHpMult": 17.0404,
+          "enemyAtkMult": 57.6819,
+          "bossHpMult": 1.065,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19171,9 +19171,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.5504,
-          "enemyAtkMult": 56.1057,
-          "bossHpMult": 1.0344,
+          "enemyHpMult": 17.0404,
+          "enemyAtkMult": 57.7671,
+          "bossHpMult": 1.065,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19241,9 +19241,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 16.8188,
-          "enemyAtkMult": 57.1,
-          "bossHpMult": 1.0512,
+          "enemyHpMult": 17.4662,
+          "enemyAtkMult": 59.2976,
+          "bossHpMult": 1.0916,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19312,9 +19312,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 22.9818,
-          "enemyAtkMult": 78.1382,
-          "bossHpMult": 1.4364,
+          "enemyHpMult": 22.5391,
+          "enemyAtkMult": 76.6328,
+          "bossHpMult": 1.4087,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19389,9 +19389,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 17.8987,
-          "enemyAtkMult": 60.945,
-          "bossHpMult": 1.1187,
+          "enemyHpMult": 18.8688,
+          "enemyAtkMult": 64.2484,
+          "bossHpMult": 1.1793,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19459,9 +19459,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 18.7437,
-          "enemyAtkMult": 63.9161,
-          "bossHpMult": 1.1715,
+          "enemyHpMult": 19.7174,
+          "enemyAtkMult": 67.2362,
+          "bossHpMult": 1.2323,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19529,9 +19529,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 18.7437,
-          "enemyAtkMult": 64.0098,
-          "bossHpMult": 1.1715,
+          "enemyHpMult": 19.7174,
+          "enemyAtkMult": 67.3348,
+          "bossHpMult": 1.2323,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19601,9 +19601,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 19.164,
-          "enemyAtkMult": 65.5408,
-          "bossHpMult": 1.1977,
+          "enemyHpMult": 20.0731,
+          "enemyAtkMult": 68.65,
+          "bossHpMult": 1.2546,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19672,9 +19672,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 23.6319,
-          "enemyAtkMult": 80.9393,
-          "bossHpMult": 1.477,
+          "enemyHpMult": 22.9129,
+          "enemyAtkMult": 78.4767,
+          "bossHpMult": 1.4321,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19748,9 +19748,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.2345,
-          "enemyAtkMult": 69.4044,
-          "bossHpMult": 1.2647,
+          "enemyHpMult": 21.1944,
+          "enemyAtkMult": 72.6969,
+          "bossHpMult": 1.3247,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19818,9 +19818,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.2925,
-          "enemyAtkMult": 69.7047,
-          "bossHpMult": 1.2683,
+          "enemyHpMult": 21.2552,
+          "enemyAtkMult": 73.0115,
+          "bossHpMult": 1.3284,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19888,9 +19888,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.2925,
-          "enemyAtkMult": 69.8062,
-          "bossHpMult": 1.2683,
+          "enemyHpMult": 21.2552,
+          "enemyAtkMult": 73.1177,
+          "bossHpMult": 1.3284,
           "enemySpeedMult": 2.5
         }
       ],
@@ -19958,9 +19958,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.4894,
-          "enemyAtkMult": 70.5859,
-          "bossHpMult": 1.2806,
+          "enemyHpMult": 21.5075,
+          "enemyAtkMult": 74.0933,
+          "bossHpMult": 1.3442,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20029,9 +20029,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 26.4214,
-          "enemyAtkMult": 91.154,
-          "bossHpMult": 1.6513,
+          "enemyHpMult": 26.2857,
+          "enemyAtkMult": 90.6858,
+          "bossHpMult": 1.6429,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20106,9 +20106,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.4894,
-          "enemyAtkMult": 70.7908,
-          "bossHpMult": 1.2806,
+          "enemyHpMult": 21.5537,
+          "enemyAtkMult": 74.468,
+          "bossHpMult": 1.3471,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20176,9 +20176,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.5114,
-          "enemyAtkMult": 70.9694,
-          "bossHpMult": 1.282,
+          "enemyHpMult": 21.5768,
+          "enemyAtkMult": 74.6558,
+          "bossHpMult": 1.3486,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20246,9 +20246,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.5114,
-          "enemyAtkMult": 71.0719,
-          "bossHpMult": 1.282,
+          "enemyHpMult": 21.5768,
+          "enemyAtkMult": 74.7637,
+          "bossHpMult": 1.3486,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20318,9 +20318,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.5775,
-          "enemyAtkMult": 71.404,
-          "bossHpMult": 1.2861,
+          "enemyHpMult": 21.6929,
+          "enemyAtkMult": 75.2743,
+          "bossHpMult": 1.3558,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20389,9 +20389,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 26.9366,
-          "enemyAtkMult": 93.6048,
-          "bossHpMult": 1.6835,
+          "enemyHpMult": 26.6454,
+          "enemyAtkMult": 92.5927,
+          "bossHpMult": 1.6653,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20465,9 +20465,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.666,
-          "enemyAtkMult": 71.9177,
-          "bossHpMult": 1.2916,
+          "enemyHpMult": 21.9269,
+          "enemyAtkMult": 76.3055,
+          "bossHpMult": 1.3704,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20535,9 +20535,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.8218,
-          "enemyAtkMult": 72.5639,
-          "bossHpMult": 1.3014,
+          "enemyHpMult": 22.0922,
+          "enemyAtkMult": 76.9912,
+          "bossHpMult": 1.3808,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20605,9 +20605,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.8218,
-          "enemyAtkMult": 72.6681,
-          "bossHpMult": 1.3014,
+          "enemyHpMult": 22.0922,
+          "enemyAtkMult": 77.1016,
+          "bossHpMult": 1.3808,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20675,9 +20675,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 20.8516,
-          "enemyAtkMult": 72.8763,
-          "bossHpMult": 1.3032,
+          "enemyHpMult": 22.0922,
+          "enemyAtkMult": 77.2121,
+          "bossHpMult": 1.3808,
           "enemySpeedMult": 2.5
         }
       ],
@@ -20746,9 +20746,9 @@
               "spacing": 0.28
             }
           ],
-          "enemyHpMult": 27.4619,
-          "enemyAtkMult": 96.1166,
-          "bossHpMult": 1.7164,
+          "enemyHpMult": 27.0873,
+          "enemyAtkMult": 94.8057,
+          "bossHpMult": 1.693,
           "enemySpeedMult": 2.5
         }
       ],
@@ -21156,10 +21156,6 @@
       "startFrac": 0.2,
       "regen": 16,
       "onKill": 12
-    },
-    "militia": {
-      "maxHp": 240,
-      "damageMult": 0.75
     },
     "combat": {
       "healUnitPct": 0.4,

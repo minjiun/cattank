@@ -116,6 +116,8 @@ namespace CatTanks
         public Actor decoy;
         public HashSet<string> seen = new HashSet<string>();
         public List<SkillDef> skills = new List<SkillDef>();
+        // Bộ kỹ năng của đối thủ trong Đấu trường (Battle.Setup.BuildEnemySkills).
+        readonly List<SkillDef> enemySkills = new List<SkillDef>();
         public Dictionary<string, float> cooldowns = new Dictionary<string, float>(), buffs = new Dictionary<string, float>();
         public List<Wave> waves;
         public BattleState state = BattleState.Playing;

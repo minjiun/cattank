@@ -195,9 +195,12 @@ namespace CatTanks.Editor
             var copy = JsonConvert.DeserializeObject<Profile>(json);
             Check(copy.cats[0].id == "cat-0" && copy.wallet.Count == p.wallet.Count, "Profile serialization round trip");
             var battle = new Battle(db, p);
-            Check(battle.units.Count == 6
+            // Hồ sơ mới: 1 pháo có mèo vận hành + 2 bộ binh; ô bộ binh trống không còn dân quân.
+            // Máu pháo đài = 12.800 gốc + HP của ba mèo ra trận.
+            Check(battle.units.Count == 3
                 && battle.energy == Mathf.Round(600 * db.B("loadoutEnergy.startFrac"))
-                && battle.maxHp == 12800, "Campaign loadout starter values");
+                && p.MaxHp == 12800
+                && battle.maxHp == p.BattleMaxHp(db), "Campaign loadout starter values");
             float energy = battle.energy;
             Check(battle.UseSkill(SkillId.Heal) && battle.energy == energy - 80, "Skill energy cost");
             Check(!battle.UseSkill(SkillId.Heal), "Skill cooldown rejects duplicate activation");

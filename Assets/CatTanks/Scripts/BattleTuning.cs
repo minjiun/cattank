@@ -56,7 +56,6 @@ namespace CatTanks
         public const int ModuleHp = 300;
 
         // ---- Bộ binh ----
-        public const float EmptyInfantryDamage = .75f;
         public const int InfantryAtkStep = 50;
         public const int InfantrySpeedStep = 500;
 

@@ -132,7 +132,7 @@ namespace CatTanks
                 id = FeatureId.Classic,
                 label = "Thử thách trăng",
                 icon = "Badge_Crown",
-                blurb = "Trụ qua 6 đợt quái với bộ kỹ năng riêng. Vào từ nút Thử thách ở màn chính.",
+                blurb = "Trụ qua 6 đợt quái với bộ kỹ năng riêng, thưởng cho lần thắng đầu mỗi ngày. Vào từ nút Thử thách ở màn chính.",
                 page = PageId.March
             },
         };

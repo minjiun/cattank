@@ -28,7 +28,7 @@ function buildTeam(p) {
     units.push({ role: "tower", w, hp: so.maxHp, maxHp: so.maxHp, def: st.def });
   }
   for (let i = 0; i < 5; i++) {
-    const cat = p.squad[i]; if (i >= p.squadCount) { units.push({ role: "inf", w: { ...W["gun-0"], damage: W["gun-0"].damage * .75 }, hp: 240, maxHp: 240, def: 0 }); continue; }
+    const cat = p.squad[i]; if (i >= p.squadCount) continue; // locked slots field nobody (militia removed)
     const st = catStats(cat.id, cat.level, cat.tier, "infantry"); const w = { ...W[cat.id.replace("cat-", "gun-")] };
     w.damage *= 1 + st.atk / 50; w.rate = Math.max(.15, w.rate / (1 + st.speed / 500));
     units.push({ role: "inf", w, hp: st.maxHp, maxHp: st.maxHp, def: st.def });

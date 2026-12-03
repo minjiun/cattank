@@ -155,6 +155,30 @@ namespace CatTanks
         [JsonIgnore]
         public float MaxHp => Mathf.Floor(12000 * Mathf.Pow(1.08f, hpLevel - 1) + 800 * FloorCount);
 
+        // Tổng HP của mèo đang ra trận (vận hành ở tầng đã mở, bộ binh ở ô đã mở). Phần này cộng vào máu pháo đài trong trận.
+        public float CrewHp(Catalog db)
+        {
+            float sum = 0;
+            for (int i = 0; i < FloorCount && i < floors.Count; i++)
+            {
+                var c = cats.Find(v => v.id == floors[i].cat);
+                if (c != null)
+                    sum += Stats(c, db, "operator")["maxHp"];
+            }
+
+            for (int i = 0; i < SquadCount && i < squad.Length; i++)
+            {
+                var c = cats.Find(v => v.id == squad[i]);
+                if (c != null)
+                    sum += Stats(c, db, "infantry")["maxHp"];
+            }
+
+            return sum;
+        }
+
+        // Máu pháo đài khi vào trận, chưa tính nội tại của quái đồng hành.
+        public float BattleMaxHp(Catalog db) => MaxHp + CrewHp(db);
+
         public int Get(string key) => wallet.TryGetValue(key, out int n) ? n : 0;
         public void Add(string key, int n)
         {

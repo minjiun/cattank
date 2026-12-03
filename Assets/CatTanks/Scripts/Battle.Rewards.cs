@@ -11,6 +11,7 @@ namespace CatTanks
         // Kết thúc trận: ghi tiến trình và phát thưởng.
 
         public const int ArenaPaidWins = 5;
+        public const string ClassicDailyKey = "classic";
         public Dictionary<string, int> Finish()
         {
             if (finishedRewards != null)
@@ -51,7 +52,19 @@ namespace CatTanks
             else if (classic)
             {
                 if (state == BattleState.Won)
+                {
                     profile.classicCleared = true;
+                    // Lần thắng đầu mỗi ngày trả thưởng theo ải cao nhất đã qua (cùng mức một trận thắng đấu trường).
+                    profile.RefreshDay();
+                    if (!profile.daily.ContainsKey(ClassicDailyKey))
+                    {
+                        var basis = db.stages[Mathf.Clamp(profile.highestCleared, 1, db.stages.Count) - 1].repeatRewards;
+                        reward[ResourceId.Coins] = 3 * (basis.TryGetValue("coins", out int cc) ? cc : 0);
+                        reward[ResourceId.SpiritDust] = 3 * (basis.TryGetValue("spiritDust", out int cd) ? cd : 0);
+                        reward[ResourceId.AccountXp] = 25;
+                        profile.daily[ClassicDailyKey] = 1;
+                    }
+                }
             }
             else
             {

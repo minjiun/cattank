@@ -51,13 +51,17 @@ class Battle {
       for (const m of f.modules || []) if (m) { const mw = Object.assign({}, D.W[m]); if (F.moduleScale) mw.damage *= (1 + .08 * ((f.turretLevel || 1) - 1)) * (1 + .14 * (f.stars || 0)); this.addUnit("aux", this.units.filter(a => a.role === "aux").length, mw, 300, m); }
     });
     for (let i = 0; i < 5; i++) {
-      const c = i < (L.squadCount ?? 5) ? L.squad[i] : null; if (L.noMilitia && !c) continue;
+      // Empty or locked infantry slots field nobody (the militia that used to fill them was removed, Battle.Setup.cs).
+      const c = i < (L.squadCount ?? 5) ? L.squad[i] : null; if (!c) continue;
       const st = c ? catStats(D, c, "infantry", F) : null;
       const gun = c ? (c.gun || c.id.replace("cat-", "gun-")) : "gun-0";
       const w = Object.assign({}, D.W[gun]); w.damage *= st ? 1 + st.atk / 50 : .75;
       if (st) w.rate = Math.max(.15, w.rate / (1 + st.speed / 500));
       const u = this.addUnit("infantry", i, w, st ? st.maxHp : 240, c ? gun + ":" + c.id : "militia"); u.defense = st ? st.def : 0;
     }
+    // The HP of every fielded cat (operators and infantry) is added to the fortress, mirroring Profile.CrewHp.
+    for (const u of this.units) if (u.role === "infantry" || (u.role === "tower" && u.src.includes(":"))) this.maxHp += u.maxHp;
+    this.hp = this.maxHp;
     this.skills = [];
     for (const id of L.skills || []) {
       const s = Object.assign({}, D.S[id]); const lv = L.skillLevel || 1;

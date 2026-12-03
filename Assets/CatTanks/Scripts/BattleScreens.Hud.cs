@@ -61,9 +61,15 @@ namespace CatTanks
                 align: TextAnchor.MiddleLeft,
                 size: 26);
             // Xu và số quái đã hạ: nổi trên góc trái của chiến trường, không có khung.
-            ui.Art(14, 182, 46, 46, StudioCanvas.RewardIcon(ResourceId.Coins));
-            ui.Text(68, 178, 240, CatTanksGame.N(game.battle.coins) + " xu", ui.subtitle);
-            ui.Text(68, 214, 300, game.battle.kills + " mục tiêu bị hạ", ui.small, 32);
+            // Xu chỉ nhặt được ở ải thường; Đấu trường và Thử thách trăng không rơi xu nên không hiện bộ đếm.
+            if (game.battle.CaptureEnabled)
+            {
+                ui.Art(14, 182, 46, 46, StudioCanvas.RewardIcon(ResourceId.Coins));
+                ui.Text(68, 178, 240, CatTanksGame.N(game.battle.coins) + " xu", ui.subtitle);
+                ui.Text(68, 214, 300, game.battle.kills + " mục tiêu bị hạ", ui.small, 32);
+            }
+            else
+                ui.Text(16, 180, 300, game.battle.kills + " mục tiêu bị hạ", ui.small, 32);
         }
 
         // Máu pháo đài (trái) và tổng máu quái (phải) nằm trong bảng trên; năng lượng nằm đầu bảng điều khiển.

@@ -78,7 +78,7 @@ namespace CatTanks
 
             )
             {
-                var s = skills.Find(v => v.id == id);
+                var s = enemySkills.Find(v => v.id == id);
                 if (s == null
                     || !conditions[id]
                     || enemyCooldowns.TryGetValue(id, out float cd)

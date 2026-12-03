@@ -304,9 +304,8 @@ namespace CatTanks
             e.dead = true;
             e.deathTime = e.age;
             kills++;
-            if (classic)
-                coins += Mathf.RoundToInt(e.maxHp / 15);
-            else
+            // Xu chỉ rơi ở ải thường; Đấu trường và Thử thách trăng trả thưởng theo kết quả trận (Battle.Rewards).
+            if (CaptureEnabled)
                 orbs.Add(new LootOrb { id = nextId++, coins = OrbCoins(e.def.boss), position = new Vector2(e.position.x, 200) });
             energy = Mathf.Min(BattleTuning.EnergyCap, energy + (classic ? BattleTuning.ClassicKillEnergy : BattleTuning.KillEnergy));
             float radius = e.def.size * (useWebEffects ? e.def.boss ? .9f : .6f : .35f);

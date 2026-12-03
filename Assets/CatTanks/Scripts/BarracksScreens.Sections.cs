@@ -145,22 +145,20 @@ namespace CatTanks
                 if (ui.IllustratedButton(32 + i * 168, 700, 160, 184, !open
                     ? "Cấp " + unlockAt[i]
                     : string.IsNullOrEmpty(id)
-                    ? "Dân quân"
+                    ? "Ô trống"
                     : game.db.Cat(id).name, !open
                     ? "Lock"
                     : string.IsNullOrEmpty(id)
-                    ? "cat-0"
+                    ? "Interface/Barracks/Plus"
                     : id, open, content: StudioButtonLayout.Content.Tile, selected: teamSlot == "inf-" + i))
                     teamSlot = "inf-" + i;
-                if (!ui.dispatchOnly && open && string.IsNullOrEmpty(id) && ui.lastButton.layout && ui.lastButton.layout.icon)
-                    ui.lastButton.layout.icon.color = new Color(1, 1, 1, .35f);
                 ui.Enlarge(22);
             }
 
             float specialty = game.db.B("cats.specialtyBonus");
             ui.Text(36,
                 892,
-                830, $"Mèo đúng chuyên môn nhận thêm {specialty:0%} ATK và HP. Ghế trống: pháo giữ 70% sát thương. Ô bộ binh trống dùng dân quân. Đội hình khóa lúc bắt đầu trận.",
+                830, $"Mèo đúng chuyên môn: +{specialty:0%} ATK và HP. HP của mèo ra trận cộng vào máu pháo đài. Ghế pháo trống: còn 70% sát thương. Ô bộ binh trống: không có lính.",
                 ui.small,
                 76);
             ui.Surface(16, 986, 868, 76, Color.white, catsFrame: "Ink");
@@ -205,11 +203,11 @@ namespace CatTanks
                 teamCatPage = Mathf.Clamp(teamCatPage, 0, pages - 1);
                 if (pages > 1)
                 {
-                    ui.Text(636, 1078, 80, $"{teamCatPage + 1}/{pages}", ui.small, 54, align: TextAnchor.MiddleCenter);
+                    ui.Text(636, 1075, 80, $"{teamCatPage + 1}/{pages}", ui.small, 60, align: TextAnchor.MiddleCenter);
                     if (ui.IllustratedButton(720,
-                        1078,
+                        1075,
                         74,
-                        54,
+                        60,
                         "‹",
                         "UiBack",
                         teamCatPage > 0,
@@ -217,9 +215,9 @@ namespace CatTanks
                         normalSpriteKey: "blue"))
                         teamCatPage--;
                     if (ui.IllustratedButton(800,
-                        1078,
+                        1075,
                         74,
-                        54,
+                        60,
                         "›",
                         "UiNext",
                         teamCatPage < pages - 1,
@@ -548,11 +546,11 @@ namespace CatTanks
             ui.Art(24, 130, 200, 61, "fortress-chassis");
             ui.Text(236,
                 110,
-                640, $"PHÁO ĐÀI · HP {CatTanksGame.N(game.profile.MaxHp)} · {game.profile.FloorCount}/5 tầng",
+                640, $"PHÁO ĐÀI · HP {CatTanksGame.N(game.profile.BattleMaxHp(game.db))} · {game.profile.FloorCount}/5 tầng",
                 ui.subtitle,
                 39,
                 size: 26);
-            ui.Text(236, 150, 640, $"Giáp cấp {game.profile.hpLevel} · Mở tầng tại cấp chỉ huy 20 / 40 / 60 / 80", ui.small, 34, size: 22);
+            ui.Text(236, 150, 640, $"Giáp cấp {game.profile.hpLevel} · mèo ra trận +{CatTanksGame.N(game.profile.CrewHp(game.db))} HP · tầng mới ở cấp 20/40/60/80", ui.small, 34, size: 22);
             if (ui.IllustratedButton(236,
                 194,
                 636,
@@ -587,9 +585,13 @@ namespace CatTanks
             ui.Art(211, 332, 478, 301, turret.id);
             int floor = game.profile.floors.FindIndex(v => v.turret == turret.id);
             ui.Surface(264, 700, 373, 49, Color.white, catsFrame: "CombatPlate");
-            ui.Text(273, 704, 355, floor >= 0
+            // Chim chỉ ra trận cùng pháo đang đặt ở một tầng đã mở, nên báo rõ khi pháo này không ra trận.
+            bool fielded = floor >= 0 && floor < game.profile.FloorCount;
+            ui.Text(273, 704, 355, fielded
                 ? $"ĐANG LẮP Ở TẦNG {floor + 1}"
-                : "CHƯA LẮP · đổi ở mục Đội hình", ui.title, 38, align: TextAnchor.UpperCenter, size: 23);
+                : floor >= 0
+                ? $"TẦNG {floor + 1} KHÓA · chim không ra trận"
+                : "CHƯA LẮP · chim không ra trận", ui.title, 38, align: TextAnchor.UpperCenter, size: 23);
             for (int slot = 0; slot < 2; slot++)
             {
                 string id = turret.modules[slot];
