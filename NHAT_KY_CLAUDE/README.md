@@ -38,3 +38,4 @@ Mỗi phiên làm việc có một file, đặt tên theo mẫu `YYYY-MM-DD_<m�
 | 04/12/2026 | [2026-12-04_GIAO_VIEC_CODEX_TRANH_MINH_HOA.md](2026-12-04_GIAO_VIEC_CODEX_TRANH_MINH_HOA.md) | Giao Codex vẽ cảnh thị trấn Thành mèo, tranh nền Đấu trường/Tiếp tế/Quái thú/Rương AFK, mèo Tạm dừng, mèo giáo sư và truyện ba khung bắt quái |
 | 04/12/2026 | [2026-12-04_GIAO_VIEC_CODEX_THI_TRAN_HAI_CONG_TRINH.md](2026-12-04_GIAO_VIEC_CODEX_THI_TRAN_HAI_CONG_TRINH.md) | Giao Codex vẽ lại cảnh Thành mèo chỉ còn hai công trình (Gọi đồng đội, Tiếp tế), đúng tỉ lệ |
 | 04/12/2026 | [2026-12-04_GIAO_VIEC_CODEX_SPLASH.md](2026-12-04_GIAO_VIEC_CODEX_SPLASH.md) | Giao Codex vẽ splash art màn mở đầu: pháo đài mèo đấu bầy quái dưới trăng xanh |
+| 04/12/2026 | [2026-12-04_GIAO_VIEC_CODEX_HOAT_ANH_TRUM.md](2026-12-04_GIAO_VIEC_CODEX_HOAT_ANH_TRUM.md) | Giao Codex vẽ tấm khung hình 4×4 (đứng, đi, đánh, trúng đòn) cho 19 trùm vùng; game cắt ô lúc chạy (`BattleView.BossSheet`) |

@@ -6,6 +6,8 @@ namespace CatTanks
     public sealed class MonsterSpriteAnimator : MonoBehaviour
     {
         public MonsterAnimationLibrary library;
+        // Bộ khung hình cắt lúc chạy từ tấm ảnh của trùm vùng (BattleView.BossSheet); có thì dùng thay cho thư viện.
+        public MonsterAnimationLibrary.Entry fixedEntry;
         MonsterAnimationLibrary.Entry entry;
         SpriteRenderer spriteRenderer;
         Vector2 previousPosition;
@@ -16,7 +18,7 @@ namespace CatTanks
 
         public bool Sample(Actor actor)
         {
-            var current = library ? library.Find(actor.asset) : null;
+            var current = fixedEntry ?? (library ? library.Find(actor.asset) : null);
             if (current == null)
                 return false;
             if (current != entry)

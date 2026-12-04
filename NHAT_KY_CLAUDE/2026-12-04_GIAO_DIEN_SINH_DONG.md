@@ -53,6 +53,10 @@ Bản giao: [2026-12-04_GIAO_VIEC_CODEX_TRANH_MINH_HOA.md](2026-12-04_GIAO_VIEC_
 - Codex vẽ `Interface/Title/Splash.jpg` (1350×2400): mèo chỉ huy trên pháo đài ba tầng đấu con trùm bờm đỏ và bầy quái. Bản giao: [2026-12-04_GIAO_VIEC_CODEX_SPLASH.md](2026-12-04_GIAO_VIEC_CODEX_SPLASH.md). `TitleScreen.cs`: có splash thì tranh phủ kín màn, logo lên y=96, nút bắt đầu xuống y=1206, bỏ linh vật giữa màn và dòng khẩu hiệu; không có ảnh thì giữ bố cục cũ.
 - Sừng và bờm con trùm chạm góc phải dưới của logo — chấp nhận được, chờ người dùng xem.
 
+## Đợt 5 — hoạt ảnh cho 19 trùm vùng
+
+Trùm vùng (xem [2026-12-04_TRUM_VUNG.md](2026-12-04_TRUM_VUNG.md)) trước là ảnh tĩnh. Codex vẽ `Bosses/boss-01…19-sheet.png` (2560×1920, 4×4 ô 640×480: đứng, đi, đánh, trúng đòn), đủ 19 con; bản giao: [2026-12-04_GIAO_VIEC_CODEX_HOAT_ANH_TRUM.md](2026-12-04_GIAO_VIEC_CODEX_HOAT_ANH_TRUM.md), bảng xem `Captures/Codex/boss-frames/`. `BattleView.BossSheet` cắt ô lúc chạy và đưa vào `MonsterSpriteAnimator.fixedEntry`; thiếu tấm sheet thì trùm vẫn là ảnh tĩnh. `.meta` của sheet đặt `maxTextureSize: 4096`. Chưa chạy trong Unity: cần xem chân trùm có chạm đất, cỡ có khớp ảnh tĩnh cũ, nhịp khung (đứng 0,2 s, đi 0,12 s, đánh 0,11 s, trúng 0,07 s) có hợp không.
+
 ## Cần xem trong Unity
 
 1. Chuyển động có mượt không, nhất là vào/ra popup và số chạy; bật "Giảm chuyển động" phải đứng yên hết.

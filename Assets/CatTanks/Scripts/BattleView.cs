@@ -113,6 +113,53 @@ namespace CatTanks
             return s;
         }
 
+        // Hoạt ảnh của trùm vùng: tấm "<skin>-sheet" gồm 4 cột × 4 hàng ô bằng nhau, hàng từ trên xuống là đứng, đi, đánh,
+        // trúng đòn. Trong mỗi ô, hình đứng yên là ảnh trùm thu còn 80% bề ngang ô, lề trái/phải và lề trên bằng 10% bề
+        // ngang ô (ô 640×480: ảnh 512×384 đặt ở 64,64). Không có tấm này thì trùm là ảnh tĩnh.
+        readonly Dictionary<string, MonsterAnimationLibrary.Entry> bossSheets = new Dictionary<string, MonsterAnimationLibrary.Entry>();
+
+        MonsterAnimationLibrary.Entry BossSheet(string skin)
+        {
+            if (string.IsNullOrEmpty(skin))
+                return null;
+            if (bossSheets.TryGetValue(skin, out var entry))
+                return entry;
+            var tx = Resources.Load<Texture2D>("Art/" + skin + "-sheet");
+            if (tx && tx.width >= 4 && tx.height >= 4)
+            {
+                int cw = tx.width / 4, ch = tx.height / 4;
+                // MonsterSpriteAnimator đặt điểm neo ở -0,43 cỡ quái; tâm ảnh trùm phải rơi đúng tâm quái như ảnh tĩnh.
+                float still = cw * .8f, centerFromBottom = ch - cw * .1f - still * .375f;
+                var pivot = new Vector2(.5f, (centerFromBottom - .43f * still) / ch);
+                var rows = new Sprite[4][];
+                for (int row = 0; row < 4; row++)
+                {
+                    rows[row] = new Sprite[4];
+                    for (int col = 0; col < 4; col++)
+                        rows[row][col] = UnityEngine.Sprite.Create(tx, new Rect(col * cw, tx.height - (row + 1) * ch, cw, ch), pivot, cw);
+                }
+
+                entry = new MonsterAnimationLibrary.Entry
+                {
+                    species = skin,
+                    idle = rows[0],
+                    run = rows[1],
+                    attack = rows[2],
+                    hit = rows[3],
+                    enterRun = new Sprite[0],
+                    idleTime = .2f,
+                    runTime = .12f,
+                    attackTime = .11f,
+                    hitTime = .07f,
+                    referenceWidth = still,
+                    cellWidth = cw
+                };
+            }
+
+            bossSheets[skin] = entry;
+            return entry;
+        }
+
         Transform Sprite(string name, Sprite art, Vector2 pos, Vector2 size, Color color, int order, Transform parent = null)
         {
             var go = new GameObject(name);
@@ -419,7 +466,10 @@ namespace CatTanks
                     5,
                     group);
                 Image(BossRoster.Art(a.def), Vector2.zero, a.def.size, 16, group, true).name = "Body";
-                if (a.def.skin == null && monsterAnimations && monsterAnimations.Find(a.asset) != null)
+                var sheet = BossSheet(a.def.skin);
+                if (sheet != null)
+                    group.Find("Body").gameObject.AddComponent<MonsterSpriteAnimator>().fixedEntry = sheet;
+                else if (a.def.skin == null && monsterAnimations && monsterAnimations.Find(a.asset) != null)
                     group.Find("Body").gameObject.AddComponent<MonsterSpriteAnimator>().library = monsterAnimations;
                 // Thanh máu ngắn, dày, có viền tối: dài theo cỡ quái nhưng có trần, để quái to ở xa không kéo một vạch qua màn hình.
                 barWidth = Mathf.Clamp(a.def.size * .5f, 46, a.def.boss ? 190 : 116);
