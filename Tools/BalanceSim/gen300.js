@@ -13,7 +13,7 @@
 const fs = require("fs"), path = require("path");
 const { Battle, loadCatalog, catStats, skillAI } = require("./battle.js");
 const FILE = path.join(__dirname, "../../Assets/CatTanks/Resources/Data/catalog.json");
-const D = loadCatalog(FILE), WRITE = process.argv.includes("--write"), REWARDS_ONLY = process.argv.includes("--rewards"), QUICK = process.argv.includes("--quick");
+const D = loadCatalog(process.env.IN || FILE), WRITE = process.argv.includes("--write"), REWARDS_ONLY = process.argv.includes("--rewards"), QUICK = process.argv.includes("--quick");
 // cards: thẻ cường hoá giữa các đợt (CARDS=0 để tắt, so với trước khi có thẻ).
 const FLAGS = Object.assign({}, require("./proposal.js").FLAGS, { cards: process.env.CARDS !== "0", fortressTakesHits: true, revive: 0, specialty: D.balance.cats.specialtyBonus, healPct: D.S.heal.healPct, dotScale: D.balance.combat.dotScale, antiAir: D.balance.combat.antiAir, captureDaze: D.balance.monsters.capture.dazeSeconds });
 const START_ENERGY = Math.round(600 * D.balance.loadoutEnergy.startFrac);
@@ -47,6 +47,10 @@ const UNLOCKS = { afk: 1, book: 1, monsters: 2, skills: 3, quests: 5, town: 5, s
 // The zone list is stored in balance.campaign.zones on the first run, so re-running works after stages were replaced.
 const zones = D.balance.campaign.zones || D.stages.slice(0, 20).map(st => ({ name: st.name, types: st.waves[0].types.filter(t => t !== "beast-8") }));
 if (zones.length !== 20) throw new Error("expected 20 zone templates");
+// Each zone fields the species introduced in itself and the ZONE_WINDOW - 1 zones before it ("intro" lists them), so
+// every zone has its own cast instead of piling every earlier species on top.
+const ZONE_WINDOW = 5;
+if (zones.every(z => z.intro)) zones.forEach((z, i) => { z.types = zones.slice(Math.max(0, i - ZONE_WINDOW + 1), i + 1).flatMap(x => x.intro); });
 const oldGear = { 6: "gun-1", 9: "gear-helm", 12: "gear-chest", 18: "gear-boots", 21: "gun-4" };
 const oldModule = { 6: "pack-0", 9: "pack-1", 12: "pack-2", 15: "pack-4", 18: "pack-6", 21: "pack-19" };
 // Past the original 21 stages: one piece of gear every 10 stages (33, 43, ... 293), cycling helm / chest / boots / gun,
@@ -100,10 +104,10 @@ function power(u) {
 // Themed bursts (đợt có chủ đề): burst 1 mixes the whole zone, bursts 2 and 3 each field one family of monsters, so a stage
 // asks for different guns at different moments. The same four families are named in BattleThemes.cs.
 const THEMES = {
-  swarm: ["bug-0", "beast-0", "beast-1", "bug-3", "bug-5", "beast-4"],          // fast melee packs: splash / chain
-  air: ["bug-4", "bug-7", "beast-7"],                                              // flyers: anti-air guns
-  armor: ["bug-1", "beast-2", "beast-5", "beast-6", "bug-9"],                    // armoured or very tanky: armour piercing
-  siege: ["bug-2", "bug-6", "beast-3", "bug-8", "beast-9"],                      // ranged ground: shield / decoy
+  swarm: ["bug-0", "beast-0", "beast-1", "bug-3", "bug-5", "beast-4", "bug-10", "beast-10", "bug-13", "beast-14", "beast-16", "beast-18", "bug-19"],          // fast melee packs: splash / chain
+  air: ["bug-4", "bug-7", "beast-7", "bug-11", "beast-12", "bug-14", "bug-16", "bug-18", "beast-19"],                                              // flyers: anti-air guns
+  armor: ["bug-1", "beast-2", "beast-5", "beast-6", "bug-9", "bug-12", "bug-15", "beast-15", "beast-17"],                    // armoured or very tanky: armour piercing
+  siege: ["bug-2", "bug-6", "beast-3", "bug-8", "beast-9", "beast-11", "beast-13", "bug-17"],                      // ranged ground: shield / decoy
 };
 const baseHp = id => D.M[id].hp, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 function themedBurst(zone, theme, count, spacing) {
@@ -141,6 +145,15 @@ function fight(stages, s, T, n, seed0 = 7919) {
   D.stages = save; return { w: w / n, hp: w ? hp / w : 0, t: t / n };
 }
 
+// DIAG="258,270" [RATIO=.75] [SWAP="bug-18:bug-7"]: win rate of an under-levelled team on stages already in catalog.json, then exit.
+if (process.env.DIAG) {
+  const ratio = +process.env.RATIO || .75, swap = (process.env.SWAP || "").split(",").filter(Boolean).map(x => x.split(":"));
+  const list = JSON.parse(JSON.stringify(D.stages));
+  for (const st of list) for (const b of st.waves[0].bursts) { if (b.theme === "air" && process.env.AIRCUT) { const n = Math.round(b.count * +process.env.AIRCUT); st.waves[0].count += n - b.count; b.count = n; } }
+  for (const st of list) for (const b of st.waves[0].bursts) b.types = b.types.map(t => (swap.find(x => x[0] === t) || [0, t])[1]);
+  for (const s of process.env.DIAG.split(",").map(Number)) { const u = setup(s), r = fight(list, s, team(u, Math.floor(u.L * ratio)), 10, 104729), w = list[s - 1].waves[0]; console.log(s, "thắng " + Math.round(r.w * 10) + "/10", w.bursts.map(b => b.theme + ":" + [...new Set(b.types)].join("+") + "x" + b.count).join("  ")); }
+  process.exit(0);
+}
 // ---------------- 1. tune difficulty ----------------
 const stages = Array.from({ length: STAGES }, (_, i) => skeleton(i + 1)), K = [];
 // The search takes several minutes; K_CACHE=<file> stores the tuned multipliers so a --write run can reuse a dry run.

@@ -252,7 +252,8 @@ namespace CatTanks
         {
             if (e.dead)
                 return;
-            float defense = e.def.armor;
+            // Ốc sên vỏ thép mất giáp khi vỏ vỡ (dưới nửa máu).
+            float defense = e.def.behavior == MonsterBehavior.Shell && e.hp < e.maxHp * BattleTuning.ShellBreak ? 0 : e.def.armor;
             if (e.def.flying)
                 amount *= AntiAirMult(kind);
             // Thẻ cường hoá đã chọn trong trận (Battle.Cards). Chí mạng chỉ tính cho phát bắn của vũ khí, không tính cháy / độc.
@@ -282,7 +283,7 @@ namespace CatTanks
             float absorbed = Mathf.Min(enemyDecoyHp, amount);
             enemyDecoyHp -= absorbed;
             amount -= absorbed;
-            float dealt = amount * (1 - defense) * (EnemyBuff(BuffId.Shield) > 0 ? .5f : 1);
+            float dealt = amount * (1 - defense) * (EnemyBuff(BuffId.Shield) > 0 ? .5f : 1) * (e.guard > 0 ? BattleTuning.GuardDamageTaken : 1);
             // A locked target the player can cage is never killed outright: it drops to 1% HP and stays dazed for a few seconds.
             bool cageable = CanDaze(e);
             if (cageable && (e.dazeStart < 0 || time - e.dazeStart < dazeTime))
@@ -339,6 +340,10 @@ namespace CatTanks
             e.dead = true;
             e.deathTime = e.age;
             kills++;
+            // Bọ mẹ mang trứng: nở con ở đầu khung hình sau (Battle.Hatch), vì hàm này có thể đang chạy giữa vòng duyệt quái.
+            if (e.def.behavior == MonsterBehavior.Brood && e.def.spawn != null)
+                for (int i = 0; i < e.def.spawnCount; i++)
+                    hatching.Add((e.def.spawn, e.position.x - 40 + i * 50));
             // Xu chỉ rơi ở ải thường; Đấu trường và Thử thách trăng trả thưởng theo kết quả trận (Battle.Rewards).
             if (CaptureEnabled)
             {

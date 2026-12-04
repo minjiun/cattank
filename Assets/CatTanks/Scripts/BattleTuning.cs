@@ -102,6 +102,16 @@ namespace CatTanks
         public const int BossPhase2Bees = 4;
         // Trùm có hành vi hồi máu (Hươu thần cổ thụ): mỗi 3 giây hồi chừng này phần máu tối đa cho đồng bọn và cho chính nó.
         public const float BossHealAllies = .06f, BossHealSelf = .006f;
+
+        // ---- 20 loài mới (đợt 04/12) ---- (bản sao: Tools/BalanceSim/battle.js)
+        // Chuột bom nổ gấp mấy lần đòn thường; Dơi hút máu hồi bao nhiêu phần máu mỗi cú cắn; Kỳ nhông hồi mỗi giây.
+        public const float BomberBlast = 3, LeechHeal = .15f, RegenPerSecond = .02f;
+        // Ốc sên vỏ thép: còn trên ngưỡng máu này thì giữ giáp; vỡ vỏ thì hết giáp và nhanh gấp ShellBrokenSpeed.
+        public const float ShellBreak = .5f, ShellBrokenSpeed = 1.6f;
+        // Hào quang của Ếch trống (tốc độ) và Bọ khiên (sát thương nhận): bán kính, thời gian còn hiệu lực sau khi rời hào quang.
+        public const float AuraRadius = 420, AuraTime = .5f, DrumHaste = 1.35f, GuardDamageTaken = .65f;
+        // Báo bóng ma: chu kỳ và quãng dịch chuyển. Bọ pháo cối: nhịp bắn (quái đánh xa khác là 1,8 giây).
+        public const float BlinkEvery = 5, BlinkStep = 240, MortarInterval = 3.4f;
         public const float BossSlamFirst = 3, BossSlamEvery = 7, BossSlamFlight = 2.6f, BossSlamDamage = 1.5f;
 
         // ---- Phần thưởng trong trận ----

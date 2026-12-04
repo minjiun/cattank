@@ -23,6 +23,9 @@ namespace CatTanks
         public string name, asset, behavior, description, color;
         public float size, hp, speed, damage, armor, range;
         public bool flying, boss;
+        // spawn: loài mà quái này gọi ra (queen) hoặc nở ra khi chết (brood, spawnCount con).
+        public string spawn;
+        public int spawnCount;
         // Chỉ có ở bản sao dành cho trùm vùng (BossRoster.Def): mục gốc trong "bosses" và tên ảnh riêng nếu đã có.
         [Newtonsoft.Json.JsonIgnore]
         public BossDef region;

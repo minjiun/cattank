@@ -23,6 +23,8 @@ namespace CatTanks
             e.burn = Mathf.Max(0, e.burn - dt);
             e.poison = Mathf.Max(0, e.poison - dt);
             e.stun = Mathf.Max(0, e.stun - dt);
+            e.guard = Mathf.Max(0, e.guard - dt);
+            e.haste = Mathf.Max(0, e.haste - dt);
             if (e.burn > 0)
                 Damage(e, (e.burnDps > 0 ? e.burnDps : BattleTuning.BurnDps) * dt, WeaponKind.Flame);
             if (e.poison > 0)
@@ -32,6 +34,9 @@ namespace CatTanks
             if (IsDazed(e))
                 e.stun = Mathf.Max(e.stun, .1f);
             var d = e.def;
+            // Kỳ nhông lửa tự hồi máu (ngừng khi đang choáng chờ bắt, để không tự thoát khỏi ngưỡng ném lồng).
+            if (d.behavior == MonsterBehavior.Regen && !IsDazed(e))
+                e.hp = Mathf.Min(e.maxHp, e.hp + e.maxHp * BattleTuning.RegenPerSecond * dt);
             float ratio = e.hp / e.maxHp;
             if (d.boss && !classic)
                 BossPhases(e, d, ratio, dt);
@@ -56,12 +61,28 @@ namespace CatTanks
 
             if (d.behavior == MonsterBehavior.Enrage || d.behavior == MonsterBehavior.Boss)
                 speed *= 1 + (1 - ratio) * 1.5f;
+            if (d.behavior == MonsterBehavior.Shell && ratio < BattleTuning.ShellBreak)
+                speed *= BattleTuning.ShellBrokenSpeed;
+            if (e.haste > 0)
+                speed *= BattleTuning.DrumHaste;
             if (e.slow > 0 || Buff(BuffId.Freeze) > 0)
                 speed *= .35f;
             if (e.stun > 0)
                 speed = 0;
             float stop = playerX + (d.range > 0 ? d.range : 150) + d.size * .25f;
             e.position = new Vector2(e.position.x - (e.position.x > stop ? speed * dt : 0), y);
+            // Báo bóng ma: mỗi BlinkEvery giây dịch chuyển một quãng về phía pháo đài (không vượt quá chỗ nó dừng để đánh).
+            if (d.behavior == MonsterBehavior.Blink && e.stun <= 0 && (int)(e.age / BattleTuning.BlinkEvery) > e.blinks)
+            {
+                e.blinks = (int)(e.age / BattleTuning.BlinkEvery);
+                if (e.position.x > stop)
+                {
+                    Effect(FxKind.Ring, e.position, e.position, d.color, d.size * .5f, .35f);
+                    e.position = new Vector2(Mathf.Max(stop, e.position.x - BattleTuning.BlinkStep), y);
+                    Effect(FxKind.Ring, e.position, e.position, d.color, d.size * .7f, .45f);
+                }
+            }
+
             AttackFortress(e, d, ratio, stop);
 
             SupportAllies(e, d, ratio);
@@ -72,11 +93,13 @@ namespace CatTanks
         {
             if (e.attack <= 0 && e.position.x < stop + 25 && e.stun <= 0)
             {
-                e.attack = d.flying ? 2.4f : 1.8f;
+                e.attack = d.behavior == MonsterBehavior.Mortar ? BattleTuning.MortarInterval : d.flying ? 2.4f : 1.8f;
                 float damage = d.damage * (classic ? 1 : waves[wave].enemyAtkMult);
-                if (d.range > 0 || d.flying)
+                // Chuồn chuồn kim và Dơi hút máu biết bay nhưng lao vào cận chiến.
+                bool diver = d.behavior == MonsterBehavior.Dive || d.behavior == MonsterBehavior.Leech;
+                if (d.range > 0 || (d.flying && !diver))
                 {
-                    int count = d.behavior == MonsterBehavior.Moth || d.behavior == MonsterBehavior.Griffin ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
+                    int count = d.behavior == MonsterBehavior.Moth || d.behavior == MonsterBehavior.Griffin || d.behavior == MonsterBehavior.Spike ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
                     // Quái mặt đất đánh xa bắn đạn cầu vồng né được; quái bay vẫn bắn thẳng. Thử thách trăng giữ luật cũ.
                     bool lob = !classic && !d.flying;
                     for (int i = 0; i < count; i++)
@@ -113,7 +136,19 @@ namespace CatTanks
                 }
                 else
                 {
-                    EnemyHit(e.position, damage * (e.charging ? 2 : 1) * (d.behavior == MonsterBehavior.Enrage ? 2 - ratio : 1));
+                    bool bomber = d.behavior == MonsterBehavior.Bomber;
+                    EnemyHit(e.position, damage * (e.charging ? 2 : 1) * (d.behavior == MonsterBehavior.Enrage ? 2 - ratio : 1) * (bomber ? BattleTuning.BomberBlast : 1));
+                    if (d.behavior == MonsterBehavior.Leech)
+                        e.hp = Mathf.Min(e.maxHp, e.hp + e.maxHp * BattleTuning.LeechHeal);
+                    // Chuột bom nổ một lần rồi chết: không rơi xu, không tính là hạ gục.
+                    if (bomber)
+                    {
+                        e.dead = true;
+                        e.deathTime = e.age;
+                        Effect(FxKind.Impact, e.position, e.position, "#ff9b4a", 90, .45f, visual: useWebEffects ? "fire" : null);
+                        WebEffect("shake", Vector2.zero, size: 3);
+                    }
+
                     WebEffect(d.behavior == MonsterBehavior.Charge
                         || d.behavior == MonsterBehavior.Rhino
                         ? "ram"
@@ -147,9 +182,20 @@ namespace CatTanks
                 Effect(FxKind.Ring, e.position, e.position, "#99ffc0", 150, .6f, visual: useWebEffects ? "web-aura" : null);
             }
 
+            // Hào quang: Ếch trống thúc đồng bọn chạy nhanh, Bọ khiên che cho đồng bọn (không tự che mình).
+            if (d.behavior == MonsterBehavior.Drummer || d.behavior == MonsterBehavior.Guard)
+                foreach (var o in enemies)
+                    if (o != e && !o.dead && Vector2.Distance(o.position, e.position) < BattleTuning.AuraRadius)
+                    {
+                        if (d.behavior == MonsterBehavior.Guard)
+                            o.guard = BattleTuning.AuraTime;
+                        else
+                            o.haste = BattleTuning.AuraTime;
+                    }
+
             if ((d.behavior == MonsterBehavior.Queen || d.boss) && e.summon <= 0)
             {
-                string minion = d.region?.minion ?? "bug-0";
+                string minion = d.region?.minion ?? d.spawn ?? "bug-0";
                 Spawn(minion, e.position.x - 100);
                 Spawn(d.boss && ratio < .35f ? d.region?.burst ?? "bug-4" : minion, e.position.x + 30);
                 e.summon = d.boss && ratio < .35f ? 6 : 11;

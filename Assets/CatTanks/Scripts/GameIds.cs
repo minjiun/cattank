@@ -61,6 +61,18 @@ namespace CatTanks
     public static class MonsterBehavior
     {
         public const string Bee = "bee";
+        // 11 hành vi của đợt 20 loài mới (Battle.Enemies.cs; bản sao ở Tools/BalanceSim/battle.js).
+        public const string Blink = "blink";
+        public const string Bomber = "bomber";
+        public const string Brood = "brood";
+        public const string Dive = "dive";
+        public const string Drummer = "drummer";
+        public const string Guard = "guard";
+        public const string Leech = "leech";
+        public const string Mortar = "mortar";
+        public const string Regen = "regen";
+        public const string Shell = "shell";
+        public const string Spike = "spike";
         public const string Boss = "boss";
         public const string Burrow = "burrow";
         public const string Charge = "charge";

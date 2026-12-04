@@ -20,6 +20,9 @@ namespace CatTanks
         public Vector2 position;
         public float hp, maxHp, age, timer, angle, recoil, defense, slow, burn, poison, stun, attack, summon = 9, flash, deathTime, phase;
         public float weaponHitFlash, burnDps, poisonDps, dazeStart = -1;
+        // guard / haste: thời gian còn được Bọ khiên che và Ếch trống thúc; blinks: số lần Báo bóng ma đã dịch chuyển.
+        public float guard, haste;
+        public int blinks;
         // Trùm: pha hiện tại (1–3) và thời gian tới đòn lớn kế tiếp (Battle.Enemies.BossPhases).
         public int bossPhase = 1;
         public float slam;
@@ -228,6 +231,16 @@ namespace CatTanks
             return BattleTuning.ViewPoint(p, playerX);
         }
 
+        // Quái con chờ nở từ Bọ mẹ mang trứng vừa chết (Battle.Weapons.Damage ghi vào đây).
+        readonly List<(string species, float x)> hatching = new List<(string species, float x)>();
+
+        void Hatch()
+        {
+            foreach (var (species, x) in hatching)
+                Spawn(species, x);
+            hatching.Clear();
+        }
+
         public Actor Spawn(string species, float x = -1)
         {
             var d = db.Monster(species);
@@ -323,6 +336,7 @@ namespace CatTanks
             if (Buff(BuffId.Poison) > 0)
                 HurtPlayer(dt * 52);
             playerX = Mathf.Clamp(playerX + move * BattleTuning.FortressSpeed * dt * (Buff(BuffId.Slow) > 0 ? .42f : 1), 175, 550);
+            Hatch();
             UpdateWave(dt);
             if (arena)
                 UpdateEnemyAI(dt);

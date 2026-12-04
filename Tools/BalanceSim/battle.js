@@ -81,7 +81,7 @@ class Battle {
     let d = this.D.M[species]; const w = this.waves[this.wave];
     if (d.boss && this.stage) d = this.regionBoss(d);
     const health = d.hp * (d.boss ? w.bossHpMult : w.enemyHpMult);
-    const e = { id: this.nextId++, asset: species, def: d, position: V(x < 0 ? 1590 + this.rand() * 100 : x, 175 + d.size * .43 + (d.flying ? 200 : 0)), hp: health, maxHp: health, phase: this.rand() * 6.28, attack: 1.6 + this.rand() * 2, summon: 9, age: 0, slow: 0, burn: 0, poison: 0, stun: 0, flash: 0, dead: false, burnSrc: null, poisonSrc: null };
+    const e = { id: this.nextId++, asset: species, def: d, position: V(x < 0 ? 1590 + this.rand() * 100 : x, 175 + d.size * .43 + (d.flying ? 200 : 0)), hp: health, maxHp: health, phase: this.rand() * 6.28, attack: 1.6 + this.rand() * 2, summon: 9, age: 0, slow: 0, burn: 0, poison: 0, stun: 0, flash: 0, guard: 0, haste: 0, blinks: 0, dead: false, burnSrc: null, poisonSrc: null };
     this.enemies.push(e); this.spawned++; return e;
   }
   // Region boss (BossRoster.cs): a copy of beast-8 with the borrowed behaviour and stats of this stage's region.
@@ -197,7 +197,10 @@ class Battle {
     e.attack -= dt; e.summon -= dt;
     e.slow = Math.max(0, e.slow - dt); e.burn = Math.max(0, e.burn - dt); e.poison = Math.max(0, e.poison - dt); e.stun = Math.max(0, e.stun - dt);
     if (e.burn > 0) this.damage(e, (e.burnDps || 24) * dt, "flame", e.burnSrc + "~burn"); if (e.poison > 0) this.damage(e, (e.poisonDps || 30) * dt, "poison", e.poisonSrc + "~poison"); if (e.dead) return;
-    const d = e.def, ratio = e.hp / e.maxHp;
+    // 20 new species (BattleTuning "20 loài mới"): timers of the guard / drummer auras, regen.
+    e.guard = Math.max(0, e.guard - dt); e.haste = Math.max(0, e.haste - dt);
+    const d = e.def; if (d.behavior === "regen") e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .02 * dt);
+    const ratio = e.hp / e.maxHp;
     e.burrowed = d.behavior === "burrow" && e.age % 7 < 2.4;
     e.charging = (d.behavior === "charge" || d.behavior === "rhino") && e.age % 7 > 5.3;
     const leap = d.behavior === "leap" ? Math.max(0, Math.sin(e.age * 2.3)) * 95 : 0;
@@ -207,21 +210,27 @@ class Battle {
     if (d.behavior === "tiger" && e.age % 5 > 3.8) speed *= 3.5;
     if (d.behavior === "wolf") for (const o of this.enemies) if (o !== e && !o.dead && dist(o.position, e.position) < 180) { speed *= 1.45; break; }
     if (d.behavior === "enrage" || d.behavior === "boss") speed *= 1 + (1 - ratio) * 1.5;
+    if (d.behavior === "shell" && ratio < .5) speed *= 1.6; if (e.haste > 0) speed *= 1.35;
     if (e.slow > 0 || this.buff("freeze") > 0) speed *= .35; if (e.stun > 0) speed = 0;
     const stop = this.playerX + (d.range > 0 ? d.range : 150) + d.size * .25;
     e.position = V(e.position.x - (e.position.x > stop ? speed * dt : 0), y);
+    if (d.behavior === "blink" && e.stun <= 0 && Math.floor(e.age / 5) > e.blinks) { e.blinks = Math.floor(e.age / 5); if (e.position.x > stop) e.position = V(Math.max(stop, e.position.x - 240), y); }
     this.stats.minX[e.asset] = Math.min(this.stats.minX[e.asset] ?? 9999, e.position.x - this.playerX);
     if (e.attack <= 0 && e.position.x < stop + 25 && e.stun <= 0) {
-      e.attack = d.flying ? 2.4 : 1.8;
-      const dmg = d.damage * this.waves[this.wave].enemyAtkMult;
-      if (d.range > 0 || d.flying) {
-        const count = d.behavior === "moth" || d.behavior === "griffin" ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
+      e.attack = d.behavior === "mortar" ? 3.4 : d.flying ? 2.4 : 1.8;
+      const dmg = d.damage * this.waves[this.wave].enemyAtkMult, diver = d.behavior === "dive" || d.behavior === "leech";
+      if (d.range > 0 || (d.flying && !diver)) {
+        const count = ["moth", "griffin", "spike"].includes(d.behavior) ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
         for (let i = 0; i < count; i++) {
           const a = Math.atan2(300 + this.rand() * 280 - e.position.y, this.playerX - e.position.x) + (i - (count - 1) / 2) * .14;
           const kind = d.region?.shell ? d.region.shell : d.behavior === "frost" ? "ice" : ["venom", "queen", "moth"].includes(d.behavior) ? "poison" : d.behavior === "web" ? "web" : d.boss ? "flame" : "enemy";
           this.makeBullet(e.position, a, { kind, damage: dmg, speed: 280, range: 1900, splash: 0, pierce: 1 }, null, true, e.asset);
         }
-      } else this.enemyHit(e.position, dmg * (e.charging ? 2 : 1) * (d.behavior === "enrage" ? 2 - ratio : 1), e.asset);
+      } else {
+        this.enemyHit(e.position, dmg * (e.charging ? 2 : 1) * (d.behavior === "enrage" ? 2 - ratio : 1) * (d.behavior === "bomber" ? 3 : 1), e.asset);
+        if (d.behavior === "leech") e.hp = Math.min(e.maxHp, e.hp + e.maxHp * .15);
+        if (d.behavior === "bomber") { e.dead = true; e.deathTime = e.age; }
+      }
       if (d.behavior === "lava" && e.position.x < this.playerX + 350) this.hurtPlayer(120 * this.waves[this.wave].enemyAtkMult, e.asset);
     }
     if (d.behavior === "healer" && e.summon <= 0) { for (const o of this.enemies) if (!o.dead && dist(o.position, e.position) < 460) o.hp = Math.min(o.maxHp, o.hp + (d.boss ? o.maxHp * (o === e ? .006 : .06) : 180)); e.summon = 3; }
@@ -231,8 +240,9 @@ class Battle {
       if (phase > (e.bossPhase || 1)) { if ((e.bossPhase || 1) < 2) { const n = d.region?.burstCount ?? 4; for (let i = 0; i < n; i++) this.spawn(d.region?.burst ?? "bug-4", e.position.x - 60 + i * 50); this.spawned -= n; } if (phase === 3) e.slam = 3 + 2.6; e.bossPhase = phase; }
       if (e.bossPhase === 3 && e.stun <= 0 && (e.slam -= dt) <= 0) { e.slam = 7; for (let i = 0; i < 3; i++) this.enemyHit(V(this.playerX, 300), d.damage * this.waves[this.wave].enemyAtkMult * 1.5, e.asset); }
     }
+    if (d.behavior === "drummer" || d.behavior === "guard") for (const o of this.enemies) if (o !== e && !o.dead && dist(o.position, e.position) < 420) { if (d.behavior === "guard") o.guard = .5; else o.haste = .5; }
     if ((d.behavior === "queen" || d.boss) && e.summon <= 0) {
-      const minion = d.region?.minion ?? "bug-0"; this.spawn(minion, e.position.x - 100); this.spawn(d.boss && ratio < .35 ? d.region?.burst ?? "bug-4" : minion, e.position.x + 30); this.spawned -= 2;
+      const minion = d.region?.minion ?? d.spawn ?? "bug-0"; this.spawn(minion, e.position.x - 100); this.spawn(d.boss && ratio < .35 ? d.region?.burst ?? "bug-4" : minion, e.position.x + 30); this.spawned -= 2;
       e.summon = d.boss && ratio < .35 ? 6 : 11;
     }
   }
@@ -309,7 +319,7 @@ class Battle {
     if (--b.pierce <= 0) b.dead = true;
   }
   damage(e, amount, kind, src) {
-    if (e.dead) return; let def = e.def.armor || 0;
+    if (e.dead) return; let def = e.def.behavior === "shell" && e.hp < e.maxHp * .5 ? 0 : e.def.armor || 0;
     if (this.F.antiAir && e.def.flying) amount *= this.F.antiAir[kind] ?? 1;
     { const c = this.card; amount *= c.damage * (1 + c.fury * (1 - clamp(this.hp / this.maxHp, 0, 1))) * (e.def.boss || e.def.armor > 0 ? c.hunter : 1) * (e.def.flying ? c.antiAir : 1);
       if (c.crit > 0 && src && !src.includes("~") && !src.startsWith("skill") && this.rand() < c.crit) amount *= 2; }
@@ -317,7 +327,7 @@ class Battle {
     if (e.def.behavior === "crystal" && ["laser", "plasma", "tesla", "ice", "gravity"].includes(kind)) def = .58;
     if (e.def.behavior === "frost" && kind === "ice") def = .8;
     if (e.burrowed) def = .9; if (e.def.behavior === "tiger" && e.age % 5 > 3.8) def = Math.max(def, .55);
-    let dealt = amount * (1 - def);
+    let dealt = amount * (1 - def) * (e.guard > 0 ? .65 : 1);
     if (this.F.captureDaze && e.id === this.targetId && e.capStart != null && this.time - e.capStart < this.F.captureDaze) dealt = Math.min(dealt, Math.max(0, e.hp - e.maxHp * .01));
     const useful = Math.min(dealt, e.hp); e.hp -= dealt;
     if (this.card.execute > 0 && !e.def.boss && e.id !== this.targetId && e.hp > 0 && e.hp < e.maxHp * this.card.execute) e.hp = 0;
@@ -326,6 +336,7 @@ class Battle {
     if (!e.def.boss && e.capStart == null && e.hp > 0 && e.hp / e.maxHp <= .25) e.capStart = this.time;
     if (e.hp > 0) return;
     e.dead = true; e.deathTime = e.age; this.kills++; this.energy = Math.min(600, this.energy + 12);
+    if (e.def.behavior === "brood" && e.def.spawn) { const n = e.def.spawnCount || 0; for (let i = 0; i < n; i++) this.spawn(e.def.spawn, e.position.x - 40 + i * 50); this.spawned -= n; }
     if (this.card.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * this.card.lifesteal);
     (this.stats.capWindows = this.stats.capWindows || []).push({ id: e.id, locked: !!(this.locked && this.locked.has(e.id)), asset: e.asset, boss: e.def.boss, window: e.capStart == null ? 0 : this.time - e.capStart });
     (this.stats.ttk = this.stats.ttk || {})[e.asset] = (this.stats.ttk[e.asset] || []).concat(e.age);
