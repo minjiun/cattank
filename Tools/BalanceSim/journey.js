@@ -15,6 +15,7 @@ const HOURS = +process.argv[2] || 2.5, COLLECTS = +process.argv[3] || 2, SEEDS =
 // TRACE=1 prints the team against the stage's design level as it goes; FREEZE=<stage> stops all upgrading after
 // that stage (a check that the sim does lose when the team falls behind); NEXUS=0 plays without Cộng hưởng.
 const TRACE = !!process.env.TRACE, FREEZE = +process.env.FREEZE || 0, NO_NEXUS = process.env.NEXUS === "0";
+const MAX_DAYS = +process.env.DAYS || 45, FARM = +process.env.FARM || 6;   // FARM: replays of the best cleared stage after each loss
 const OVERHEAD = 30;           // seconds of menus and upgrading around every battle
 const TIERS = Object.keys(B.ascension.levelCaps), CAP = t => B.ascension.levelCaps[t];
 const RANK = { COMMON: 0, RARE: 1, ELITE: 2 }, UN = B.unlocks, N = D.stages.length;
@@ -99,7 +100,7 @@ function play(seed, log) {
   const scaled = (k, f, min) => Math.max(min, Math.round((D.stages[Math.max(1, Math.min(p.hc, N)) - 1].firstClearRewards[k] || 0) * f / 10) * 10);
 
   const days = []; let lastWinTime = 60;
-  for (let day = 1; day <= 10 && p.hc < N; day++) {
+  for (let day = 1; day <= MAX_DAYS && p.hc < N; day++) {
     const start = p.hc, d = { day, losses: 0, farm: 0, stuck: null }; let t = 0; p.boughtScroll = 0;
     if (day > 1) for (let i = 0; i < COLLECTS; i++) idle(i === 0 ? 12 : Math.max(0, Math.min(12, 24 - HOURS - 12)));
     let fails = 0, lastOrder = ["heal", "barrage"];
@@ -110,9 +111,10 @@ function play(seed, log) {
         fails = 0; lastWinTime = b.time; const st = D.stages[s - 1]; grant(st.firstClearRewards); p.hc = s;
       } else {
         d.losses++; fails++;
-        // Two losses in a row: replay the best cleared stage three times for repeat rewards, then try again.
-        if (fails >= 2 && p.hc > 0) { for (let i = 0; i < 3 && t < HOURS * 3600; i++) { grant(D.stages[p.hc - 1].repeatRewards); t += lastWinTime + OVERHEAD; d.farm++; } }
-        if (fails >= 8) { d.stuck = { stage: s, level: T.teamLevel, short: Object.assign({}, p.short) }; break; }
+        // Blocked: an active player spends the rest of the session replaying the best cleared stage for repeat
+        // rewards (FARM replays after every loss), upgrading and trying again.
+        if (p.hc > 0) { for (let i = 0; i < FARM && t < HOURS * 3600; i++) { grant(D.stages[p.hc - 1].repeatRewards); t += lastWinTime + OVERHEAD; d.farm++; } }
+        if (fails >= 3) d.stuck = { stage: s, level: T.teamLevel, short: Object.assign({}, p.short) };
       }
     }
     // End of the session: daily quests, chest, five paid arena wins and the arena shop.
@@ -133,6 +135,6 @@ function play(seed, log) {
 console.log(`Người chơi ${HOURS} giờ/ngày, nhận treo máy ${COLLECTS} lần/ngày, ${SEEDS} lượt (khác vận may gacha và trận đấu)`);
 const reach = [];
 for (let seed = 1; seed <= SEEDS; seed++) { console.log(` Lượt ${seed}`); const days = play(seed, true); reach.push(days); }
-console.log("\nẢi đạt được sau ngày 1 / 2 / 3 / 4: " + reach.map(d => [0, 1, 2, 3].map(i => d[i] ? d[i].to : N).join(" / ")).join("   |   "));
+console.log("\nẢi đạt được sau ngày 1 / 2 / 3 / 7 / 14 / 21: " + reach.map(d => [0, 1, 2, 6, 13, 20].map(i => d[i] ? d[i].to : N).join(" / ")).join("   |   "));
 const done = reach.map(d => { const i = d.findIndex(x => x.to >= N); return i < 0 ? "chưa xong sau " + d.length + " ngày (ải " + d[d.length - 1].to + ")" : "ngày " + (i + 1); });
 console.log("Xong 300 ải: " + done.join("   |   "));

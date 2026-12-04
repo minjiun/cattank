@@ -1,4 +1,5 @@
-// Builds the 300-stage campaign into catalog.json and balances it for "300 stages in ~4 days at 2-3 h/day".
+// Builds the 300-stage campaign into catalog.json and balances it for "300 stages in ~3 weeks at 1.5 h/day"
+// (day 1 about stage 55, day 7 about 170, day 14 about 250; checked with journey.js).
 //   node gen300.js          dry run: tune, print the report, write nothing
 //   node gen300.js --write  also rewrite stages/unlocks/idle in Assets/CatTanks/Resources/Data/catalog.json
 //   --rewards   keep the difficulty already in catalog.json and only recompute rewards (seconds instead of minutes)
@@ -30,9 +31,13 @@ const wantHp = s => s <= 1 ? .95 : s <= 4 ? .8 : s % BOSS_EVERY === 0 ? .5 : .68
 // Share of the upgrade cost that first-clear rewards pay. A team needs roughly two thirds of the full cost to stay
 // above the win threshold, so a share below that makes the player lean on idle, quest and arena income: that is
 // what stops a long session and brings the player back the next day.
-const REWARD_SHARE = +process.env.SHARE || .6;   // .6: journey.js finishes stage 300 on day 4 at 2, 2.5 and 3 h/day
-const IDLE_STAGE_REWARDS_PER_HOUR = +process.env.IDLE || 1; // one hour idle = this many first-clear rewards of the highest cleared stage
-const REPEAT_SHARE = .15;
+// The share falls along the campaign (mốc 3 tuần): the first SHARE_HOLD stages pay enough to play straight through,
+// then the share slides to SHARE_MID at stage SHARE_KNEE and on to SHARE_END at the last stage, so every later zone
+// asks for more idle days than the one before. env SHARE="early,mid,end" overrides the three values.
+const [SHARE_EARLY, SHARE_MID, SHARE_END] = (process.env.SHARE || ".65,.35,.3").split(",").map(Number), SHARE_HOLD = +process.env.HOLD || 30, SHARE_KNEE = +process.env.KNEE || 100;
+const shareAt = s => s <= SHARE_HOLD ? SHARE_EARLY : s <= SHARE_KNEE ? SHARE_EARLY + (SHARE_MID - SHARE_EARLY) * (s - SHARE_HOLD) / (SHARE_KNEE - SHARE_HOLD) : SHARE_MID + (SHARE_END - SHARE_MID) * (s - SHARE_KNEE) / (300 - SHARE_KNEE);
+const IDLE_STAGE_REWARDS_PER_HOUR = +process.env.IDLE || .15; // one hour idle = this many first-clear rewards of the highest cleared stage
+const REPEAT_SHARE = +process.env.REPEAT || .05;   // low, so replaying old stages for an hour pays less than a day of idle income
 // The four skills the tuning team uses (heal, barrage, shield, freeze) stay early; the six alternatives are spread
 // over the campaign so there is something new to try in every part of it. All by stages cleared.
 const SKILL_UNLOCKS = { shield: 2, freeze: 5, rally: 15, drone: 30, orbital: 60, decoy: 100, magnet: 150, kamikaze: 210 };
@@ -174,7 +179,7 @@ for (const k of ["coins", "catXp", "spiritDust"]) {
   const blocks = [];
   for (let s = 1; s <= STAGES; s++) {
     const a = Math.max(1, s - 4), b = s + 6, floor = { coins: 100 + 30 * s, catXp: 20 + 5 * s, spiritDust: 30 + 8 * s };
-    blocks.push({ sum: Math.max(floor[k], REWARD_SHARE * (cost(b)[k] - cost(a)[k]) / (b - a)), n: 1 });
+    blocks.push({ sum: Math.max(floor[k], shareAt(s) * (cost(b)[k] - cost(a)[k]) / (b - a)), n: 1 });
     while (blocks.length > 1 && blocks[blocks.length - 2].sum / blocks[blocks.length - 2].n > blocks[blocks.length - 1].sum / blocks[blocks.length - 1].n) { const last = blocks.pop(), prev = blocks[blocks.length - 1]; prev.sum += last.sum; prev.n += last.n; }
   }
   base[k] = [0]; for (const bl of blocks) for (let i = 0; i < bl.n; i++) base[k].push(bl.sum / bl.n);

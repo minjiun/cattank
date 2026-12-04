@@ -76,21 +76,22 @@ namespace CatTanks
                 recommendedPower = template.recommendedPower,
                 waves = waves,
                 firstClearRewards = Rewards(db, floor),
-                repeatRewards = new Dictionary<string, int>()
+                // Chỉ để tính xu rơi trong trận (Battle.OrbCoins); tháp không có thưởng lặp lại.
+                repeatRewards = new Dictionary<string, int>(db.stages[db.stages.Count - 1].repeatRewards)
             };
         }
 
-        // Thưởng một lần khi qua tầng: ngọc và tài nguyên nuôi đội theo mức ải cuối; tầng trùm thêm cuộn gọi mèo và đá cổ vật.
+        // Thưởng một lần khi qua tầng: ngọc và tài nguyên nuôi đội bằng thưởng lần đầu của một ải thường cuối chiến dịch; tầng trùm thêm cuộn gọi mèo và đá cổ vật.
         public static Dictionary<string, int> Rewards(Catalog db, int floor)
         {
-            var basis = db.stages[db.stages.Count - 1].repeatRewards;
+            var basis = db.stages[db.stages.Count - 1].firstClearRewards;
             int Of(string key) => basis.TryGetValue(key, out int v) ? v : 0;
             var reward = new Dictionary<string, int>
             {
                 [ResourceId.Gem] = BossFloor(floor) ? 40 : 15,
-                [ResourceId.Coins] = 5 * Of(ResourceId.Coins),
-                [ResourceId.SpiritDust] = 5 * Of(ResourceId.SpiritDust),
-                [ResourceId.CatXp] = 5 * Of(ResourceId.CatXp)
+                [ResourceId.Coins] = Of(ResourceId.Coins),
+                [ResourceId.SpiritDust] = Of(ResourceId.SpiritDust),
+                [ResourceId.CatXp] = Of(ResourceId.CatXp)
             };
             if (BossFloor(floor))
             {

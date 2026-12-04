@@ -11,7 +11,7 @@ Luật ở `Scripts/Tower.cs`:
 - Tầng n mượn các đợt quái của ải 151–300 xoay vòng (tầng 1 = ải 151 … tầng 150 = ải 300, rồi lặp), nên vẫn có đợt chủ đề, thẻ cường hoá, bắt quái và trùm vùng 11–20. Cứ 5 tầng là một tầng trùm.
 - Độ khó: hệ số máu / công của **ải 300** nhân `1,04^n` (tầng 5 ×1,22, tầng 20 ×2,19, tầng 50 ×7,1).
 - Tầng thường có một **lời nguyền** xoay vòng: Cuồng tốc (quái nhanh hơn 30%), Da dày (+30% máu, −20% công), Hung bạo (+30% công, −20% máu), Đông đảo (đông hơn 30%, −20% máu). Tầng trùm không có lời nguyền.
-- Thưởng một lần mỗi tầng: 15 ngọc và 5 lần thưởng lặp của ải 300 (xu, bụi, XP mèo). Tầng trùm: 40 ngọc, thêm 1 vé gọi mèo và 2 đá di vật. Xu nhặt trong trận luôn được giữ. Trong tháp không tính sao.
+- Thưởng một lần mỗi tầng: 15 ngọc và một lần thưởng lần đầu của ải 300 (xu, bụi, XP mèo; xem [mốc 3 tuần](2026-12-04_MOC_3_TUAN.md)). Tầng trùm: 40 ngọc, thêm 1 vé gọi mèo và 2 đá di vật. Xu nhặt trong trận luôn được giữ. Trong tháp không tính sao.
 
 Giao diện: cửa sổ tháp (`PopupScreens.Tower.cs`, view `tower` tạo lúc chạy) hiện tầng sắp leo, lời nguyền hoặc trùm, ba đợt quái, thưởng; HUD ghi "THÁP HẮC NGUYỆT • TẦNG n"; màn Kết quả có nút "TẦNG TIẾP THEO"; về màn chính thì cửa sổ tháp mở lại.
 
