@@ -20,6 +20,9 @@ namespace CatTanks
         // Màn dọc chỉ thấy khoảng 650 đơn vị bên phải pháo đài (bản ngang thấy 1300). Luật chơi giữ nguyên toạ độ bản ngang;
         // chỉ lúc vẽ, phần nằm xa pháo đài hơn ViewNear được co lại theo ViewScale để điểm sinh quái, quái đánh xa và
         // đường đạn đều nằm trong màn hình. Trong ViewNear (chỗ quái cận chiến đứng đánh) vẽ đúng vị trí thật.
+        // Khung 900×1600: bảng trên của HUD cao tới FieldTop, bảng điều khiển bắt đầu ở DeckTop; giữa hai mốc là chiến trường.
+        public const float FieldTop = 170;
+        public const float DeckTop = 1170;
         public const float FortressHomeX = 290;
         public const float ViewNear = 200;
         public const float ViewScale = .5f;
@@ -79,6 +82,27 @@ namespace CatTanks
         // Sát thương mỗi giây tối thiểu của cháy và độc.
         public const int BurnDps = 24;
         public const int PoisonDps = 30;
+
+        // ---- Đạn pháo của quái (né được) ----
+        // Quái mặt đất đánh xa bắn đạn cầu vồng vào chỗ pháo đài đang đứng; vòng đỏ trên mặt đất báo chỗ rơi.
+        // Pháo đài (thân từ -145 tới +115 quanh tâm) ra khỏi vòng trước khi đạn rơi thì không mất máu.
+        public const float LobFlight = 2f;
+        public const float LobArc = 300;
+        public const float LobRadius = 45;
+        public const float FortressBack = 145, FortressFront = 115;
+        // Mỗi viên né được trả lại chút năng lượng.
+        public const int DodgeEnergy = 8;
+        // Tốc độ lùi / tiến của pháo đài (đơn vị mỗi giây).
+        public const float FortressSpeed = 140;
+
+        // ---- Trùm ba pha ----
+        // Pha 2 từ 60% máu: gọi bầy ong. Pha 3 từ 30% máu: cứ BossSlamEvery giây tung một loạt đạn rải rộng không né hết được,
+        // báo trước BossSlamFlight giây — phải bật Lá chắn hoặc Mồi nhử đúng lúc.
+        public const float BossPhase2 = .6f, BossPhase3 = .3f;
+        public const int BossPhase2Bees = 4;
+        // Trùm có hành vi hồi máu (Hươu thần cổ thụ): mỗi 3 giây hồi chừng này phần máu tối đa cho đồng bọn và cho chính nó.
+        public const float BossHealAllies = .06f, BossHealSelf = .006f;
+        public const float BossSlamFirst = 3, BossSlamEvery = 7, BossSlamFlight = 2.6f, BossSlamDamage = 1.5f;
 
         // ---- Phần thưởng trong trận ----
         public const int WaveClearEnergy = 90;

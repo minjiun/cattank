@@ -112,6 +112,9 @@ namespace CatTanks
             if (HomeShortcut(376, "Thử thách", "Badge_Crown") && unlocks.FeatureGate(FeatureId.Classic))
                 game.StartBattle(true);
             unlocks.FeatureBadge(14, 376, 122, 122, FeatureId.Classic);
+            // Tháp Hắc Nguyệt: nút luôn hiện để người chơi biết sau ải cuối còn gì; chưa mở thì cửa sổ nói rõ điều kiện.
+            if (HomeShortcut(506, "Tháp", ui.HasArt("Interface/Tower/Icon") ? "Interface/Tower/Icon" : "Badge_Crown"))
+                game.modal = PopupScreens.TowerModal;
             // Rương AFK ngay trên màn chính: thời gian treo, thanh 12 giờ, phần thưởng đang tích.
             float elapsed = Mathf.Clamp(Profile.Now - game.profile.lastIdle, 0, 43200);
             var idle = game.profile.Idle(Profile.Now);
@@ -145,7 +148,7 @@ namespace CatTanks
             }
 
             if (ui.Button(26, 702 + ay, 326, 60, "NHẬN", elapsed >= 60 && unlocks.FeatureOpen(FeatureId.Afk), true))
-                townUi.ClaimIdle();
+                townUi.ClaimIdle(new Vector2(76, 1278));
             ui.Enlarge(27);
             unlocks.FeatureBadge(14, 546 + ay, 350, 226, FeatureId.Afk, unlocks.DotAfk, FeatureUnlocks.LockLabel.Long);
             // Ải hiện tại và nút xuất kích ở góc phải dưới.
@@ -258,7 +261,9 @@ namespace CatTanks
         {
             ui.Surface(x, 14, 150, 64, Color.white, catsFrame: "Ink");
             ui.Art(x + 6, 24, 44, 44, StudioCanvas.RewardIcon(resource));
-            ui.Text(x + 54, 24, 90, CatTanksGame.N(game.profile.Get(resource)), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 26);
+            // Ví đổi số: icon nảy, số chạy dần. Chỉ chạy lúc có thay đổi, bình thường màn chính không vẽ thêm gì.
+            ui.PunchOnChange(game.profile.Get(resource), .3f);
+            ui.Text(x + 54, 24, 90, CatTanksGame.N(Mathf.Round(ui.Rolling("home-" + resource, game.profile.Get(resource)))), ui.subtitle, 44, align: TextAnchor.MiddleLeft, size: 26);
         }
 
         void SubPageChrome()
@@ -321,7 +326,7 @@ namespace CatTanks
             && (key.StartsWith("barracks-", System.StringComparison.Ordinal)
                 || key.StartsWith("town-", System.StringComparison.Ordinal)
                 || key is "chest" or "quests");
-        internal static bool IsRuntimeView(string key) => key is HomeView or TownCatChromeView or MapView or BarracksScreens.RosterView or BarracksScreens.CatView or TownScreens.TownHubView or TownScreens.TavernView or TownScreens.StoreView or TownScreens.PvpView or TownScreens.QuestView or BarracksScreens.FortView or BarracksScreens.TeamView or BarracksScreens.SavesView or BarracksScreens.SkillView or BarracksScreens.PetView or BarracksScreens.CrystalView or PopupScreens.ChestModal or TitleScreen.TitleView or FeatureUnlocks.UnlockModal or TutorialGuide.TutorialView;
+        internal static bool IsRuntimeView(string key) => key is HomeView or TownCatChromeView or MapView or BarracksScreens.RosterView or BarracksScreens.CatView or TownScreens.TownHubView or TownScreens.TavernView or TownScreens.StoreView or TownScreens.PvpView or TownScreens.QuestView or BarracksScreens.FortView or BarracksScreens.TeamView or BarracksScreens.SavesView or BarracksScreens.SkillView or BarracksScreens.PetView or BarracksScreens.CrystalView or PopupScreens.ChestModal or PopupScreens.TowerModal or PopupScreens.HelpView or TitleScreen.TitleView or FeatureUnlocks.UnlockModal or TutorialGuide.TutorialView or BattleScreens.CardsView;
         // Trang con được dời/thu phóng vào vùng trống; các view khác giữ nguyên khung 900×1600.
         internal static void FrameView(RectTransform rt, string key)
         {

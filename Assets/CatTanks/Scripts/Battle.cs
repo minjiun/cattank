@@ -20,6 +20,12 @@ namespace CatTanks
         public Vector2 position;
         public float hp, maxHp, age, timer, angle, recoil, defense, slow, burn, poison, stun, attack, summon = 9, flash, deathTime, phase;
         public float weaponHitFlash, burnDps, poisonDps, dazeStart = -1;
+        // Trùm: pha hiện tại (1–3) và thời gian tới đòn lớn kế tiếp (Battle.Enemies.BossPhases).
+        public int bossPhase = 1;
+        public float slam;
+        // Con số sát thương đang gộp trên đầu quái này (Battle.Weapons): tổng đã gộp và lúc bắt đầu gộp.
+        public BattleEffect hitText;
+        public float hitSum, hitTextAt;
         public bool dead, visible = true, burrowed, charging, warning;
         public string role, asset, cat;
         public Weapon weapon;
@@ -31,7 +37,8 @@ namespace CatTanks
         public int id, pierce;
         public Vector2 position, previous, start, end;
         public float angle, age, flight;
-        public bool dead, enemy;
+        // lob: đạn pháo của quái bay cầu vồng tới "end" rồi mới nổ (Battle.Enemies.UpdateLob).
+        public bool dead, enemy, lob;
         public Weapon weapon;
         public Actor target;
         public HashSet<int> hit = new HashSet<int>();
@@ -105,6 +112,10 @@ namespace CatTanks
         public readonly Catalog db;
         public readonly Profile profile;
         public readonly bool classic, arena;
+        // Trận trong Tháp Hắc Nguyệt (Tower.cs): "stage" là ải dựng riêng cho tầng, stage.index là số tầng.
+        public readonly bool tower;
+        // Điểm của đối thủ Đấu trường sau khi cộng phần lên hạng theo mùa (ArenaSeason.OpponentRating).
+        public int opponentRating;
         public readonly Stage stage;
         public readonly Opponent opponent;
         public List<Actor> enemies = new List<Actor>(), units = new List<Actor>();
@@ -124,7 +135,7 @@ namespace CatTanks
         public float time, hp, maxHp, energy, energyMax = BattleTuning.EnergyCap, playerX = 290, move, spawnTimer = .8f, waveGap, droneTimer;
         float energyRegen = 16, enemyEnergy = 200, enemyClock, enemyDroneTimer, enemyDecoyHp, specialtyMult, dotScale, dazeTime, fortressDefense;
         Dictionary<string, float> enemyCooldowns = new Dictionary<string, float>(), enemyBuffs = new Dictionary<string, float>();
-        public int wave, spawned, kills, coins, targetId = -1, nextId = 1, bank = -1, throwsUsed;
+        public int wave, spawned, kills, coins, targetId = -1, nextId = 1, bank = -1, throwsUsed, dodges;
         int[] burstCounts;
         float burstTimeOffset, burstClearTimer = 1;
         Dictionary<string, int> finishedRewards;
@@ -220,6 +231,9 @@ namespace CatTanks
         public Actor Spawn(string species, float x = -1)
         {
             var d = db.Monster(species);
+            // Trùm của chiến dịch đổi theo vùng (BossRoster); Thử thách trăng giữ Bạo long gốc.
+            if (d.boss && !classic)
+                d = BossRoster.Def(db, stage);
             var w = waves[wave];
             float health = d.hp * (classic ? 1 : d.boss ? w.bossHpMult : w.enemyHpMult);
             var e = new Actor
@@ -236,6 +250,8 @@ namespace CatTanks
             };
             enemies.Add(e);
             seen.Add(species);
+            if (d.region != null)
+                message = d.name + ": " + d.region.hint;
             if (e.position.x < 1000)
                 WebEffect("spawn", new Vector2(e.position.x, 185), life: .5f);
             return e;
@@ -295,7 +311,7 @@ namespace CatTanks
 
         void StepCore(float dt)
         {
-            if (state != BattleState.Playing)
+            if (state != BattleState.Playing || Choosing)
                 return;
             dt = Mathf.Min(dt, BattleTuning.MaxStep);
             time += dt;
@@ -306,7 +322,7 @@ namespace CatTanks
             Tick(buffs, dt);
             if (Buff(BuffId.Poison) > 0)
                 HurtPlayer(dt * 52);
-            playerX = Mathf.Clamp(playerX + move * 110 * dt * (Buff(BuffId.Slow) > 0 ? .42f : 1), 175, 550);
+            playerX = Mathf.Clamp(playerX + move * BattleTuning.FortressSpeed * dt * (Buff(BuffId.Slow) > 0 ? .42f : 1), 175, 550);
             UpdateWave(dt);
             if (arena)
                 UpdateEnemyAI(dt);
@@ -376,7 +392,7 @@ namespace CatTanks
 
                 if (u.stun > 0 || !u.visible)
                     continue;
-                u.timer -= dt * (Buff(BuffId.Rally) > 0 ? 1.8f : 1) * (Buff(BuffId.Frost) > 0 ? .65f : 1) * (EnemyBuff(BuffId.Freeze) > 0 ? .25f : 1);
+                u.timer -= dt * cardRate * (Buff(BuffId.Rally) > 0 ? 1.8f : 1) * (Buff(BuffId.Frost) > 0 ? .65f : 1) * (EnemyBuff(BuffId.Freeze) > 0 ? .25f : 1);
                 var target = Target(u);
                 if (target != null)
                     u.angle = Mathf.Atan2(target.position.y - u.position.y, target.position.x - u.position.x);
@@ -401,7 +417,8 @@ namespace CatTanks
                 if (target != null)
                 {
                     Fire(u, target);
-                    u.timer = u.weapon.rate;
+                    // Thẻ "Bắn kép": có cơ hội bắn thêm ngay một phát.
+                    u.timer = cardEcho > 0 && UnityEngine.Random.value < cardEcho ? Mathf.Min(.12f, u.weapon.rate) : u.weapon.rate;
                     u.recoil = u.role == UnitRole.Tower ? TowerRecoil(u.weapon.kind) : 5;
                 }
             }
@@ -497,7 +514,14 @@ namespace CatTanks
 
                     if (spawnTimer <= 0)
                     {
-                        string species = (string)w.types[spawned % w.types.Count];
+                        // Trước đợt 2 và đợt 3: dừng trận cho người chơi chọn thẻ cường hoá (Battle.Cards).
+                        if (i > 0 && burstCounts[i] == 0 && OfferCards(i))
+                            return;
+                        if (i > 0 && burstCounts[i] == 0 && !string.IsNullOrEmpty(b.theme))
+                            message = $"Đợt {i + 1}: {BattleTheme.Name(b.theme)}!";
+                        string species = b.types != null && b.types.Count > 0
+                            ? b.types[burstCounts[i] % b.types.Count]
+                            : (string)w.types[spawned % w.types.Count];
                         if (w.boss && spawned == w.count - 1)
                             species = MonsterId.Boss;
                         else if (species == MonsterId.Boss)

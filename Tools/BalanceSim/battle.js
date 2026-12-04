@@ -32,6 +32,8 @@ class Battle {
     this.enemies = []; this.units = []; this.bullets = []; this.buffs = {}; this.cooldowns = {}; this.nextId = 1; this.targetId = -1;
     this.state = "Playing"; this.kills = 0; this.spawned = 0; this.wave = 0; this.spawnTimer = .8; this.waveGap = 0;
     this.burstCounts = null; this.burstTimeOffset = 0; this.burstClearTimer = 1; this.decoy = null;
+    // Thẻ cường hoá giữa các đợt (Battle.Cards.cs). Bật bằng flags.cards; máy chọn ngẫu nhiên 1 trong 3 thẻ được đưa ra.
+    this.card = { damage: 1, rate: 1, armor: 1, hunter: 1, antiAir: 1, crit: 0, echo: 0, lifesteal: 0, execute: 0, fury: 0 }; this.picked = []; this.cardRounds = 0;
     this.stats = { dmgBySrc: {}, overkill: {}, fired: {}, taken: { fortress: 0, units: 0 }, unitDeaths: 0, skillUses: {}, minX: {}, dodged: 0, hitsTaken: 0 };
     if (opt.scenario) { this.waves = [{ count: Infinity, types: [], enemyHpMult: opt.scenario.hpMult ?? 1, enemyAtkMult: opt.scenario.atkMult ?? 1, bossHpMult: opt.scenario.bossHpMult ?? opt.scenario.hpMult ?? 1, bursts: [] }]; }
     else { this.stage = D.stages[opt.stage - 1]; this.waves = this.stage.waves; }
@@ -76,10 +78,17 @@ class Battle {
   }
   buff(id) { return this.buffs[id] || 0; }
   spawn(species, x = -1) {
-    const d = this.D.M[species], w = this.waves[this.wave];
+    let d = this.D.M[species]; const w = this.waves[this.wave];
+    if (d.boss && this.stage) d = this.regionBoss(d);
     const health = d.hp * (d.boss ? w.bossHpMult : w.enemyHpMult);
     const e = { id: this.nextId++, asset: species, def: d, position: V(x < 0 ? 1590 + this.rand() * 100 : x, 175 + d.size * .43 + (d.flying ? 200 : 0)), hp: health, maxHp: health, phase: this.rand() * 6.28, attack: 1.6 + this.rand() * 2, summon: 9, age: 0, slow: 0, burn: 0, poison: 0, stun: 0, flash: 0, dead: false, burnSrc: null, poisonSrc: null };
     this.enemies.push(e); this.spawned++; return e;
+  }
+  // Region boss (BossRoster.cs): a copy of beast-8 with the borrowed behaviour and stats of this stage's region.
+  regionBoss(origin) {
+    const r = (this.D.bosses || []).find(b => b.art === (this.stage.art || this.stage.index)); if (!r) return origin;
+    return r.def || (r.def = Object.assign({}, origin, { name: r.name, behavior: r.behavior || origin.behavior, size: r.size || origin.size, hp: origin.hp * (r.hpMult ?? 1), speed: origin.speed * (r.speedMult ?? 1),
+      damage: origin.damage * (r.damageMult ?? 1), armor: r.armor ?? origin.armor, range: r.range ?? origin.range, flying: !!r.flying, boss: true, region: r }));
   }
   target(u) {
     let best = null, bd = Infinity, bp = -Infinity; const sniper = u.weapon.kind === "sniper";
@@ -108,13 +117,13 @@ class Battle {
       else if (u.role === "aux") u.position = V(this.playerX - 88 + u.index % 2 * 172, 232 + Math.floor(u.index / 2) * 214);
       else u.position = V(lerp(u.position.x, this.playerX - 180 + u.index % 5 * 88, Math.min(1, dt * 2.8)), 194 + Math.abs(Math.sin(this.time * 9 + u.index * 2)) * 5);
       if (u.stun > 0) continue;
-      u.timer -= dt * (this.buff("rally") > 0 ? 1.8 : 1) * (this.buff("frost") > 0 ? .65 : 1);
+      u.timer -= dt * this.card.rate * (this.buff("rally") > 0 ? 1.8 : 1) * (this.buff("frost") > 0 ? .65 : 1);
       const t = this.target(u);
       if (u.timer > 0) continue;
       const w = u.weapon;
       if (w.kind === "heal") { const before = this.hp; this.hp = Math.min(this.maxHp, this.hp + w.damage); this.credit(u.src, this.hp - before, 0, "heal"); this.energy = Math.min(600, this.energy + 15); u.timer = w.rate; continue; }
       if (w.kind === "shield") { this.buffs.shield = Math.max(this.buff("shield"), 2); u.timer = w.rate; continue; }
-      if (t) { this.fire(u, t); u.timer = w.rate; }
+      if (t) { this.fire(u, t); u.timer = this.card.echo > 0 && this.rand() < this.card.echo ? Math.min(.12, w.rate) : w.rate; }
     }
     if (this.buff("drone") > 0 && (this.droneTimer = (this.droneTimer || 0) - dt) <= 0) {
       const u = { position: V(this.playerX + 190, 650), weapon: this.D.W["gun-9"], role: "drone", src: "skill:drone" }; const t = this.target(u); if (t) this.fire(u, t); this.droneTimer = .3;
@@ -138,7 +147,8 @@ class Battle {
         this.burstTimeOffset = b.after - this.time; this.spawnTimer = 0;
       }
       if (this.spawnTimer <= 0) {
-        let sp = w.types[this.spawned % w.types.length];
+        if (this.F.cards && i > 0 && this.burstCounts[i] === 0 && this.cardRounds < i) { this.cardRounds = i; this.pickCard(); }
+        let sp = b.types && b.types.length ? b.types[this.burstCounts[i] % b.types.length] : w.types[this.spawned % w.types.length];
         if (w.boss && this.spawned === w.count - 1) sp = "beast-8"; else if (sp === "beast-8") sp = w.types.find(t => t !== "beast-8");
         this.spawn(sp); this.burstCounts[i]++; this.spawnTimer = b.spacing; this.burstClearTimer = 1;
       }
@@ -149,6 +159,38 @@ class Battle {
     this.waveGap -= dt; if (this.waveGap > 0) return;
     if (this.wave === this.waves.length - 1) { this.state = "Won"; return; }
     this.wave++; this.spawned = 0; this.spawnTimer = 0; this.burstCounts = null; this.waveGap = 0; this.burstTimeOffset = -this.time; this.burstClearTimer = 1;
+  }
+  pickCard() {
+    const bullets = w => !["laser", "sniper", "tesla", "heal", "shield"].includes(w.kind);
+    const wv = this.waves[this.wave], left = wv.bursts.slice(this.cardRounds).filter(b => b.types && b.types.length);
+    const mons = (left.length ? [...new Set(left.flatMap(b => b.types))] : wv.types).map(t => this.D.M[t]).filter(Boolean); if (wv.boss && this.stage) mons.push(this.regionBoss(this.D.M["beast-8"]));
+    const fits = {
+      repair: () => this.hp < this.maxHp * .8, squad: () => this.units.some(u => u.role === "infantry"), blast: () => this.units.some(u => u.weapon.splash > 0),
+      fire: () => this.units.some(u => bullets(u.weapon)), frost: () => this.units.some(u => bullets(u.weapon)), haste: () => this.skills.length > 0,
+      hunter: () => this.waves[this.wave].boss || mons.some(m => m.armor > 0), antiair: () => mons.some(m => m.flying)
+    };
+    const tiers = { power: 6, rapid: 6, tower: 6, squad: 6, armor: 6, energy: 6, repair: this.hp < this.maxHp * .45 ? 14 : 5, blast: 3.5, fire: 3.5, frost: 3.5, hunter: 3.5, antiair: 3.5, haste: 3.5, bounty: 3.5, lifesteal: 3.5, crit: 1.6, echo: 1.6, execute: 1.6, fury: 1.6 };
+    let pool = Object.keys(tiers).filter(id => !this.picked.includes(id) && (!fits[id] || fits[id]())); const offer = [];
+    while (offer.length < 3 && pool.length) {
+      let roll = this.rand() * pool.reduce((a, id) => a + tiers[id], 0), chosen = pool[pool.length - 1];
+      for (const id of pool) { roll -= tiers[id]; if (roll <= 0) { chosen = id; break; } }
+      offer.push(chosen); pool = pool.filter(id => id !== chosen);
+    }
+    if (offer.length < 2) return;
+    const id = this.opt.cardPick ? this.opt.cardPick(this, offer) : offer[Math.floor(this.rand() * offer.length)]; this.picked.push(id); const c = this.card;
+    const each = (f, g) => this.units.filter(f).forEach(g);
+    ({
+      power: () => c.damage *= 1.15, rapid: () => c.rate *= 1.15,
+      tower: () => each(u => u.role === "tower", u => u.weapon.damage *= 1.3), squad: () => each(u => u.role === "infantry", u => u.weapon.damage *= 1.3),
+      armor: () => c.armor *= .82, energy: () => { this.energyRegen *= 1.4; this.energy = Math.min(600, this.energy + 150); },
+      repair: () => this.hp = Math.min(this.maxHp, this.hp + this.maxHp * .25),
+      blast: () => each(u => u.weapon.splash > 0, u => { u.weapon.splash *= 1.4; u.weapon.damage *= 1.1; }),
+      fire: () => each(u => bullets(u.weapon), u => u.weapon.burn = Math.max(u.weapon.burn || 0, 3)),
+      frost: () => each(u => bullets(u.weapon), u => u.weapon.slow = Math.max(u.weapon.slow || 0, .8)),
+      hunter: () => c.hunter = 1.35, antiair: () => c.antiAir = 1.5,
+      haste: () => this.skills.forEach(s => { s.cooldown *= .7; if (this.cooldowns[s.id]) this.cooldowns[s.id] *= .7; }),
+      bounty: () => { }, lifesteal: () => c.lifesteal = .005, crit: () => c.crit = .2, echo: () => c.echo = .25, execute: () => c.execute = .12, fury: () => c.fury = .5
+    })[id]();
   }
   updateEnemy(e, dt) {
     e.age += dt; if (e.dead) return;
@@ -173,18 +215,24 @@ class Battle {
       e.attack = d.flying ? 2.4 : 1.8;
       const dmg = d.damage * this.waves[this.wave].enemyAtkMult;
       if (d.range > 0 || d.flying) {
-        const count = d.behavior === "moth" || d.behavior === "griffin" || d.boss ? 3 : 1;
+        const count = d.behavior === "moth" || d.behavior === "griffin" ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
         for (let i = 0; i < count; i++) {
           const a = Math.atan2(300 + this.rand() * 280 - e.position.y, this.playerX - e.position.x) + (i - (count - 1) / 2) * .14;
-          const kind = d.behavior === "frost" ? "ice" : ["venom", "queen", "moth"].includes(d.behavior) ? "poison" : d.behavior === "web" ? "web" : d.boss ? "flame" : "enemy";
+          const kind = d.region?.shell ? d.region.shell : d.behavior === "frost" ? "ice" : ["venom", "queen", "moth"].includes(d.behavior) ? "poison" : d.behavior === "web" ? "web" : d.boss ? "flame" : "enemy";
           this.makeBullet(e.position, a, { kind, damage: dmg, speed: 280, range: 1900, splash: 0, pierce: 1 }, null, true, e.asset);
         }
       } else this.enemyHit(e.position, dmg * (e.charging ? 2 : 1) * (d.behavior === "enrage" ? 2 - ratio : 1), e.asset);
       if (d.behavior === "lava" && e.position.x < this.playerX + 350) this.hurtPlayer(120 * this.waves[this.wave].enemyAtkMult, e.asset);
     }
-    if (d.behavior === "healer" && e.summon <= 0) { for (const o of this.enemies) if (!o.dead && dist(o.position, e.position) < 460) o.hp = Math.min(o.maxHp, o.hp + 180); e.summon = 3; }
+    if (d.behavior === "healer" && e.summon <= 0) { for (const o of this.enemies) if (!o.dead && dist(o.position, e.position) < 460) o.hp = Math.min(o.maxHp, o.hp + (d.boss ? o.maxHp * (o === e ? .006 : .06) : 180)); e.summon = 3; }
+    // Boss phases (Battle.Enemies.BossPhases): bees at 60% HP; below 30% a slam every 7 s, three of its five shells always land.
+    if (d.boss && this.F.cards) {
+      const phase = ratio > .6 ? 1 : ratio > .3 ? 2 : 3;
+      if (phase > (e.bossPhase || 1)) { if ((e.bossPhase || 1) < 2) { const n = d.region?.burstCount ?? 4; for (let i = 0; i < n; i++) this.spawn(d.region?.burst ?? "bug-4", e.position.x - 60 + i * 50); this.spawned -= n; } if (phase === 3) e.slam = 3 + 2.6; e.bossPhase = phase; }
+      if (e.bossPhase === 3 && e.stun <= 0 && (e.slam -= dt) <= 0) { e.slam = 7; for (let i = 0; i < 3; i++) this.enemyHit(V(this.playerX, 300), d.damage * this.waves[this.wave].enemyAtkMult * 1.5, e.asset); }
+    }
     if ((d.behavior === "queen" || d.boss) && e.summon <= 0) {
-      this.spawn("bug-0", e.position.x - 100); this.spawn(d.boss && ratio < .35 ? "bug-4" : "bug-0", e.position.x + 30); this.spawned -= 2;
+      const minion = d.region?.minion ?? "bug-0"; this.spawn(minion, e.position.x - 100); this.spawn(d.boss && ratio < .35 ? d.region?.burst ?? "bug-4" : minion, e.position.x + 30); this.spawned -= 2;
       e.summon = d.boss && ratio < .35 ? 6 : 11;
     }
   }
@@ -263,6 +311,8 @@ class Battle {
   damage(e, amount, kind, src) {
     if (e.dead) return; let def = e.def.armor || 0;
     if (this.F.antiAir && e.def.flying) amount *= this.F.antiAir[kind] ?? 1;
+    { const c = this.card; amount *= c.damage * (1 + c.fury * (1 - clamp(this.hp / this.maxHp, 0, 1))) * (e.def.boss || e.def.armor > 0 ? c.hunter : 1) * (e.def.flying ? c.antiAir : 1);
+      if (c.crit > 0 && src && !src.includes("~") && !src.startsWith("skill") && this.rand() < c.crit) amount *= 2; }
     if (["sniper", "drill", "laser", "poison", "arrow"].includes(kind)) def *= .2;
     if (e.def.behavior === "crystal" && ["laser", "plasma", "tesla", "ice", "gravity"].includes(kind)) def = .58;
     if (e.def.behavior === "frost" && kind === "ice") def = .8;
@@ -270,18 +320,20 @@ class Battle {
     let dealt = amount * (1 - def);
     if (this.F.captureDaze && e.id === this.targetId && e.capStart != null && this.time - e.capStart < this.F.captureDaze) dealt = Math.min(dealt, Math.max(0, e.hp - e.maxHp * .01));
     const useful = Math.min(dealt, e.hp); e.hp -= dealt;
+    if (this.card.execute > 0 && !e.def.boss && e.id !== this.targetId && e.hp > 0 && e.hp < e.maxHp * this.card.execute) e.hp = 0;
     this.credit(src || "?", useful, dealt - useful + (amount - dealt), kind);
     if (e.def.boss && e.capStart == null && e.hp > 0 && e.hp / e.maxHp < .1) e.capStart = this.time;
     if (!e.def.boss && e.capStart == null && e.hp > 0 && e.hp / e.maxHp <= .25) e.capStart = this.time;
     if (e.hp > 0) return;
     e.dead = true; e.deathTime = e.age; this.kills++; this.energy = Math.min(600, this.energy + 12);
+    if (this.card.lifesteal > 0) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * this.card.lifesteal);
     (this.stats.capWindows = this.stats.capWindows || []).push({ id: e.id, locked: !!(this.locked && this.locked.has(e.id)), asset: e.asset, boss: e.def.boss, window: e.capStart == null ? 0 : this.time - e.capStart });
     (this.stats.ttk = this.stats.ttk || {})[e.asset] = (this.stats.ttk[e.asset] || []).concat(e.age);
     if (this.targetId === e.id) this.targetId = -1;
   }
   // Mirrors Battle.SkillScale: skill damage keeps pace with enemy HP from the stage the skill unlocks at.
   skillScale(s) { const from = s.scaleFrom > 0 && this.D.stages[s.scaleFrom - 1]; return from ? Math.max(1, this.waves[this.wave].enemyHpMult / from.waves[0].enemyHpMult) : 1; }
-  hurtPlayer(amount, src) { if (this.state !== "Playing") return; const a = amount * (this.buff("shield") > 0 ? .06 : 1); this.stats.taken.fortress += a; (this.stats.takenBy = this.stats.takenBy || {})[src] = (this.stats.takenBy[src] || 0) + a; if (!this.opt.god) this.hp = Math.max(0, this.hp - a); }
+  hurtPlayer(amount, src) { if (this.state !== "Playing") return; const a = amount * this.card.armor * (this.buff("shield") > 0 ? .06 : 1); this.stats.taken.fortress += a; (this.stats.takenBy = this.stats.takenBy || {})[src] = (this.stats.takenBy[src] || 0) + a; if (!this.opt.god) this.hp = Math.max(0, this.hp - a); }
   enemyHit(position, amount, src) {
     if (this.decoy && dist(position, this.decoy.position) < 420) { this.decoy.hp -= amount; return; }
     const p = V(Math.min(position.x, this.playerX + 80), Math.min(position.y, 650));

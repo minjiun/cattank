@@ -148,7 +148,6 @@ namespace CatTanks
                     tutorial.GuideButton("cat", true);
                 ui.Text(x + 14, y + 8, 100, "Lv " + c.level, ui.subtitle, 38);
                 ui.Stars(x + 188 - rank * 19, y + 10, 18, rank);
-                unlocks.RedDot(x, y, 198, unlocks.CanLevelCat(c));
             }
 
             if (shown == 0)
@@ -240,7 +239,17 @@ namespace CatTanks
                     portrait = game.view.Art(cat.id);
                 float portraitHeight = Mathf.Min(350 * HangarScale, portraitWidth * portrait.rect.height / portrait.rect.width);
                 ui.Art(HX(329), podiumY - portraitHeight, portraitWidth, portraitHeight, cat.id);
+                // Mèo nhún nhẹ trên bục; chạm vào hoặc vừa nâng cấp thì nảy một cái.
+                ui.Bob(5, 2.6f);
+                if (catPoked)
+                {
+                    catPoked = false;
+                    ui.Punch(.13f, .45f);
+                }
             }
+
+            if (PortraitTap(HX(329) + 60, HY(573) - 300, 352 * HangarScale - 120, 290))
+                catPoked = true;
 
             if (ui.IllustratedButton(8, HY(382), 76, 120, "‹", "UiBack", count > 1, true, StudioButtonLayout.Content.Symbol))
                 game.selectedCat = (game.selectedCat + count - 1) % count;
@@ -251,6 +260,21 @@ namespace CatTanks
             GearSlotButton(HX(675), HY(200), cat, "chest", "Áo giáp");
             GearSlotButton(HX(675), HY(360), cat, "boots", "Giày");
             ArtifactSlotButton(HX(442), HY(669), cat);
+        }
+
+        bool catPoked;
+        Dictionary<string, float> statGain;
+        float statGainUntil;
+        bool PortraitTap(float x, float y, float w, float h)
+        {
+            bool clicked = ui.Button(x, y, w, h, "");
+            if (!ui.dispatchOnly)
+            {
+                ui.lastButton.image.color = Color.clear;
+                ui.lastButton.text.text = "";
+            }
+
+            return clicked;
         }
 
         void CatSummaryBlock(OwnedCat cat, CatDef def, Dictionary<string, float> stats)
@@ -290,10 +314,11 @@ namespace CatTanks
             int essence = 10 + rank * 15;
             ui.Text(36,
                 1222,
-                830, $"Bản sao {cat.copies}/{copies}  ·  Tinh chất {CatTanksGame.N(game.profile.Get(ResourceId.SoulEssence))}/{essence}  ·  Di vật {cat.relic}/10",
+                770, $"Bản sao {cat.copies}/{copies}  ·  Tinh chất {CatTanksGame.N(game.profile.Get(ResourceId.SoulEssence))}/{essence}  ·  Di vật {cat.relic}/10",
                 ui.subtitle,
                 40,
                 size: 23);
+            popupUi.HelpButton(826, 1216, PopupScreens.HelpTopic.CatGrowth, 46);
             if (ui.Button(26, 1264, 418, 68, "Thăng bậc", rank < tiers.Length - 1))
             {
                 if (cat.copies < copies)
@@ -340,8 +365,22 @@ namespace CatTanks
             if (ui.Button(44, 1468, 812, 104, "NÂNG CẤP", game.profile.Get(ResourceId.Coins) >= goldCost
                 && game.profile.Get(ResourceId.CatXp) >= xpCost, true))
             {
+                var before = game.profile.Stats(cat, game.db);
                 if (game.profile.LevelCat(cat, game.db))
+                {
+                    var after = game.profile.Stats(cat, game.db);
+                    statGain = new Dictionary<string, float>
+                    {
+                        { "HP", after["maxHp"] - before["maxHp"] },
+                        { "ATK", after["atk"] - before["atk"] },
+                        { "DEF", after["def"] - before["def"] },
+                        { "SPD", after["speed"] - before["speed"] }
+                    };
+                    statGainUntil = Time.unscaledTime + 2.4f;
+                    catPoked = true;
+                    ui.Sparkle(new Vector2(450, 520), 18, 340);
                     game.Changed("Mèo đã lên cấp");
+                }
                 else
                     game.Notify("Thiếu tài nguyên hoặc đã đạt giới hạn cấp");
             }

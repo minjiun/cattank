@@ -100,6 +100,12 @@ namespace CatTanks
             b.age += dt;
             b.previous = b.position;
             var w = b.weapon;
+            if (b.lob)
+            {
+                UpdateLob(b);
+                return;
+            }
+
             if ((w.kind == WeaponKind.Rocket || w.kind == WeaponKind.Drone) && b.target != null && !b.target.dead)
             {
                 float desired = Mathf.Atan2(b.target.position.y - b.position.y, b.target.position.x - b.position.x);
@@ -249,6 +255,11 @@ namespace CatTanks
             float defense = e.def.armor;
             if (e.def.flying)
                 amount *= AntiAirMult(kind);
+            // Thẻ cường hoá đã chọn trong trận (Battle.Cards). Chí mạng chỉ tính cho phát bắn của vũ khí, không tính cháy / độc.
+            amount *= CardDamageMult(e);
+            bool crit = source != null && cardCrit > 0 && UnityEngine.Random.value < cardCrit;
+            if (crit)
+                amount *= 2;
             if (kind == WeaponKind.Sniper
                 || kind == WeaponKind.Drill
                 || kind == WeaponKind.Laser
@@ -277,6 +288,9 @@ namespace CatTanks
             if (cageable && (e.dazeStart < 0 || time - e.dazeStart < dazeTime))
                 dealt = Mathf.Min(dealt, Mathf.Max(0, e.hp - e.maxHp * .01f));
             e.hp -= dealt;
+            // Thẻ "Kết liễu": quái thường còn rất ít máu thì bị hạ luôn (trừ con đang giữ lại để bắt).
+            if (cardExecute > 0 && !cageable && !e.def.boss && e.hp > 0 && e.hp < e.maxHp * cardExecute)
+                e.hp = 0;
             e.flash = .1f;
             // Ghi sát thương theo vũ khí (mỗi đơn vị giữ bản sao vũ khí riêng) để màn kết quả chọn MVP.
             if (source != null)
@@ -292,13 +306,34 @@ namespace CatTanks
             }
 
             if (amount >= 12)
-                Effect(FxKind.Text,
-                    e.position + Vector2.up * e.def.size * .3f,
-                    Vector2.zero,
-                    "#ffe7a2",
-                    18,
-                    .65f,
-                    Mathf.RoundToInt(dealt).ToString());
+            {
+                // Các phát trúng dồn dập vào cùng một con quái gộp thành một con số trong gần nửa giây, thay vì mỗi phát
+                // một số chồng lên nhau. Số mới lệch ngang và dọc theo thứ tự hiệu ứng để hai số liền nhau không đè nhau.
+                if (e.hitText != null && e.hitText.life > 0 && time - e.hitTextAt < .45f)
+                {
+                    e.hitSum += dealt;
+                    e.hitText.text = Mathf.RoundToInt(e.hitSum).ToString();
+                }
+                else
+                {
+                    e.hitSum = dealt;
+                    e.hitTextAt = time;
+                    Effect(FxKind.Text,
+                        e.position + new Vector2((nextEffectId * 37 % 9 - 4) * 9, e.def.size * .3f + nextEffectId * 53 % 5 * 8),
+                        Vector2.zero,
+                        "#ffe7a2",
+                        18,
+                        .8f,
+                        Mathf.RoundToInt(dealt).ToString());
+                    e.hitText = effects[effects.Count - 1];
+                }
+
+                // Đòn nặng (từ 8% máu tối đa) hiện số to.
+                e.hitText.size = crit ? 30 : e.hitSum >= e.maxHp * .08f ? 26 : 18;
+                if (crit)
+                    e.hitText.color = Catalog.Color("#ff9b4a");
+            }
+
             if (e.hp > 0)
                 return;
             e.dead = true;
@@ -306,7 +341,15 @@ namespace CatTanks
             kills++;
             // Xu chỉ rơi ở ải thường; Đấu trường và Thử thách trăng trả thưởng theo kết quả trận (Battle.Rewards).
             if (CaptureEnabled)
-                orbs.Add(new LootOrb { id = nextId++, coins = OrbCoins(e.def.boss), position = new Vector2(e.position.x, 200) });
+            {
+                var orb = new LootOrb { id = nextId++, coins = OrbCoins(e.def.boss) * (cardBounty ? 2 : 1), position = new Vector2(e.position.x, 200) };
+                orbs.Add(orb);
+                if (cardBounty)
+                    CollectOrb(orb);
+            }
+
+            if (cardLifesteal > 0)
+                hp = Mathf.Min(maxHp, hp + maxHp * cardLifesteal);
             energy = Mathf.Min(BattleTuning.EnergyCap, energy + (classic ? BattleTuning.ClassicKillEnergy : BattleTuning.KillEnergy));
             float radius = e.def.size * (useWebEffects ? e.def.boss ? .9f : .6f : .35f);
             Effect(FxKind.Explosion, e.position, e.position, e.def.color, radius, .6f, visual: useWebEffects && e.def.boss ? "web-boss" : null);

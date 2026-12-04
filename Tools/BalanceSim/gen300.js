@@ -13,7 +13,8 @@ const fs = require("fs"), path = require("path");
 const { Battle, loadCatalog, catStats, skillAI } = require("./battle.js");
 const FILE = path.join(__dirname, "../../Assets/CatTanks/Resources/Data/catalog.json");
 const D = loadCatalog(FILE), WRITE = process.argv.includes("--write"), REWARDS_ONLY = process.argv.includes("--rewards"), QUICK = process.argv.includes("--quick");
-const FLAGS = Object.assign({}, require("./proposal.js").FLAGS, { fortressTakesHits: true, revive: 0, specialty: D.balance.cats.specialtyBonus, healPct: D.S.heal.healPct, dotScale: D.balance.combat.dotScale, antiAir: D.balance.combat.antiAir, captureDaze: D.balance.monsters.capture.dazeSeconds });
+// cards: thẻ cường hoá giữa các đợt (CARDS=0 để tắt, so với trước khi có thẻ).
+const FLAGS = Object.assign({}, require("./proposal.js").FLAGS, { cards: process.env.CARDS !== "0", fortressTakesHits: true, revive: 0, specialty: D.balance.cats.specialtyBonus, healPct: D.S.heal.healPct, dotScale: D.balance.combat.dotScale, antiAir: D.balance.combat.antiAir, captureDaze: D.balance.monsters.capture.dazeSeconds });
 const START_ENERGY = Math.round(600 * D.balance.loadoutEnergy.startFrac);
 const lp = (s, n) => String(s).padStart(n), f0 = x => Math.round(x).toLocaleString("en-US");
 
@@ -91,15 +92,39 @@ function power(u) {
 }
 
 // ---------------- stage skeleton ----------------
+// Themed bursts (đợt có chủ đề): burst 1 mixes the whole zone, bursts 2 and 3 each field one family of monsters, so a stage
+// asks for different guns at different moments. The same four families are named in BattleThemes.cs.
+const THEMES = {
+  swarm: ["bug-0", "beast-0", "beast-1", "bug-3", "bug-5", "beast-4"],          // fast melee packs: splash / chain
+  air: ["bug-4", "bug-7", "beast-7"],                                              // flyers: anti-air guns
+  armor: ["bug-1", "beast-2", "beast-5", "beast-6", "bug-9"],                    // armoured or very tanky: armour piercing
+  siege: ["bug-2", "bug-6", "beast-3", "bug-8", "beast-9"],                      // ranged ground: shield / decoy
+};
+const baseHp = id => D.M[id].hp, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function themedBurst(zone, theme, count, spacing) {
+  // The newest three species of the family keep the zone's own flavour.
+  const types = zone.types.filter(t => THEMES[theme].includes(t)).slice(-3);
+  // Hold the burst's total HP near the mixed burst it replaces: many small monsters or a few big ones.
+  const n = Math.max(4, Math.min(Math.round(count * 1.8), Math.round(count * mean(zone.types.map(baseHp)) / mean(types.map(baseHp)))));
+  return { types, theme, count: n, spacing: +(spacing * count / n).toFixed(3) };
+}
 function skeleton(s) {
   const z = Math.ceil(s / PER_ZONE), zone = zones[z - 1], boss = s % BOSS_EVERY === 0;
   const count = 24 + Math.round(6 * (s - 1) / (STAGES - 1)), b1 = Math.round(count * .26), b2 = Math.round(count * .33);
   const after = boss ? [0, 18, 40] : [0, 14, 30];
   const name = `${zone.name} ${(s - 1) % PER_ZONE + 1}`;
+  const avail = Object.keys(THEMES).filter(t => zone.types.some(x => THEMES[t].includes(x))), n = avail.length, i = s - 1;
+  const t2 = avail[i % n], t3 = avail[(i + 1 + Math.floor(i / n) % Math.max(1, n - 1)) % n];
+  const bursts = [
+    { after: after[0], count: b1, spacing: .9, theme: "mixed", types: zone.types.slice() },
+    Object.assign({ after: after[1] }, themedBurst(zone, t2, b2, .55)),
+    // The boss arrives with a mixed escort; every other stage ends on a second themed burst.
+    boss ? { after: after[2], count: count - b1 - b2, spacing: .28, theme: "boss", types: zone.types.slice() } : Object.assign({ after: after[2] }, themedBurst(zone, t3, count - b1 - b2, .28)),
+  ];
   return {
     id: "stage-" + s, index: s, art: z, name, boss, recommendedPower: 0, fortressHpMult: 1,
-    waves: [{ name, types: boss ? zone.types.concat("beast-8") : zone.types.slice(), boss, count,
-      bursts: [{ after: after[0], count: b1, spacing: .9 }, { after: after[1], count: b2, spacing: .55 }, { after: after[2], count: count - b1 - b2, spacing: .28 }],
+    waves: [{ name, types: boss ? zone.types.concat("beast-8") : zone.types.slice(), boss, count: bursts.reduce((a, b) => a + b.count, 0),
+      bursts,
       enemyHpMult: 1, enemyAtkMult: 2, bossHpMult: .0625, enemySpeedMult: D.balance.campaign.speedMult }],
   };
 }

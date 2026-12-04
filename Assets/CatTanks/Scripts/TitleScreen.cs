@@ -39,18 +39,29 @@ namespace CatTanks
             if (!ui.dispatchOnly && ui.lastButton != null && ui.lastButton.image)
                 ui.lastButton.image.color = new Color(.05f, .04f, .14f, .35f);
             // MÀN DỌC 900×1600: logo, linh vật, thanh tải, mẹo xếp theo một cột.
-            ui.Art(30, 250, 840, 210, "Interface/Cats/Brand");
-            ui.Text(20, 474, 860, "Giữ pháo đài dưới ánh trăng xanh", ui.subtitle, 40, align: TextAnchor.UpperCenter, size: 30);
-            ui.Art(250, 536, 400, 320, ui.MascotArt("mascot_ready"));
+            // Có splash art (Interface/Title/Splash) thì tranh phủ kín màn: logo lên dải trời phía trên,
+            // nút và mẹo xuống dải đất tối phía dưới, bỏ linh vật đứng giữa. Chưa có tranh thì giữ bố cục cũ.
+            bool splash = ui.HasArt("Interface/Title/Splash");
+            float logoY = splash ? 96 : 250, startY = splash ? 1206 : 872;
+            if (splash)
+                ui.Art(0, 0, 900, 1600, "Interface/Title/Splash");
+            ui.Art(30, logoY, 840, 210, "Interface/Cats/Brand");
+            if (!splash)
+                ui.Text(20, logoY + 224, 860, "Giữ pháo đài dưới ánh trăng xanh", ui.subtitle, 40, align: TextAnchor.UpperCenter, size: 30);
+            if (!splash)
+                ui.Art(250, 536, 400, 320, ui.MascotArt("mascot_ready"));
+
             if (progress < 1)
             {
-                ui.Bar(100, 900, 700, 24, progress, ui.gold);
-                ui.Text(100, 934, 700, $"Đang chuẩn bị pháo đài… {Mathf.RoundToInt(progress * 100)}%", ui.small, 30, align: TextAnchor.UpperCenter);
+                ui.Bar(100, startY + 28, 700, 24, progress, ui.gold);
+                ui.Text(100, startY + 62, 700, $"Đang chuẩn bị pháo đài… {Mathf.RoundToInt(progress * 100)}%", ui.small, 30, align: TextAnchor.UpperCenter);
             }
             else
             {
-                ui.Surface(150, 872, 600, 96, Color.white, catsFrame: "Gold");
-                ui.Text(150, 872, 600, "CHẠM ĐỂ BẮT ĐẦU", ui.title, 96, align: TextAnchor.MiddleCenter, size: 40);
+                ui.Surface(150, startY, 600, 96, Color.white, catsFrame: "Gold");
+                ui.Pulse(.035f);
+                ui.Text(150, startY, 600, "CHẠM ĐỂ BẮT ĐẦU", ui.title, 96, align: TextAnchor.MiddleCenter, size: 40);
+                ui.Pulse(.035f);
             }
 
             int tip = Mathf.FloorToInt((Time.unscaledTime - titleStart) / 4f) % TitleTips.Length;

@@ -75,6 +75,16 @@ namespace CatTanks
                 plane.transform.SetParent(backdrop.transform, false);
                 plane.transform.localPosition = new Vector3(800, 900 - (layer.sceneTop + layer.height * .5f) * SceneryScale);
                 plane.transform.localScale = new Vector3(SceneryScale, SceneryScale, 1);
+                // Trong trận chiến trường cao hơn tấm nền (900): phóng đều lớp trời từ mép dưới của nó để phủ kín phần trên.
+                float fieldHeight = BattleTuning.DeckTop - BattleTuning.FieldTop + 16;
+                float skyTop = 900 - layer.sceneTop * SceneryScale, skyBottom = skyTop - layer.height * SceneryScale;
+                if (i == 0 && !PortraitHub && fieldHeight > skyTop)
+                {
+                    float grow = (fieldHeight - skyBottom) / (skyTop - skyBottom);
+                    plane.transform.localScale = new Vector3(SceneryScale * grow, SceneryScale * grow, 1);
+                    plane.transform.localPosition = new Vector3(800, (fieldHeight + skyBottom) * .5f);
+                }
+
                 var renderer = plane.GetComponent<SpriteRenderer>();
                 renderer.sprite = art;
                 renderer.sortingOrder = -110 + i;

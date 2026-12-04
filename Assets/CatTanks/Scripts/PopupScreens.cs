@@ -20,7 +20,19 @@ namespace CatTanks
             float elapsed = Mathf.Clamp(Profile.Now - game.profile.lastIdle, 0, 43200);
             var rewards = game.profile.Idle(Profile.Now);
             ui.PopupFrame(30, 300, 840, 1000, "Rương AFK", true);
-            ui.Art(300, 352, 300, 250, "item-afkChest");
+            bool scene = ui.HasArt("Interface/Banners/Afk");
+            if (scene)
+                ui.Art(56, 344, 788, 258, "Interface/Banners/Afk");
+            else
+                ui.Art(300, 352, 300, 250, "item-afkChest");
+            // Rương đầy (đủ 12 giờ) thì lắc từng đợt để giục nhận; chưa đầy thì nhún nhẹ.
+            if (scene)
+            {
+            }
+            else if (elapsed >= 43200 - 60)
+                ui.Shake(7);
+            else
+                ui.Bob(3, 2.8f);
             ui.Text(280,
                 604,
                 340, $"{Mathf.FloorToInt(elapsed / 3600):00}:{Mathf.FloorToInt(elapsed % 3600 / 60):00}:{Mathf.FloorToInt(elapsed % 60):00}",
@@ -41,8 +53,13 @@ namespace CatTanks
                 float x = 76 + i % 2 * 378, y = 836 + i / 2 * 106;
                 string icon = StudioCanvas.RewardIcon(gains[i].Key);
                 ui.Surface(x, y, 366, 96, Color.white, catsFrame: "Tile");
+                ui.PopIn(.08f + i * .06f, null, .5f);
                 if (icon != null)
+                {
                     ui.Art(x + 12, y + 16, 64, 64, icon);
+                    ui.PopIn(.12f + i * .06f);
+                }
+
                 ui.Text(x + 86, y + 14, 270, "+" + CatTanksGame.N(gains[i].Value), ui.subtitle, 36);
                 ui.Text(x + 86, y + 52, 270, CatTanksGame.Currency(gains[i].Key), ui.small, 28);
             }
@@ -51,7 +68,7 @@ namespace CatTanks
                 ? "ĐANG TÍCH LŨY • ĐỢI 1 PHÚT"
                 : "NHẬN TOÀN BỘ", "item-afkChest", elapsed >= 60, true))
             {
-                townUi.ClaimIdle();
+                townUi.ClaimIdle(new Vector2(450, 480));
                 game.modal = ModalId.None;
             }
 
@@ -69,7 +86,15 @@ namespace CatTanks
             if (game.bookTab == 3)
                 return game.db.monsters.Select(d => new BookEntry { asset = d.asset, name = d.name, info = $"HP {CatTanksGame.N(d.hp)} · ATK {CatTanksGame.N(d.damage)}" + (d.armor > 0
                     ? $" · Giáp {d.armor:0%}"
-                    : "") + $"\n\n{d.description}" }).ToList();
+                    : "") + $"\n\n{d.description}" })
+                    // Trùm riêng từng vùng (BossRoster) xếp sau các loài thường.
+                    .Concat((game.db.bosses ?? new List<BossDef>()).Select(b =>
+                    {
+                        var stage = game.db.stages.FirstOrDefault(s => s.Art == b.art && s.boss);
+                        var d = BossRoster.Def(game.db, stage);
+                        string zone = stage == null ? "" : " · " + stage.name.Substring(0, stage.name.LastIndexOf(' '));
+                        return new BookEntry { asset = BossRoster.Art(d), name = d.name, info = $"TRÙM VÙNG {b.art}{zone}" + (d.flying ? " · Bay" : "") + (d.armor > 0 ? $" · Giáp {d.armor:0%}" : "") + "\n\n" + b.hint };
+                    })).ToList();
             if (game.bookTab == 4)
                 return game.db.cats.Select(d => new BookEntry { asset = d.id, name = d.name, info = $"{d.rarity} · {BarracksScreens.RoleName(d.role)}\n{(d.specialty == "operator" ? "Chuyên vận hành pháo" : "Chuyên bộ binh")}" }).ToList();
             string prefix = game.bookTab == 0 ? "turret" : game.bookTab == 1 ? "gun" : "pack";
@@ -135,8 +160,11 @@ namespace CatTanks
         // ---- Quay về sau trận: trận đấu trường về lại Đấu trường, còn lại về màn chính ----
         internal void ReturnFromBattle()
         {
-            bool arena = game.battle != null && game.battle.arena;
+            bool arena = game.battle != null && game.battle.arena, tower = game.battle != null && game.battle.tower;
             game.Hub();
+            // Từ tháp về thì mở lại cửa sổ tháp, để thấy tầng kế tiếp ngay.
+            if (tower)
+                game.modal = TowerModal;
             if (arena)
             {
                 game.page = PageId.Town;

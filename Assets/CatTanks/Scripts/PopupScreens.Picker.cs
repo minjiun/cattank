@@ -161,6 +161,12 @@ namespace CatTanks
         internal static string WeaponTraits(Weapon w)
         {
             var traits = new List<string>();
+            // Hai kiểu khắc chế theo chủ đề đợt quái (BattleTheme) đứng đầu vì chúng quyết định xếp súng nào cho ải.
+            var db = Catalog.Load();
+            if (BattleTheme.Counters(BattleTheme.Air, w, db))
+                traits.Add("chống bay");
+            if (BattleTheme.Counters(BattleTheme.Armor, w, db))
+                traits.Add("xuyên giáp");
             if (w.splash > 0)
                 traits.Add("nổ lan");
             if (w.pierce > 1)

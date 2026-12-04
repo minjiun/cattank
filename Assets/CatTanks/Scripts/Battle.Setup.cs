@@ -9,17 +9,21 @@ namespace CatTanks
     public sealed partial class Battle
     {
         // Dựng trận: đội hình, chỉ số và kỹ năng lấy từ hồ sơ người chơi.
-        public Battle(Catalog catalog, Profile save, int stageIndex = 1, bool isClassic = false, bool isArena = false, int opponentIndex = 0)
+        public Battle(Catalog catalog, Profile save, int stageIndex = 1, bool isClassic = false, bool isArena = false, int opponentIndex = 0, Stage towerStage = null)
         {
             db = catalog;
             profile = save;
             classic = isClassic;
             arena = isArena;
-            stage = db.stages[Mathf.Clamp(stageIndex - 1, 0, db.stages.Count - 1)];
+            tower = towerStage != null && !classic && !arena;
+            stage = tower ? towerStage : db.stages[Mathf.Clamp(stageIndex - 1, 0, db.stages.Count - 1)];
             waves = classic ? db.waves : stage.waves;
+            cardsEnabled = !classic && !arena;
             if (arena)
             {
                 opponent = Opponent.All[Mathf.Clamp(opponentIndex, 0, Opponent.All.Length - 1)];
+                ArenaSeason.Refresh(save, DateTime.Now);
+                opponentRating = ArenaSeason.OpponentRating(save, opponent);
                 ScaleWavesToOpponent(save);
             }
 
@@ -53,7 +57,7 @@ namespace CatTanks
         void ScaleWavesToOpponent(Profile save)
         {
             waves = JsonConvert.DeserializeObject<List<Wave>>(JsonConvert.SerializeObject(waves));
-            float factor = Mathf.Max(BattleTuning.ArenaMinScale, Mathf.Pow(10, (opponent.rating - save.rating) / BattleTuning.ArenaRatingSpan));
+            float factor = Mathf.Max(BattleTuning.ArenaMinScale, Mathf.Pow(10, (opponentRating - save.rating) / BattleTuning.ArenaRatingSpan));
             foreach (var w in waves)
             {
                 w.enemyHpMult *= factor;

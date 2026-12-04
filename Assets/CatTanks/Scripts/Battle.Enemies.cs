@@ -33,6 +33,8 @@ namespace CatTanks
                 e.stun = Mathf.Max(e.stun, .1f);
             var d = e.def;
             float ratio = e.hp / e.maxHp;
+            if (d.boss && !classic)
+                BossPhases(e, d, ratio, dt);
             e.burrowed = d.behavior == MonsterBehavior.Burrow && e.age % 7 < 2.4f;
             e.charging = (d.behavior == MonsterBehavior.Charge || d.behavior == MonsterBehavior.Rhino) && e.age % 7 > 5.3f;
             e.warning = (d.behavior == MonsterBehavior.Charge || d.behavior == MonsterBehavior.Rhino) && e.age % 7 > 4 && !e.charging;
@@ -74,12 +76,16 @@ namespace CatTanks
                 float damage = d.damage * (classic ? 1 : waves[wave].enemyAtkMult);
                 if (d.range > 0 || d.flying)
                 {
-                    int count = d.behavior == MonsterBehavior.Moth || d.behavior == MonsterBehavior.Griffin || d.boss ? 3 : 1;
+                    int count = d.behavior == MonsterBehavior.Moth || d.behavior == MonsterBehavior.Griffin ? 3 : d.boss ? d.region?.volley ?? 3 : 1;
+                    // Quái mặt đất đánh xa bắn đạn cầu vồng né được; quái bay vẫn bắn thẳng. Thử thách trăng giữ luật cũ.
+                    bool lob = !classic && !d.flying;
                     for (int i = 0; i < count; i++)
                     {
                         float a = Mathf.Atan2(300 + UnityEngine.Random.value * 280 - e.position.y,
                             playerX - e.position.x) + (i - (count - 1) / 2f) * .14f;
-                        string kind = d.behavior == MonsterBehavior.Frost
+                        string kind = d.region?.shell != null
+                            ? d.region.shell
+                            : d.behavior == MonsterBehavior.Frost
                             ? WeaponKind.Ice
                             : d.behavior == MonsterBehavior.Venom
                             || d.behavior == MonsterBehavior.Queen
@@ -90,6 +96,14 @@ namespace CatTanks
                             : d.boss
                             ? WeaponKind.Flame
                             : WeaponKind.Enemy;
+                        if (lob)
+                        {
+                            // Trùm bắn ba viên rải ngang: né hết thì khó, nhưng lùi / tiến vẫn tránh được một phần.
+                            var shell = new Weapon { kind = kind, color = d.color, damage = damage, speed = 280, range = 1900 };
+                            bullets.Add(new Projectile { id = nextId++, position = e.position, previous = e.position, start = e.position, end = new Vector2(playerX + (i - (count - 1) / 2f) * 150, 190), angle = Mathf.PI, weapon = shell, enemy = true, lob = true, pierce = 1, flight = BattleTuning.LobFlight });
+                            continue;
+                        }
+
                         MakeBullet(e.position,
                             a,
                             new Weapon { kind = kind, color = d.color, damage = damage, speed = 280, range = 1900 },
@@ -125,7 +139,8 @@ namespace CatTanks
                     {
                         if (o != e && o.hp < o.maxHp)
                             WebEffect("heal-spot", o.position, size: o.def.size, life: .7f);
-                        o.hp = Mathf.Min(o.maxHp, o.hp + 180);
+                        // Hươu thần (trùm vùng) hồi theo phần trăm, vì 180 máu không đáng gì ở ải cao.
+                        o.hp = Mathf.Min(o.maxHp, o.hp + (d.boss ? o.maxHp * (o == e ? BattleTuning.BossHealSelf : BattleTuning.BossHealAllies) : 180));
                     }
 
                 e.summon = 3;
@@ -134,10 +149,84 @@ namespace CatTanks
 
             if ((d.behavior == MonsterBehavior.Queen || d.boss) && e.summon <= 0)
             {
-                Spawn("bug-0", e.position.x - 100);
-                Spawn(d.boss && ratio < .35f ? "bug-4" : "bug-0", e.position.x + 30);
+                string minion = d.region?.minion ?? "bug-0";
+                Spawn(minion, e.position.x - 100);
+                Spawn(d.boss && ratio < .35f ? d.region?.burst ?? "bug-4" : minion, e.position.x + 30);
                 e.summon = d.boss && ratio < .35f ? 6 : 11;
             }
+        }
+
+        // Trùm đổi pha theo máu. Pha 2 gọi bầy ong; pha 3 định kỳ tung đòn lớn có báo trước.
+        void BossPhases(Actor e, MonsterDef d, float ratio, float dt)
+        {
+            int phase = ratio > BattleTuning.BossPhase2 ? 1 : ratio > BattleTuning.BossPhase3 ? 2 : 3;
+            if (phase > e.bossPhase)
+            {
+                if (e.bossPhase < 2)
+                {
+                    string burst = d.region?.burst ?? "bug-4";
+                    int count = d.region?.burstCount ?? BattleTuning.BossPhase2Bees;
+                    for (int i = 0; i < count; i++)
+                        Spawn(burst, e.position.x - 60 + i * 50);
+                    message = d.name + " gọi " + db.Monster(burst).name + "!";
+                }
+
+                if (phase == 3)
+                {
+                    e.slam = BattleTuning.BossSlamFirst;
+                    message = d.name + " nổi điên!";
+                }
+
+                e.bossPhase = phase;
+                Effect(FxKind.Ring, e.position, e.position, "#ff5a4a", d.size * .9f, .8f);
+                WebEffect("shake", Vector2.zero, size: 5);
+            }
+
+            if (e.bossPhase < 3 || e.stun > 0 || IsDazed(e))
+                return;
+            e.slam -= dt;
+            if (e.slam > 0)
+                return;
+            e.slam = BattleTuning.BossSlamEvery;
+            message = "Đòn lớn sắp rơi — bật Lá chắn!";
+            float damage = d.damage * waves[wave].enemyAtkMult * BattleTuning.BossSlamDamage;
+            for (int i = -2; i <= 2; i++)
+            {
+                var shell = new Weapon { kind = d.region?.shell ?? WeaponKind.Flame, color = "#ff5a4a", damage = damage, speed = 280, range = 1900 };
+                bullets.Add(new Projectile { id = nextId++, position = e.position, previous = e.position, start = e.position, end = new Vector2(playerX + i * 150, 190), angle = Mathf.PI, weapon = shell, enemy = true, lob = true, pierce = 1, flight = BattleTuning.BossSlamFlight });
+            }
+        }
+
+        // Đạn pháo của quái: bay cầu vồng tới điểm đã ngắm lúc bắn. Pháo đài còn nằm trong vòng rơi thì trúng, đã ra khỏi thì né được.
+        void UpdateLob(Projectile b)
+        {
+            float t = Mathf.Min(1, b.age / b.flight);
+            Vector2 next = Vector2.Lerp(b.start, b.end, t) + Vector2.up * Mathf.Sin(t * Mathf.PI) * BattleTuning.LobArc;
+            if ((next - b.position).sqrMagnitude > .0001f)
+                b.angle = Mathf.Atan2(next.y - b.position.y, next.x - b.position.x);
+            b.position = next;
+            if (t < 1)
+                return;
+            b.dead = true;
+            var w = b.weapon;
+            float offset = playerX - b.end.x;
+            bool hit = offset < BattleTuning.LobRadius + BattleTuning.FortressBack && offset > -BattleTuning.LobRadius - BattleTuning.FortressFront;
+            Effect(FxKind.Impact, b.end, b.end, w.color, 45, .35f, visual: ImpactVisual(w));
+            if (!hit)
+            {
+                dodges++;
+                energy = Mathf.Min(BattleTuning.EnergyCap, energy + BattleTuning.DodgeEnergy);
+                Effect(FxKind.Text, new Vector2(playerX, 470), Vector2.zero, "#9af08a", 22, .8f, "NÉ!");
+                return;
+            }
+
+            EnemyHit(new Vector2(b.end.x, 300), w.damage);
+            if (w.kind == WeaponKind.Poison)
+                buffs[BuffId.Poison] = 4;
+            if (w.kind == WeaponKind.Web)
+                buffs[BuffId.Slow] = 4;
+            if (w.kind == WeaponKind.Ice)
+                buffs[BuffId.Frost] = 4;
         }
 
         void HurtPlayer(float amount)
@@ -145,7 +234,7 @@ namespace CatTanks
             if (state != BattleState.Playing)
                 return;
             bool shielded = Buff(BuffId.Shield) > 0;
-            hp = Mathf.Max(0, hp - amount * (shielded ? BattleTuning.ShieldDamageTaken : 1) * (1 - fortressDefense));
+            hp = Mathf.Max(0, hp - amount * cardArmor * (shielded ? BattleTuning.ShieldDamageTaken : 1) * (1 - fortressDefense));
             if (amount > 40)
                 WebEffect("shake", Vector2.zero, size: shielded ? 1 : 4);
         }

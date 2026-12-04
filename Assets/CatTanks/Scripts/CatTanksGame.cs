@@ -47,7 +47,7 @@ namespace CatTanks
         bool useNativeWeaponVfx = true;
         [SerializeField]
         bool useWebWeaponVfx = true;
-        public string page = PageId.March, tab = TabId.Cats, modal = ModalId.None, toast = "";
+        public string page = PageId.March, tab = TabId.Cats, modal = ModalId.None, toast = "", help = "";
         public const string FreshStartPref = "CatTanks.FreshStartEachPlay";
         public int selectedCat, selectedTurret, selectedPet, bookTab, selectedOpponent;
         float toastUntil, soundAt;
@@ -162,7 +162,7 @@ namespace CatTanks
             view.Render(battle);
         }
 
-        public void StartBattle(bool classic = false, bool arena = false)
+        public void StartBattle(bool classic = false, bool arena = false, bool tower = false)
         {
             titleUi.titleScreen = false;
             modal = ModalId.None;
@@ -172,7 +172,7 @@ namespace CatTanks
             inBattle = true;
             battle = new Battle(db, profile, arena
                 ? Mathf.Min(db.stages.Count, Mathf.Max(1, profile.highestCleared))
-                : profile.selected, classic, arena, selectedOpponent);
+                : profile.selected, classic, arena, selectedOpponent, tower ? Tower.Floor(db, profile.towerFloor + 1) : null);
             battle.onFire = PlayShot;
             view.Dispose();
             BattleView.PortraitHub = false;
@@ -204,7 +204,9 @@ namespace CatTanks
             }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (!string.IsNullOrEmpty(modal))
+                if (help != "")
+                    help = "";
+                else if (!string.IsNullOrEmpty(modal))
                     modal = ModalId.None;
                 else if (inBattle && !resolved)
                     paused = !paused;
@@ -223,7 +225,17 @@ namespace CatTanks
                 && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject);
             if (!guided && (Input.GetKeyDown(KeyCode.P) || spaceForPause) && !resolved && modal == ModalId.None)
                 paused = !paused;
-            if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !tutorial.TutorialHoldsBattle)
+            if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && battle.Choosing)
+            {
+                // Đang chọn thẻ cường hoá: trận đứng yên, phím 1–3 chọn thẻ.
+                for (int i = 0; i < battle.offer.Count && !guided; i++)
+                    if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
+                    {
+                        battle.PickCard(i);
+                        break;
+                    }
+            }
+            else if (!paused && string.IsNullOrEmpty(modal) && battle.state == BattleState.Playing && !tutorial.TutorialHoldsBattle)
             {
                 battle.move = (Input.GetKey(KeyCode.D)
                     || Input.GetKey(KeyCode.RightArrow)
@@ -237,8 +249,12 @@ namespace CatTanks
                 {
                     Vector2 held = Input.mousePosition;
                     Vector2 at = ToUI(new Vector2(held.x, Screen.height - held.y));
-                    if (at.y >= 1418 && at.y <= 1586)
-                        battle.move = at.x >= 16 && at.x <= 166 ? -1 : at.x >= 734 && at.x <= 884 ? 1 : 0;
+                    if (at.y >= BattleScreens.MoveRowY && at.y <= BattleScreens.MoveRowY + BattleScreens.MoveRowH)
+                        battle.move = at.x >= BattleScreens.MoveLeftX && at.x <= BattleScreens.MoveLeftX + BattleScreens.MoveW
+                            ? -1
+                            : at.x >= BattleScreens.MoveRightX && at.x <= BattleScreens.MoveRightX + BattleScreens.MoveW
+                            ? 1
+                            : 0;
                 }
 
                 for (int i = 0; i < battle.skills.Count && i < 6; i++)
@@ -250,8 +266,8 @@ namespace CatTanks
                 {
                     Vector2 mouse = Input.mousePosition;
                     Vector2 uiPoint = ToUI(new Vector2(mouse.x, Screen.height - mouse.y));
-                    if (uiPoint.y > 170
-                        && uiPoint.y < 1070
+                    if (uiPoint.y > BattleTuning.FieldTop
+                        && uiPoint.y < BattleTuning.DeckTop
                         && !(UnityEngine.EventSystems.EventSystem.current && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
                     {
                         Vector2 world = Camera.main.ScreenToWorldPoint(mouse);
@@ -422,7 +438,7 @@ namespace CatTanks
                 : page;
             bool title = titleUi.titleScreen && !inBattle;
             ui.SelectView(key, "screen");
-            ui.uiInputAllowed = modal == ModalId.None && !title && (!inBattle || (!paused && !resolved));
+            ui.uiInputAllowed = modal == ModalId.None && help == "" && !title && (!inBattle || (!paused && !resolved && !battle.Choosing));
             // Màn mở đầu chỉ để lại cảnh ải làm nền, chưa vẽ giao diện màn chính.
             if (inBattle)
             {
@@ -434,7 +450,7 @@ namespace CatTanks
             if (modal != ModalId.None)
             {
                 ui.BeginPopup(modal,
-                    modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or HubScreens.MapView or PopupScreens.ChestModal);
+                    modal is ModalId.Settings or ModalId.Book or ModalId.Prebattle or ModalId.Choice or HubScreens.MapView or PopupScreens.ChestModal or PopupScreens.TowerModal);
                 if (modal == ModalId.Book)
                     popupUi.Book();
                 else if (modal == ModalId.Settings)
@@ -447,6 +463,8 @@ namespace CatTanks
                     battleUi.MapPopup();
                 else if (modal == PopupScreens.ChestModal)
                     popupUi.ChestPopup();
+                else if (modal == PopupScreens.TowerModal)
+                    popupUi.TowerPopup();
                 else if (modal == FeatureUnlocks.UnlockModal)
                     unlocks.UnlockPopup();
             }
@@ -459,6 +477,25 @@ namespace CatTanks
             {
                 ui.BeginPopup("pause");
                 battleUi.PausePopup();
+            }
+            else if (inBattle && battle.Choosing)
+            {
+                ui.BeginPopup(BattleScreens.CardsView);
+                battleUi.CardPopup();
+            }
+
+            // Cửa sổ giải thích nằm trên mọi popup khác; chạm ra ngoài để đóng.
+            if (inBattle || title)
+                help = "";
+            if (help != "")
+            {
+                ui.SelectView(PopupScreens.HelpView, "popup");
+                ui.uiInputAllowed = true;
+                ui.useCodeGeometry = true;
+                if (ui.ScrimButton())
+                    help = "";
+                else
+                    popupUi.HelpPopup();
             }
 
             if (title)

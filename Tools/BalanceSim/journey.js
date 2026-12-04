@@ -8,7 +8,8 @@
 const path = require("path");
 const { Battle, loadCatalog, skillAI } = require("./battle.js");
 const D = loadCatalog(process.env.CATALOG || path.join(__dirname, "../../Assets/CatTanks/Resources/Data/catalog.json")), B = D.balance;
-const FLAGS = Object.assign({}, require("./proposal.js").FLAGS, { fortressTakesHits: true, revive: 0, specialty: B.cats.specialtyBonus, healPct: D.S.heal.healPct, dotScale: B.combat.dotScale, antiAir: B.combat.antiAir, captureDaze: B.monsters.capture.dazeSeconds });
+// cards: thẻ cường hoá giữa các đợt (CARDS=0 để tắt, so với trước khi có thẻ).
+const FLAGS = Object.assign({}, require("./proposal.js").FLAGS, { cards: process.env.CARDS !== "0", fortressTakesHits: true, revive: 0, specialty: B.cats.specialtyBonus, healPct: D.S.heal.healPct, dotScale: B.combat.dotScale, antiAir: B.combat.antiAir, captureDaze: B.monsters.capture.dazeSeconds });
 const START_ENERGY = Math.round(600 * B.loadoutEnergy.startFrac);
 const HOURS = +process.argv[2] || 2.5, COLLECTS = +process.argv[3] || 2, SEEDS = +process.argv[4] || 3;
 // TRACE=1 prints the team against the stage's design level as it goes; FREEZE=<stage> stops all upgrading after

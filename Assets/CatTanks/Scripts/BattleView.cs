@@ -13,6 +13,7 @@ namespace CatTanks
         sealed class ActorVisual
         {
             public Transform body, shadow, fill, healthBack, pivot, weapon;
+            public float barWidth, barHeight;
             public SpriteRenderer bodyRenderer, weaponRenderer;
             public MonsterSpriteAnimator animation;
         }
@@ -407,6 +408,7 @@ namespace CatTanks
         {
             var group = new GameObject(a.role + " " + a.id).transform;
             group.SetParent(root.transform, false);
+            float barWidth, barHeight;
             if (a.def != null)
             {
                 Sprite("Shadow",
@@ -416,13 +418,16 @@ namespace CatTanks
                     new Color(0, .1f, .2f, .3f),
                     5,
                     group);
-                Image(a.asset, Vector2.zero, a.def.size, 16, group, true).name = "Body";
-                if (monsterAnimations && monsterAnimations.Find(a.asset) != null)
+                Image(BossRoster.Art(a.def), Vector2.zero, a.def.size, 16, group, true).name = "Body";
+                if (a.def.skin == null && monsterAnimations && monsterAnimations.Find(a.asset) != null)
                     group.Find("Body").gameObject.AddComponent<MonsterSpriteAnimator>().library = monsterAnimations;
-                Rect("Health Back", new Vector2(0, a.def.size * .52f), new Vector2(a.def.size * .64f, 7), "#10263b", 50, group);
-                Rect("Health Fill", new Vector2(0, a.def.size * .52f), new Vector2(a.def.size * .64f, 4), a.def.boss
-                    ? "#ff6a76"
-                    : "#e8b46a", 51, group);
+                // Thanh máu ngắn, dày, có viền tối: dài theo cỡ quái nhưng có trần, để quái to ở xa không kéo một vạch qua màn hình.
+                barWidth = Mathf.Clamp(a.def.size * .5f, 46, a.def.boss ? 190 : 116);
+                barHeight = a.def.boss ? 11 : 8;
+                Rect("Health Back", new Vector2(0, a.def.size * .52f), new Vector2(barWidth + 6, barHeight + 6), "#0a0d1c", 50, group);
+                Rect("Health Fill", new Vector2(0, a.def.size * .52f), new Vector2(barWidth, barHeight), a.def.boss
+                    ? "#ffc93c"
+                    : "#ff5a6e", 51, group);
             }
             else
             {
@@ -451,8 +456,10 @@ namespace CatTanks
                         : 57, 24, pivot, a.weapon.flip).name = "Weapon";
                 }
 
-                Rect("Health Back", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(60, 7), "#10263b", 50, group);
-                Rect("Health Fill", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(58, 4), "#8ef587", 51, group);
+                barWidth = 54;
+                barHeight = 6;
+                Rect("Health Back", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(barWidth + 6, barHeight + 6), "#0a0d1c", 50, group);
+                Rect("Health Fill", new Vector2(0, a.role == UnitRole.Companion ? 85 : 55), new Vector2(barWidth, barHeight), "#8ef587", 51, group);
             }
 
             var body = group.Find("Body");
@@ -463,6 +470,8 @@ namespace CatTanks
                 body = body,
                 shadow = group.Find("Shadow"),
                 fill = group.Find("Health Fill"),
+                barWidth = barWidth,
+                barHeight = barHeight,
                 healthBack = group.Find("Health Back"),
                 pivot = pivotView,
                 weapon = weapon,
@@ -657,10 +666,12 @@ namespace CatTanks
                 }
 
                 var fill = visual.fill;
-                float full = a.def != null ? a.def.size * .64f : 58, ratio = Mathf.Clamp01(a.hp / a.maxHp);
-                fill.localScale = new Vector3(Mathf.Max(.001f, full * ratio), 4, 1);
+                float full = visual.barWidth, ratio = Mathf.Clamp01(a.hp / a.maxHp);
+                fill.localScale = new Vector3(Mathf.Max(.001f, full * ratio), visual.barHeight, 1);
                 fill.localPosition = new Vector3(-(1 - ratio) * full / 2, fill.localPosition.y, 0);
-                fill.gameObject.SetActive(!a.dead && (!b.classic || a.def != null));
+                // Còn đầy máu thì chưa cần thanh (trừ trùm): chiến trường đỡ rối, và mèo ở cảnh nền màn chính không đội thanh máu.
+                bool hurt = ratio < .999f || (a.def != null && a.def.boss);
+                fill.gameObject.SetActive(!a.dead && hurt && (!b.classic || a.def != null));
                 visual.healthBack.gameObject.SetActive(fill.gameObject.activeSelf);
             }
         }
@@ -805,6 +816,17 @@ namespace CatTanks
                 }
             }
 
+            // Vòng đỏ báo chỗ đạn pháo của quái sắp rơi: đậm dần và co lại khi viên đạn tới gần.
+            foreach (var shot in b.bullets)
+            {
+                if (!shot.lob || shot.dead)
+                    continue;
+                float near = Mathf.Clamp01(shot.age / shot.flight), wide = BattleTuning.LobRadius * 2;
+                var spot = new Vector2(shot.end.x, 186);
+                FxSprite("Lob Warning", disk, spot, new Vector2(wide, 30), new Color(1, .2f, .16f, .22f + .4f * near), 0, 45);
+                FxSprite("Lob Warning Ring", ring, spot, new Vector2(wide * (1.9f - .9f * near), 30 * (1.9f - .9f * near)), new Color(1, .85f, .3f, .35f + .55f * near), 0, 46);
+            }
+
             for (int i = spriteFxCursor; i < spriteFxPool.Count; i++)
                 spriteFxPool[i].SetActive(false);
             for (int i = lineFxCursor; i < lineFxPool.Count; i++)
@@ -819,7 +841,7 @@ namespace CatTanks
             camera.orthographic = true;
             // Màn dọc 900×1600. Trận: 1 đơn vị = 1 điểm, chiến trường nằm ở dải y 170..1070, thấy từ pháo đài −250 tới +650.
             // Màn chính: phóng 1,5 lần quanh pháo đài, cảnh phủ từ dưới thanh trên (92) tới thanh điều hướng (1442).
-            float zoom = PortraitHub ? 1.55f : 1f, centerX = PortraitHub ? 550 : Mathf.Max(450, followX + 200), groundPx = PortraitHub ? 1486 : 1070;
+            float zoom = PortraitHub ? 1.55f : 1f, centerX = PortraitHub ? 550 : Mathf.Max(450, followX + 200), groundPx = PortraitHub ? 1486 : BattleTuning.DeckTop;
             // Cảnh phải cùng tỉ lệ và cùng tâm với khung giao diện 900×1600 (CatTanksGame.ToUI), kể cả khi màn hình
             // không phải 9:16 hoặc có tai thỏ: 1 điểm thiết kế = unit pixel, tâm khung nằm ở tâm vùng an toàn.
             Rect safe = Screen.safeArea;

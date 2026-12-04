@@ -12,6 +12,12 @@ namespace CatTanks
 
         public const int ArenaPaidWins = 5;
         public const string ClassicDailyKey = "classic";
+        // Sao của trận thắng: còn từ 70% máu pháo đài là 3 sao, từ 35% là 2 sao, thắng là 1 sao.
+        public int Stars => state != BattleState.Won ? 0 : hp >= maxHp * .7f ? 3 : hp >= maxHp * .35f ? 2 : 1;
+        // Kim cương cho sao thứ 1, 2, 3 của một ải (chỉ trả lần đầu đạt được).
+        static readonly int[] StarGems = { 2, 3, 5 };
+        // Số sao mới đạt thêm ở trận này so với kỷ lục cũ của ải; màn kết quả dùng để báo "kỷ lục mới".
+        public int starsGained;
         public Dictionary<string, int> Finish()
         {
             if (finishedRewards != null)
@@ -26,7 +32,10 @@ namespace CatTanks
             if (arena)
             {
                 bool won = state == BattleState.Won, retreated = state == BattleState.Retreated;
-                profile.rating = Mathf.Max(0, profile.rating + RatingDelta(profile.rating, opponent.rating, won));
+                ArenaSeason.Refresh(profile, DateTime.Now);
+                profile.rating = Mathf.Max(0, profile.rating + RatingDelta(profile.rating, opponentRating, won));
+                profile.seasonPeak = Mathf.Max(profile.seasonPeak, profile.rating);
+                profile.seasonGames++;
                 // Rút lui vẫn tính thua (mất điểm) nhưng không có huy hiệu an ủi, để không vào-thoát lấy đủ 40 huy hiệu.
                 int cap = profile.daily.TryGetValue("arenaTokens", out int n)
                     ? n
@@ -66,6 +75,18 @@ namespace CatTanks
                     }
                 }
             }
+            else if (tower)
+            {
+                // Tháp: xu nhặt trong trận luôn được giữ; thưởng tầng chỉ trả lần đầu qua tầng đó.
+                reward[ResourceId.Coins] = coins;
+                if (state == BattleState.Won && stage.index > profile.towerFloor)
+                {
+                    foreach (var r in stage.firstClearRewards)
+                        reward[r.Key] = reward.TryGetValue(r.Key, out int v) ? v + r.Value : r.Value;
+                    profile.towerFloor = stage.index;
+                    profile.Track("wins");
+                }
+            }
             else
             {
                 reward[ResourceId.Coins] = coins;
@@ -74,6 +95,20 @@ namespace CatTanks
                     bool first = !profile.clears.ContainsKey(stage.id);
                     foreach (var r in first ? stage.firstClearRewards : stage.repeatRewards)
                         reward[r.Key] = reward.TryGetValue(r.Key, out int v) ? v + r.Value : r.Value;
+                    // Sao: lưu kỷ lục của ải, mỗi sao mới đạt được trả kim cương một lần — lý do để quay lại ải cũ khi đội mạnh hơn.
+                    int best = first ? 0 : profile.StarsOf(stage);
+                    if (profile.stars == null)
+                        profile.stars = new Dictionary<string, int>();
+                    if (Stars > best)
+                    {
+                        starsGained = Stars - best;
+                        int gems = 0;
+                        for (int n = best; n < Stars; n++)
+                            gems += StarGems[n];
+                        reward[ResourceId.Gem] = gems;
+                        profile.stars[stage.id] = Stars;
+                    }
+
                     profile.clears[stage.id] = first ? 1 : profile.clears[stage.id] + 1;
                     profile.highestCleared = Mathf.Max(profile.highestCleared, stage.index);
                     reward[ResourceId.BeastCage] = (first ? 2 : 1) + (UnityEngine.Random.value < .15f ? 1 : 0);

@@ -23,6 +23,23 @@ namespace CatTanks
         public string name, asset, behavior, description, color;
         public float size, hp, speed, damage, armor, range;
         public bool flying, boss;
+        // Chỉ có ở bản sao dành cho trùm vùng (BossRoster.Def): mục gốc trong "bosses" và tên ảnh riêng nếu đã có.
+        [Newtonsoft.Json.JsonIgnore]
+        public BossDef region;
+        [Newtonsoft.Json.JsonIgnore]
+        public string skin;
+    }
+
+    // Trùm riêng của một vùng (BossRoster). armor / range âm nghĩa là giữ số của Bạo long gốc.
+    [Serializable]
+    public class BossDef
+    {
+        public int art, burstCount = 4, volley = 3;
+        // behavior: hành vi mượn của quái thường. shell: loại đạn bắn ra. minion: quái gọi định kỳ. burst: quái gọi khi sang pha 2.
+        // counter: chủ đề (BattleTheme) mà kiểu khắc chế của nó cũng khắc chế trùm này. hint: một câu mách người chơi.
+        public string name, skin, behavior, shell, minion, burst, counter, hint, color;
+        public float armor = -1, range = -1, size, speedMult = 1, hpMult = 1, damageMult = 1;
+        public bool flying;
     }
 
     [Serializable]
@@ -37,6 +54,9 @@ namespace CatTanks
     {
         public float after, spacing;
         public int count;
+        // types: các loài chỉ ra trong nhóm này (không ghi thì dùng types của cả đợt). theme: chủ đề của nhóm (BattleTheme).
+        public List<string> types;
+        public string theme;
     }
 
     [Serializable]
@@ -82,6 +102,7 @@ namespace CatTanks
     {
         public List<Weapon> weapons;
         public List<MonsterDef> monsters;
+        public List<BossDef> bosses;
         public List<CatDef> cats;
         public List<Stage> stages;
         public List<SkillDef> skills, classicSkills;
@@ -93,6 +114,7 @@ namespace CatTanks
         public Weapon Weapon(string id) => weapons.First(w => w.id == id);
         public CatDef Cat(string id) => cats.First(c => c.id == id);
         public MonsterDef Monster(string id) => monsters.First(m => m.asset == id);
+        public BossDef BossOf(Stage stage) => bosses?.Find(b => b.art == stage.Art);
         public float B(string path) => balance.SelectToken(path).Value<float>();
         public int I(string path) => Mathf.RoundToInt(B(path));
         public static Color Color(string value) => ColorUtility.TryParseHtmlString(value ?? "#ffffff", out var c) ? c : UnityEngine.Color.white;

@@ -35,6 +35,10 @@ namespace CatTanks
             public StudioButtonLayout layout;
             public bool clickBound;
             public string context;
+            // Chuyển động (StudioCanvas.Motion.cs): vừa xuất hiện ở lượt vẽ này, mốc chạy lại hiệu ứng, giá trị đang theo dõi.
+            public bool fresh, watched;
+            public object epoch;
+            public float watch;
         }
 
         readonly Dictionary<string, Widget> uiWidgets = new Dictionary<string, Widget>();
@@ -64,8 +68,8 @@ namespace CatTanks
         }
 
         readonly Dictionary<WidgetAddress, WidgetIdentity> widgetIdentities = new Dictionary<WidgetAddress, WidgetIdentity>();
-        readonly HashSet<string> usedWidgets = new HashSet<string>();
-        readonly HashSet<string> usedViews = new HashSet<string>();
+        HashSet<string> usedWidgets = new HashSet<string>();
+        HashSet<string> usedViews = new HashSet<string>();
         readonly List<UnityEngine.UI.Button> focusable = new List<UnityEngine.UI.Button>();
         readonly List<StudioButtonLayout> activeLayouts = new List<StudioButtonLayout>();
         readonly Dictionary<Transform, int> siblingCursors = new Dictionary<Transform, int>();
@@ -215,12 +219,14 @@ namespace CatTanks
         {
             EnsureCanvas();
             if (Time.unscaledTime >= nextUiRefresh
+                || Time.unscaledTime < animateUntil
                 || drawnContext != UiContext
                 || Screen.width != lastScreenWidth
                 || Screen.height != lastScreenHeight
                 || Screen.safeArea != lastSafeArea)
                 RefreshUi();
             tutorial.AnimateGuide();
+            StepMotion();
             if (Input.GetKeyDown(KeyCode.Tab) && !tutorial.TutorialBlocksKeys)
                 MoveFocus(Input.GetKey(KeyCode.LeftShift) ? -1 : 1);
         }
@@ -276,6 +282,10 @@ namespace CatTanks
                             Place(layer, 0, 0, 900, 1600);
                 }
 
+                // Giữ lại danh sách của lượt trước để biết widget và view nào vừa xuất hiện (chuyển động lúc hiện ra).
+                (shownWidgets, usedWidgets) = (usedWidgets, shownWidgets);
+                (shownViews, usedViews) = (usedViews, shownViews);
+                renderSerial++;
                 usedWidgets.Clear();
                 usedViews.Clear();
                 focusable.Clear();
@@ -355,11 +365,14 @@ namespace CatTanks
                 throw new InvalidOperationException("Missing UI view prefab: " + key);
             view.gameObject.SetActive(true);
             uiParent = (RectTransform)view.transform;
+            bool entering = !usedViews.Contains(key) && !shownViews.Contains(key);
             usedViews.Add(key);
             if (layer == "screen")
                 HubScreens.FrameView(uiParent, key);
             else
                 PinPortrait(uiParent);
+            if (entering)
+                ViewEnter(uiParent, key, layer);
         }
 
         // View popup/thông báo lưu trong prefab theo khung ngang: ghim góc trên trái và đặt lại khung dọc 900×1600.
@@ -426,6 +439,7 @@ namespace CatTanks
                 uiWidgets[key] = item;
             }
 
+            item.fresh = !shownWidgets.Contains(key);
             item.rect.gameObject.SetActive(true);
             var owner = item.binding.layoutOwner ? item.binding.layoutOwner : uiParent;
             if (item.rect.parent != owner)
@@ -593,15 +607,23 @@ namespace CatTanks
             string container = uiContainer;
             uiParent = floatingLayer;
             uiContainer = "floating";
-            var item = GetWidget("text", slot, 0, 110, 35, true, false);
+            var item = GetWidget("text", slot, 0, 170, 44, true, false);
             uiParent = parent;
             uiContainer = container;
-            Place(item.rect, position.x - 25, position.y, 110, 35);
+            // Số bật to lúc vừa hiện rồi co về cỡ thường, canh giữa điểm trúng, có viền tối để đọc được trên nền trận.
+            float age = 1 - effect.life / effect.maxLife;
+            float scale = reduceMotion || age > .2f ? 1 : Mathf.Lerp(1.55f, 1, age / .2f);
+            Place(item.rect, position.x - 85 * scale, position.y - 22 * scale, 170, 44);
+            item.rect.localScale = new Vector3(scale, scale, 1);
             item.text.text = effect.text;
-            item.text.color = small.color * effect.color;
-            item.text.fontSize = small.fontSize;
-            ApplyFont(item.text, small.fontStyle);
-            item.text.alignment = TextAnchor.UpperLeft;
+            var tint = effect.color;
+            tint.a = Mathf.Clamp01(effect.life / effect.maxLife * 3);
+            item.text.color = tint;
+            item.text.fontSize = effect.size > 20 ? 36 : 27;
+            ApplyFont(item.text, FontStyle.Bold);
+            item.text.alignment = TextAnchor.MiddleCenter;
+            item.text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            MarchLettering(item.text, 2);
             floatingLayer.SetAsLastSibling();
         }
 
@@ -800,6 +822,9 @@ namespace CatTanks
             if (!item.clickBound)
             {
                 item.clickBound = true;
+                if (!item.button.TryGetComponent<StudioPress>(out var press))
+                    press = item.button.gameObject.AddComponent<StudioPress>();
+                press.owner = this;
                 item.button.onClick.RemoveAllListeners();
                 item.button.onClick.AddListener(() =>
                 {
@@ -971,6 +996,19 @@ namespace CatTanks
             return ResourceArt(key);
         }
 
+        // Ảnh có trong Resources/Art hay không; nhớ cả câu trả lời "không" để màn dự phòng không nạp lại mỗi lượt vẽ.
+        readonly Dictionary<string, bool> artKnown = new Dictionary<string, bool>();
+        internal bool HasArt(string key)
+        {
+            if (!artKnown.TryGetValue(key, out bool has))
+            {
+                has = ResourceArt(key);
+                artKnown[key] = has;
+            }
+
+            return has;
+        }
+
         internal Sprite ResourceArt(string key)
         {
             Sprite sprite;
@@ -1067,6 +1105,12 @@ namespace CatTanks
         internal void Bar(float x, float y, float w, float h, float ratio, Color color)
         {
             SpriteBox(x, y, w, h, "bar", Color.white);
+            BarFill(x, y, w, h, ratio, color);
+        }
+
+        // Riêng phần ruột của thanh (nền do nơi gọi vẽ), để chèn được lớp khác vào giữa nền và ruột.
+        internal void BarFill(float x, float y, float w, float h, float ratio, Color color)
+        {
             string fill = studioRoot
                 && studioRoot.mockupKit
                 ? (color.g > color.r && color.g > color.b ? "bar_fill_green" : color.r > color.b ? "bar_fill_gold" : "bar_fill_cyan")

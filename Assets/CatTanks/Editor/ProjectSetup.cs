@@ -274,6 +274,9 @@ namespace CatTanks.Editor
                             && simulation.energy >= s.cost
                             && (s.id != "heal" || simulation.hp < simulation.maxHp * .7f))
                             simulation.UseSkill(s.id);
+                    // Trận dừng chờ chọn thẻ cường hoá: bài kiểm luôn nhận thẻ đầu tiên.
+                    if (simulation.Choosing)
+                        simulation.PickCard(0);
                     simulation.Step(.05f);
                 }
 

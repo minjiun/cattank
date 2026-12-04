@@ -12,6 +12,13 @@ namespace CatTanks
         {
             ui.Art(x, y, 37, 37, "Interface/Cats/" + icon);
             ui.Text(x + 48, y, 194, caption + "  " + CatTanksGame.N(value), ui.subtitle, 37, align: TextAnchor.MiddleLeft, size: 24);
+            ui.PunchOnChange(Mathf.Round(value), .16f);
+            // Vừa nâng cấp: hiện mức tăng màu xanh cạnh chỉ số trong vài giây.
+            if (statGain != null && Time.unscaledTime < statGainUntil && statGain.TryGetValue(caption, out float gain) && gain >= .5f)
+            {
+                ui.Text(x + 250, y, 150, "<color=#8cf07a>+" + CatTanksGame.N(gain) + "</color>", ui.subtitle, 37, richText: true, align: TextAnchor.MiddleLeft, size: 24);
+                ui.PopIn(0, statGainUntil, 0, .35f);
+            }
         }
 
         void OpenCage(bool moon)

@@ -80,7 +80,7 @@ namespace CatTanks
                     FeatureBadge(x, y, w, h, FeatureId.Town, DotTown);
                     break;
                 case 1:
-                    FeatureBadge(x, y, w, h, FeatureId.Arena, DotArena);
+                    FeatureBadge(x, y, w, h, FeatureId.Arena);
                     break;
                 case 3:
                     FeatureBadge(x, y, w, h, null, DotBarracks);
@@ -101,20 +101,18 @@ namespace CatTanks
         }
 
         // ---- Khi nào có chấm đỏ ----
+        // Quy tắc (04/12/2026): chấm đỏ chỉ sáng khi có thứ NHẬN ĐƯỢC NGAY (thưởng đang chờ, lồng mở được) hoặc một
+        // tính năng vừa mở mà người chơi chưa vào lần nào. Việc "có thể làm" nhưng không có thưởng chờ sẵn
+        // (còn vé gọi mèo, mèo đủ tài nguyên lên cấp, chưa đánh đấu trường hôm nay) không còn chấm, vì chúng gần như
+        // lúc nào cũng đúng và làm chấm đỏ mất nghĩa.
         // Rương AFK: đợi đủ 30 phút, vì mốc 60 giây của nút NHẬN sẽ làm chấm gần như luôn sáng.
         internal bool DotAfk => FeatureOpen(FeatureId.Afk) && Profile.Now - game.profile.lastIdle >= 1800;
-
-        internal bool DotSummon => FeatureOpen(FeatureId.Summon) && game.profile.Get(ResourceId.SummonScroll) >= 1;
-
-        // Đấu trường không giới hạn lượt, nên chấm nhắc trận đầu tiên trong ngày.
-        internal bool DotArena => FeatureOpen(FeatureId.Arena) && !(game.profile.daily.TryGetValue("pvp", out int fights) && fights > 0);
 
         internal bool CanLevelCat(OwnedCat cat) => cat.level < (int)game.db.balance["ascension"]["levelCaps"][cat.tier]
             && !game.profile.nexus.Contains(cat.id)
             && game.profile.Get(ResourceId.Coins) >= Mathf.FloorToInt(80 * Mathf.Pow(cat.level, 1.45f))
             && game.profile.Get(ResourceId.CatXp) >= Mathf.FloorToInt(25 * Mathf.Pow(cat.level, 1.22f));
-        bool DotCats => game.profile.cats.Any(CanLevelCat);
-
+        // Ô kỹ năng còn trống trong khi có kỹ năng đã mở: chỉ chấm ở ô Kỹ năng trong Doanh trại, không đẩy lên thanh điều hướng.
         internal bool DotSkills => FeatureOpen(FeatureId.Skills)
             && game.profile.skillSlots.Any(string.IsNullOrEmpty)
             && game.db.skills.Any(s => game.profile.SkillUnlocked(s) && !game.profile.skillSlots.Contains(s.id));
@@ -134,12 +132,10 @@ namespace CatTanks
         bool DotQuests => FeatureOpen(FeatureId.Quests) && (DailyChestReady || QuestIds.Any(QuestReady));
 
         // Chấm ở nút cha trên thanh điều hướng gom từ các mục con.
-        bool DotBarracks => DotCats
-            || DotSkills
-            || DotMonsters
+        bool DotBarracks => DotMonsters
             || AnyFeatureNew(FeatureId.Skills, FeatureId.Fortress, FeatureId.Monsters, FeatureId.Nexus, FeatureId.Presets);
 
-        bool DotTown => FeatureOpen(FeatureId.Town) && (DotSummon || AnyFeatureNew(FeatureId.Town, FeatureId.Shop, FeatureId.Summon));
+        bool DotTown => FeatureOpen(FeatureId.Town) && AnyFeatureNew(FeatureId.Town, FeatureId.Shop, FeatureId.Summon);
 
         // ---- Nhiệm vụ ngày (dùng chung cho bảng nhiệm vụ và chấm đỏ) ----
         internal static readonly string[] QuestIds =

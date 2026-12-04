@@ -76,6 +76,12 @@ namespace CatTanks
     {
         public int version = 1, accountLevel = 1, accountXp, hpLevel = 1, highestCleared, selected = 1, rating = 1000, pityElite, pityHigh;
         public string name = "Chỉ huy mèo", day;
+        // Tháp Hắc Nguyệt: tầng cao nhất đã qua (Tower.cs).
+        public int towerFloor;
+        // Mùa giải Đấu trường (ArenaSeason.cs): mã mùa đang chơi, điểm cao nhất và số trận trong mùa,
+        // hạng (1–6) của phần thưởng mùa trước chưa nhận (0 là không có).
+        public string arenaSeason;
+        public int seasonPeak, seasonGames, seasonRewardTier;
         public long lastIdle;
         public bool classicCleared;
         public Dictionary<string, int> wallet = new Dictionary<string, int>();
@@ -108,6 +114,9 @@ namespace CatTanks
         public Preset[] presets = new Preset[3];
         public Dictionary<string, int> skillLevels = new Dictionary<string, int>(), clears = new Dictionary<string, int>(), daily = new Dictionary<string, int>(), bought = new Dictionary<string, int>();
         public Dictionary<string, int> cagePity = new Dictionary<string, int>();
+        // Số sao tốt nhất của từng ải (1–3, theo máu pháo đài còn lại khi thắng). Hồ sơ cũ chưa có thì ải đã qua tính 1 sao.
+        public Dictionary<string, int> stars = new Dictionary<string, int>();
+        public int StarsOf(Stage stage) => stars != null && stars.TryGetValue(stage.id, out int n) ? n : clears.ContainsKey(stage.id) ? 1 : 0;
         public Dictionary<string, float> idleCarry = new Dictionary<string, float>();
         public List<int> collectionClaimed = new List<int>();
         public string[] nexus = new string[8];
@@ -441,7 +450,8 @@ namespace CatTanks
             }
         }
 
-        public string Summon(Catalog db, int count)
+        // results: nếu truyền vào thì nhận từng mèo vừa gọi (id, độ hiếm, có phải mèo mới không) để màn Gọi đồng đội diễn lại.
+        public string Summon(Catalog db, int count, List<(string id, string rarity, bool fresh)> results = null)
         {
             if (!Spend(("summonScroll", count)))
                 return "Thiếu vé triệu hồi";
@@ -456,6 +466,7 @@ namespace CatTanks
                 string rarity = pity || roll >= 8500 ? "ELITE" : roll >= 5000 ? "RARE" : "COMMON";
                 var pool = db.cats.Where(c => c.rarity == rarity).ToList();
                 var d = pool[UnityEngine.Random.Range(0, pool.Count)];
+                results?.Add((d.id, rarity, !cats.Exists(c => c.id == d.id)));
                 GainCat(d.id, db);
                 names.Add(d.name);
                 if (rarity == "ELITE")
